@@ -54,6 +54,7 @@ var Lista = []Molde{
 	{"portal", "Portal", "notícias, agenda de eventos, guia, newsletter e contato", "Start Bootstrap Modern Business", "https://github.com/StartBootstrap/startbootstrap-modern-business", "#0d6efd", ""},
 	{"wiki", "Wiki", "páginas ligadas por [[links]], índice A–Z, histórico e sugestões de edição", "Start Bootstrap Simple Sidebar", "https://github.com/StartBootstrap/startbootstrap-simple-sidebar", "#0d6efd", ""},
 	{"associacao", "Associação", "sócios, mensalidade por Pix, carteirinha digital, assembleias, avisos e transparência", "Start Bootstrap Modern Business", "https://github.com/StartBootstrap/startbootstrap-modern-business", "#0f766e", "portal"},
+	{"ponte", "Ponte (vagas em português e chinês)", "vagas, candidatura pelo celular, triagem automática e painel do recrutador em chinês (LGPD)", "Start Bootstrap Modern Business", "https://github.com/StartBootstrap/startbootstrap-modern-business", "#b42318", "portal"},
 	{"estatico", "Site estático", "uma página de apresentação com serviços, depoimentos e contato", "Start Bootstrap Landing Page", "https://github.com/StartBootstrap/startbootstrap-landing-page", "#0d6efd", ""},
 }
 
@@ -76,6 +77,7 @@ var apelidos = map[string]string{
 	"institucional": "estatico", "empresa": "estatico", "noticias": "portal", "notícias": "portal", "revista": "portal",
 	"jornal": "portal", "documentacao": "wiki", "documentação": "wiki", "base": "wiki", "diario": "blog", "diário": "blog",
 	"associação": "associacao", "ong": "associacao", "sindicato": "associacao", "clube": "associacao", "entidade": "associacao",
+	"vagas": "ponte", "recrutamento": "ponte", "rh": "ponte", "trabalhe-conosco": "ponte", "桥": "ponte",
 	"clean-blog": "blog", "modern-business": "portal", "simple-sidebar": "wiki", "landing-page": "estatico",
 }
 
@@ -86,6 +88,7 @@ type Pedido struct {
 	Nome, Slogan, Cidade, WhatsApp, Telefone, Email, Endereco, Horario, Instagram, Cor string
 	Pix                                                                                string // chave Pix (associação)
 	Mensalidade                                                                        string // valor da mensalidade (associação), ex.: "30" ou "29,90"
+	NomeZh                                                                             string // nome em chinês (ponte), ex.: "蓝湾汽车零部件"
 }
 
 var (
@@ -105,6 +108,7 @@ var campos = map[string]string{
 	"endereco": "endereco", "endereço": "endereco", "horario": "horario", "horário": "horario",
 	"instagram": "instagram", "cor": "cor",
 	"pix": "pix", "chave-pix": "pix", "mensalidade": "mensalidade", "valor": "mensalidade",
+	"nome-zh": "nomezh", "nomezh": "nomezh", "nome-chines": "nomezh", "nome-chinês": "nomezh",
 }
 
 // LerTag procura a tag <nepenthes> com atributos. Sem a tag, ou com a tag
@@ -152,6 +156,8 @@ func LerTag(src []byte) (Pedido, bool) {
 			p.Pix = v
 		case "mensalidade":
 			p.Mensalidade = v
+		case "nomezh":
+			p.NomeZh = v
 		}
 	}
 	if !achou {
@@ -176,6 +182,8 @@ func Deduzir(desc string) string {
 	switch {
 	case tem("associac", " ong ", "sindicato", "cooperativa", "clube", "socios", "mensalidade", "entidade", "moradores", "igreja", "paroquia"):
 		return "associacao"
+	case tem("vagas", "recrutamento", "processo seletivo", "candidat", "trabalhe conosco", "curriculo"):
+		return "ponte"
 	case tem("wiki", "documentac", "base de conhecimento", "enciclopedia", "manual", "tutoriais"):
 		return "wiki"
 	case tem("portal", "noticia", "jornal", "revista", "informativo", "agenda cultural", "guia da cidade", "guia de comercio"):
@@ -239,7 +247,7 @@ func Montar(p Pedido) (string, error) {
 	if d.Nome == "" {
 		d.Nome = pl.Nome
 		if !pl.NomeAchado {
-			d.Nome = map[string]string{"blog": "Meu Blog", "portal": "Portal da Cidade", "wiki": "Nossa Wiki", "estatico": pl.Setor.Nome, "associacao": "Nossa Associação"}[m.ID]
+			d.Nome = map[string]string{"blog": "Meu Blog", "portal": "Portal da Cidade", "wiki": "Nossa Wiki", "estatico": pl.Setor.Nome, "associacao": "Nossa Associação", "ponte": "Trabalhe Conosco"}[m.ID]
 		}
 	}
 	d.Resumo = frase(p.Descricao, 150)

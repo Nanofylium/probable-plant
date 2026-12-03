@@ -103,12 +103,28 @@ var thinkRe = regexp.MustCompile(`(?s)<think>.*?</think>`)
 var errNoIA = errors.New("a IA não está configurada (painel > IA)")
 
 // chat manda as mensagens para o Qwen e devolve a resposta em texto.
+// Sem IA no painel, usa a IA do Nepenthes (Granite) se estiver baixada neste
+// computador/VPS; no CGI não, porque o modelo não cabe na hospedagem.
 func (s *Server) chat(who string, msgs []iaMsg, maxTokens int, temp float64) (string, error) {
 	c := s.iaConf()
 	if !c.ready() {
-		return "", errNoIA
+		if s.opt.CGI || !localPronta() {
+			return "", errNoIA
+		}
+		ctx, cancel := context.WithTimeout(context.Background(), 3*time.Minute)
+		defer cancel()
+		u, err := ialocal.URL(ctx)
+		if err != nil {
+			return "", err
+		}
+		return s.chatCom(iaConf{URL: u, Modelo: "granite"}, 3*time.Minute, nil, who+" (IA do Nepenthes)", msgs, maxTokens, temp)
 	}
 	return s.chatCom(c, iaTimeout, nil, who, msgs, maxTokens, temp)
+}
+
+// iaPronta: há IA para ia(), rajah, villosa...: a do painel ou a do Nepenthes.
+func (s *Server) iaPronta() bool {
+	return s.iaConf().ready() || (!s.opt.CGI && localPronta())
 }
 
 // chatCom fala com uma API de chat qualquer (a do painel ou a IA local).
@@ -353,7 +369,7 @@ func (s *Server) iaModules(rq *request, def func(string, func([]lang.Value) (lan
 	})
 
 	// ia_ligada() — true quando a IA está configurada (para mostrar o atendente só quando funciona)
-	def("ia_ligada", func(a []lang.Value) (lang.Value, error) { return s.iaConf().ready(), nil })
+	def("ia_ligada", func(a []lang.Value) (lang.Value, error) { return s.iaPronta(), nil })
 
 	// lowii("título da janela") — o atendente do site
 	def("lowii", func(a []lang.Value) (lang.Value, error) {

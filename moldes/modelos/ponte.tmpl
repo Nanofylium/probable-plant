@@ -1,0 +1,637 @@
+⟦template "aviso" .⟧
+<nep-config nome="⟦h .Nome⟧" lang="pt-BR"
+  lowii="Você atende candidatos às vagas da ⟦h .Nome⟧⟦if .Cidade⟧, em ⟦h .Cidade⟧⟦end⟧. Explique as vagas abertas, como se candidatar pelo celular e como acompanhar pelo link. Nunca prometa contratação, nunca peça documentos, CPF ou dinheiro.">
+
+<!-- ================= o que o RH edita no painel ================= -->
+<conteudo nome="vagas" titulo="Vagas" item="vaga">
+  <label>Título da vaga (português) <input name="titulo" required maxlength="120"></label>
+  <label>Título em chinês (中文职位名称) <input name="titulo_zh" maxlength="60"></label>
+  <label>Área
+    <select name="setor"><option>Produção</option><option>Manutenção</option><option>Logística</option><option>Qualidade</option><option>Administrativo</option><option>Idiomas</option></select>
+  </label>
+  <label>Local de trabalho <input name="local" maxlength="120"></label>
+  <label>Turno
+    <select name="turno"><option>1º turno (manhã)</option><option>2º turno (tarde)</option><option>3º turno (noite)</option><option>Horário administrativo</option><option>Revezamento</option></select>
+  </label>
+  <label>Contrato <select name="contrato"><option>CLT</option><option>Temporário</option><option>Estágio</option><option>Jovem aprendiz</option></select></label>
+  <label>Salário e benefícios <input name="salario" maxlength="120"></label>
+  <label>Quantas pessoas <input type="number" name="quantidade" min="1" max="999"></label>
+  <label>Escolaridade mínima <select name="escolaridade"><option>Fundamental</option><option>Médio</option><option>Técnico</option><option>Superior</option></select></label>
+  <label>Requisitos que a triagem procura (separados por vírgula) <input name="palavras" maxlength="300"></label>
+  <label>Descrição <textarea name="descricao" rows="6" maxlength="8000"></textarea></label>
+  <label>Descrição em chinês (中文说明，只有招聘经理看到) <textarea name="descricao_zh" rows="4" maxlength="4000"></textarea></label>
+  <label>Situação <select name="status"><option>Aberta</option><option>Pausada</option><option>Encerrada</option></select></label>
+</conteudo>
+
+<!-- Candidatos: dados pessoais, fora da API pública (LGPD). -->
+<conteudo nome="candidatos" titulo="Candidatos" item="candidato" api="nao">
+  <label>Nome <input name="nome" required maxlength="120"></label>
+  <label>Telefone / WhatsApp <input name="telefone" maxlength="30"></label>
+  <label>E-mail <input name="email" type="email" maxlength="120"></label>
+  <label>Cidade <input name="cidade" maxlength="80"></label>
+  <label>Turno que pode trabalhar <input name="turno" maxlength="60"></label>
+  <label>Escolaridade <input name="escolaridade" maxlength="60"></label>
+  <label>Experiência <textarea name="experiencia" rows="4" maxlength="3000"></textarea></label>
+  <label>Cursos e certificados <input name="cursos" maxlength="300"></label>
+  <label>Vaga (endereço) <input name="vaga" maxlength="140"></label>
+  <label>Etapa
+    <select name="status"><option>Nova</option><option>Triagem</option><option>Entrevista</option><option>Aprovada</option><option>Não seguiu</option></select>
+  </label>
+  <label>Nota da triagem (0 a 100) <input type="number" name="nota" min="0" max="100"></label>
+  <label>Entrevista (data e hora) <input type="datetime-local" name="entrevista"></label>
+  <label>Local da entrevista <input name="local_entrevista" maxlength="160"></label>
+  <label>Resumo da IA em chinês (AI 中文摘要) <textarea name="resumo_zh" rows="4" maxlength="3000"></textarea></label>
+  <label>Código do link privado <input name="codigo" maxlength="20"></label>
+</conteudo>
+
+<nep>
+⟦template "nep-comum" .⟧
+  let EMPRESA = ⟦s .Nome⟧
+  let EMPRESA_ZH = ⟦s (maior .NomeZh .Nome)⟧
+
+  # As cinco etapas, nas duas línguas. A etapa fica gravada em português.
+  let ETAPAS = [
+    {pt: "Nova", zh: "新申请", cor: "secondary"},
+    {pt: "Triagem", zh: "筛选中", cor: "info"},
+    {pt: "Entrevista", zh: "面试", cor: "warning"},
+    {pt: "Aprovada", zh: "录用", cor: "success"},
+    {pt: "Não seguiu", zh: "未通过", cor: "danger"}]
+  fn etapa_zh(pt) do
+    for e in ETAPAS do
+      if e.pt == pt do return e.zh end
+    end
+    return pt
+  end
+
+  # Língua da página: o recrutador vê em chinês (troca com ?lang=pt).
+  let L = "pt"
+  if request.query.lang == "zh" or (starts_with(request.path, "/recrutador") and request.query.lang != "pt") do L = "zh" end
+  fn t(pt, zh) do
+    if L == "zh" do return zh end
+    return pt
+  end
+  fn tl(lang, pt, zh) do
+    if lang == "zh" do return zh end
+    return pt
+  end
+
+  # ---------------- triagem por regras (funciona sem IA) ----------------
+  # Cidades da Região Metropolitana de Salvador e do Polo de Camaçari.
+  let PERTO = ["Camaçari", "Dias d'Ávila", "Lauro de Freitas", "Simões Filho", "Candeias", "Mata de São João", "São Sebastião do Passé", "Pojuca", "Catu", "Salvador"]
+  let ESCOLARIDADE = ["Fundamental incompleto", "Fundamental", "Médio", "Técnico", "Superior"]
+  fn nivel(x) do
+    let i = 0
+    for e in ESCOLARIDADE do
+      if e == x do return i end
+      i = i + 1
+    end
+    return 0
+  end
+  fn junto(x) do return replace(slug(default(x, "")), "-", "") end
+  # "elétrica" acha "elétricos": compara sem a última letra das palavras longas.
+  fn raiz(w) do
+    let j = junto(w)
+    if len(j) > 5 do return substr(j, 0, len(j) - 1) end
+    return j
+  end
+
+  fn avaliar(c, v) do
+    let nota = 0
+    let pt = []
+    let zh = []
+    # 1) requisitos da vaga achados no que a pessoa escreveu (até 50 pontos)
+    let req = split(default(v.palavras, ""), ",") |> map(trim) |> filter(fn(w) do w != "" end)
+    let texto = junto(default(c.experiencia, "") + " " + default(c.cursos, "") + " " + default(c.escolaridade, ""))
+    let achou = req |> filter(fn(w) do contains(texto, raiz(w)) end)
+    if len(req) > 0 do
+      nota = nota + round(50 * len(achou) / len(req))
+      if len(achou) > 0 do
+        push(pt, "Tem " + str(len(achou)) + " de " + str(len(req)) + " requisitos: " + join(achou, ", "))
+        push(zh, "符合 " + str(len(achou)) + "/" + str(len(req)) + " 项要求：" + join(achou, "、"))
+      else
+        push(pt, "Não citou os requisitos da vaga")
+        push(zh, "未提到岗位要求")
+      end
+    else
+      nota = nota + 25
+    end
+    # 2) turno (25)
+    if c.turno == "Qualquer turno" or c.turno == v.turno do
+      nota = nota + 25
+      push(pt, "Pode trabalhar no turno da vaga")
+      push(zh, "可以上该班次")
+    else
+      push(pt, "Turno não combina (" + default(c.turno, "?") + ")")
+      push(zh, "班次不符")
+    end
+    # 3) mora perto (15)
+    if contains(PERTO, c.cidade) do
+      nota = nota + 15
+      push(pt, "Mora na região (" + c.cidade + ")")
+      push(zh, "住在附近（" + c.cidade + "）")
+    else
+      push(pt, "Mora longe da fábrica (" + default(c.cidade, "?") + ")")
+      push(zh, "住得较远（" + default(c.cidade, "?") + "）")
+    end
+    # 4) escolaridade (10)
+    if nivel(c.escolaridade) >= nivel(default(v.escolaridade, "Fundamental")) do
+      nota = nota + 10
+      push(pt, "Escolaridade atende")
+      push(zh, "学历符合")
+    else
+      push(pt, "Escolaridade abaixo do pedido")
+      push(zh, "学历低于要求")
+    end
+    return {nota: nota, pontos: join(pt, "\n"), pontos_zh: join(zh, "\n")}
+  end
+
+  fn vaga_por_slug(sl) do return first(db.where("vagas", "slug", sl)) end
+  fn titulo_zh(v) do
+    if v.titulo_zh and v.titulo_zh != "" do return v.titulo_zh end
+    return villosa.traduzir(v.titulo, "chinês simplificado")
+  end
+  fn candidato_por_codigo(c) do
+    if not c or len(c) < 6 do return nil end
+    return first(db.where("candidatos", "codigo", c))
+  end
+  fn zap(tel) do
+    let n = gsub(default(tel, ""), "%D", "")
+    if len(n) >= 10 and len(n) <= 11 do n = "55" + n end
+    return "https://wa.me/" + n
+  end
+
+  # Conteúdo de exemplo na primeira vez (o RH apaga ou edita no painel).
+  if db.count("vagas") == 0 do
+    db.insert("vagas", {titulo: "Operador(a) de produção", titulo_zh: "生产操作工", slug: "operador-de-producao", setor: "Produção", local: ⟦s (maior .Cidade "Camaçari")⟧, turno: "Revezamento", contrato: "CLT", salario: "R$ 2.150 + vale-alimentação, transporte fretado e refeição", quantidade: 40, escolaridade: "Médio", palavras: "linha de produção, montagem, operador, 5S", descricao: "Trabalho em linha de montagem de componentes automotivos. Treinamento pago antes de começar.\n\n- Seguir as instruções de trabalho do posto\n- Conferir a qualidade das peças\n- Manter o posto organizado (5S)", descricao_zh: "汽车零部件装配线。上岗前带薪培训。", status: "Aberta", publicado: true})
+    db.insert("vagas", {titulo: "Técnico(a) de manutenção elétrica", titulo_zh: "电气维修技术员", slug: "tecnico-de-manutencao-eletrica", setor: "Manutenção", local: ⟦s (maior .Cidade "Camaçari")⟧, turno: "2º turno (tarde)", contrato: "CLT", salario: "R$ 4.300 + periculosidade e plano de saúde", quantidade: 6, escolaridade: "Técnico", palavras: "elétrica, NR-10, CLP, manutenção industrial", descricao: "Manutenção preventiva e corretiva em máquinas e painéis elétricos.\n\n- Curso técnico em Elétrica, Eletrotécnica ou Mecatrônica\n- NR-10 em dia\n- Desejável: CLP (Siemens ou Mitsubishi)", descricao_zh: "负责设备和电气柜的预防性和纠正性维修。需要 NR-10 证书。", status: "Aberta", publicado: true})
+    db.insert("vagas", {titulo: "Intérprete chinês–português", titulo_zh: "中葡翻译", slug: "interprete-chines-portugues", setor: "Idiomas", local: ⟦s (maior .Cidade "Camaçari")⟧, turno: "Horário administrativo", contrato: "CLT", salario: "A combinar", quantidade: 3, escolaridade: "Superior", palavras: "mandarim, chinês, HSK, tradução", descricao: "Acompanhar engenheiros chineses na fábrica e nas reuniões com fornecedores e órgãos públicos.\n\n- Mandarim fluente (HSK 5 ou mais)\n- Vocabulário técnico é um diferencial", descricao_zh: "陪同中方工程师，在车间及与供应商、政府部门的会议中担任翻译。", status: "Aberta", publicado: true})
+    db.insert("vagas", {titulo: "Auxiliar de logística", titulo_zh: "物流助理", slug: "auxiliar-de-logistica", setor: "Logística", local: ⟦s (maior .Cidade "Camaçari")⟧, turno: "1º turno (manhã)", contrato: "CLT", salario: "R$ 1.980 + benefícios", quantidade: 10, escolaridade: "Médio", palavras: "estoque, empilhadeira, almoxarifado, conferência", descricao: "Recebimento, conferência e abastecimento de peças na linha.\n\n- Desejável: curso de operador de empilhadeira", descricao_zh: "负责零件收货、核对及上线配送。", status: "Aberta", publicado: true})
+  end
+  if db.count("candidatos") == 0 do
+    for x in [
+      {nome: "Joana Ribeiro (exemplo)", telefone: "(71) 99800-0001", cidade: "Camaçari", turno: "Qualquer turno", escolaridade: "Técnico", experiencia: "3 anos de manutenção industrial em fábrica de pneus. Painéis elétricos, inversores e CLP Siemens.", cursos: "Técnico em Eletrotécnica, NR-10, NR-12", vaga: "tecnico-de-manutencao-eletrica", status: "Triagem"},
+      {nome: "Carlos Menezes (exemplo)", telefone: "(71) 99800-0002", cidade: "Feira de Santana", turno: "Só horário administrativo", escolaridade: "Médio", experiencia: "Eletricista predial há 5 anos.", cursos: "NR-10", vaga: "tecnico-de-manutencao-eletrica", status: "Nova"},
+      {nome: "Luana Chen Oliveira (exemplo)", telefone: "(71) 99800-0003", cidade: "Lauro de Freitas", turno: "Horário administrativo", escolaridade: "Superior", experiencia: "Formada em Letras. Morei 2 anos em Xangai, mandarim fluente, fiz tradução em feira de negócios.", cursos: "HSK 5", vaga: "interprete-chines-portugues", status: "Entrevista", entrevista: date(now(), "Y-m-d") + "T14:00", local_entrevista: "Portaria 2 da fábrica"},
+      {nome: "Rafael Santos (exemplo)", telefone: "(71) 99800-0004", cidade: "Dias d'Ávila", turno: "Qualquer turno", escolaridade: "Médio", experiencia: "1 ano como montador em linha de produção de eletrodomésticos, conheço 5S.", cursos: "", vaga: "operador-de-producao", status: "Nova"}] do
+      let v = vaga_por_slug(x.vaga)
+      if v do
+        let a = avaliar(x, v)
+        x.nota = a.nota
+        x.pontos = a.pontos
+        x.pontos_zh = a.pontos_zh
+        x.vaga_titulo = v.titulo
+        x.codigo = token(10)
+        x.aceite = true
+        x.exemplo = true
+        db.insert("candidatos", x)
+      end
+    end
+  end
+
+  # ---------------- formulários ----------------
+  # Candidatura (público): calcula a nota na hora e devolve o link privado.
+  fn candidatar(d) do
+    let v = vaga_por_slug(d.vaga)
+    if not v or v.status != "Aberta" do recusar("Esta vaga não está recebendo candidaturas.") end
+    let tel = gsub(default(d.telefone, ""), "%D", "")
+    for c in db.where("candidatos", "vaga", v.slug) do
+      if gsub(default(c.telefone, ""), "%D", "") == tel do
+        recusar("Você já se candidatou a esta vaga com este telefone. Acompanhe pelo link que recebeu.")
+      end
+    end
+    let a = avaliar(d, v)
+    d.nota = a.nota
+    d.pontos = a.pontos
+    d.pontos_zh = a.pontos_zh
+    d.vaga_titulo = v.titulo
+    d.codigo = token(10)
+    d.status = "Nova"
+    return "/candidatura/" + d.codigo + "?nova=1"
+  end
+
+  # LGPD: a pessoa apaga os próprios dados pelo link privado.
+  fn apagar(d) do
+    let c = candidato_por_codigo(trim(default(d.codigo, "")))
+    if c do db.delete("candidatos", c.id) end
+    return "/?apagado=1"
+  end
+
+  # Recrutador (só quem está logado no painel)
+  fn so_rh(d) do
+    if not admin do recusar(tl(d.lang, "Só o RH pode fazer isso.", "只有人事可以操作。")) end
+    let c = db.find("candidatos", int(default(d.id, "0")))
+    if not c do recusar(tl(d.lang, "Candidato não encontrado.", "找不到该候选人。")) end
+    return c
+  end
+  fn volta(d, c) do return "/recrutador?lang=" + default(d.lang, "zh") + "&vaga=" + default(d.filtro, "") + "#c" + str(c.id) end
+  fn mover(d) do
+    let c = so_rh(d)
+    let ok = false
+    for e in ETAPAS do
+      if e.pt == d.para do ok = true end
+    end
+    if not ok do recusar("Etapa inválida.") end
+    db.update("candidatos", c.id, {status: d.para})
+    return volta(d, c)
+  end
+  fn marcar(d) do
+    let c = so_rh(d)
+    if not d.entrevista or d.entrevista == "" do recusar(tl(d.lang, "Escolha a data e a hora.", "请选择日期和时间。")) end
+    db.update("candidatos", c.id, {status: "Entrevista", entrevista: d.entrevista, local_entrevista: default(d.local_entrevista, "")})
+    return volta(d, c)
+  end
+  fn resumir(d) do
+    let c = so_rh(d)
+    if not ia_ligada() do recusar(tl(d.lang, "A IA não está ligada. Configure em Painel → IA.", "AI 未启用。请在后台 → IA 中设置。")) end
+    let v = default(vaga_por_slug(c.vaga), {titulo: c.vaga_titulo, palavras: ""})
+    let r = ia("岗位：" + v.titulo + "（要求：" + default(v.palavras, "") + "）\n候选人填写的资料（葡萄牙语）：\n城市：" + default(c.cidade, "") + "\n班次：" + default(c.turno, "") + "\n学历：" + default(c.escolaridade, "") + "\n经验：" + default(c.experiencia, "") + "\n证书：" + default(c.cursos, ""),
+      {sistema: "你是一家中国企业的招聘助理，工厂在巴西巴伊亚州卡马萨里（Camaçari）。只用简体中文回答，正好三行，分别以“优势：”“风险：”“面试可问：”开头，每行不超过45个字。只根据给出的资料，不要编造资料里没有的经历；资料没说的就写“资料未提及”。", max: 400})
+    if not r or trim(r) == "" do recusar(tl(d.lang, "A IA não respondeu. Tente de novo.", "AI 没有回应，请重试。")) end
+    db.update("candidatos", c.id, {resumo_zh: trim(r)})
+    return volta(d, c)
+  end
+
+  let agora = date(now(), "Y-m-d H:i")
+  let abertas = db.where("vagas", "status", "Aberta") |> sort_by("titulo")
+  let total_pessoas = 0
+  for v in abertas do total_pessoas = total_pessoas + int(default(v.quantidade, 1)) end
+  fn ativo(r) do
+    if r == "/" do return (request.path == "/" and " active") or "" end
+    return (starts_with(request.path, r) and " active") or ""
+  end
+  fn lista(s) do return split(default(s, ""), "\n") |> filter(fn(x) do trim(x) != "" end) end
+</nep>
+
+<html lang="pt-BR" class="h-100">
+<head>
+⟦template "cabeca" .⟧
+  <style>
+    body { font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
+    .navbar-brand { font-weight: 800; white-space: normal; min-width: 0; flex: 1 1 0; display: flex; align-items: center; line-height: 1.2; }
+    .navbar-brand .marca { flex: none; display: inline-grid; place-items: center; width: 2rem; height: 2rem; border-radius: .5rem; background: var(--nep-cor); margin-right: .5rem; }
+    .navbar .nav-link { white-space: nowrap; }
+    @media (min-width: 1200px) { .navbar-brand { flex: 0 1 auto; max-width: 26rem; } }
+    .hero { background: linear-gradient(120deg, rgba(17, 12, 12, .9), rgba(⟦.Rgb⟧, .75)), url('⟦img "objetos.jpg"⟧') center/cover; }
+    .zh { font-size: .85em; color: #6c757d; letter-spacing: .02em; }
+    .hero .zh { color: rgba(255,255,255,.7); }
+    .min-w-0 { min-width: 0; }
+    .vaga { transition: transform .15s, box-shadow .15s; }
+    .vaga:hover { transform: translateY(-2px); box-shadow: 0 .75rem 1.5rem rgba(0,0,0,.08) !important; }
+    .etiqueta { display: inline-flex; align-items: center; gap: .3rem; font-size: .8rem; color: #495057; background: #f1f3f5; border-radius: 999px; padding: .2rem .6rem; margin: 0 .25rem .35rem 0; }
+    .passo { width: 2.5rem; height: 2.5rem; border-radius: 50%; display: inline-grid; place-items: center; background: rgba(⟦.Rgb⟧, .12); color: var(--nep-cor); font-weight: 800; }
+    .nota { display: inline-grid; place-items: center; min-width: 2.6rem; height: 2.6rem; border-radius: .6rem; font-weight: 800; color: #fff; }
+    .nota.alta { background: #198754; } .nota.media { background: #d08700; } .nota.baixa { background: #adb5bd; }
+    .quadro { display: grid; gap: 1rem; grid-template-columns: minmax(0, 1fr); }
+    @media (min-width: 768px) { .quadro { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (min-width: 1200px) { .quadro { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+    .coluna { background: #f6f7f9; border-radius: .9rem; padding: .75rem; min-width: 0; }
+    .coluna h2 { font-size: .95rem; font-weight: 800; margin: .25rem .25rem .75rem; display: flex; justify-content: space-between; }
+    .cartao { background: #fff; border-radius: .7rem; padding: .8rem; margin-bottom: .75rem; box-shadow: 0 1px 2px rgba(0,0,0,.06); font-size: .9rem; overflow-wrap: anywhere; }
+    .cartao ul { padding-left: 1.1rem; margin: .5rem 0; color: #495057; font-size: .83rem; }
+    .cartao .ia { background: #fff8e6; border-radius: .5rem; padding: .5rem .6rem; font-size: .83rem; white-space: pre-line; margin: .5rem 0; }
+    .cartao form { display: inline; }
+    .cartao .btn { --bs-btn-padding-y: .15rem; --bs-btn-padding-x: .5rem; --bs-btn-font-size: .78rem; margin: .15rem .15rem 0 0; }
+    .cartao details summary { cursor: pointer; font-size: .8rem; color: var(--nep-cor); font-weight: 600; margin-top: .35rem; }
+    .linha-etapas { display: flex; flex-wrap: wrap; gap: .5rem; }
+    .linha-etapas span { flex: 1 1 7rem; text-align: center; padding: .5rem; border-radius: .5rem; background: #f1f3f5; color: #6c757d; font-size: .85rem; font-weight: 600; }
+    .linha-etapas span.feito { background: rgba(⟦.Rgb⟧, .14); color: var(--nep-cor); }
+    .linha-etapas span.agora { background: var(--nep-cor); color: #fff; }
+    footer a { color: #dee2e6; }
+  </style>
+</head>
+<body class="d-flex flex-column h-100">
+<main class="flex-shrink-0">
+  <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <div class="container px-4 px-lg-5">
+      <a class="navbar-brand" href="{{ url('/') }}"><span class="marca">⟦icone "briefcase"⟧</span><span><span editavel="tema.nome">⟦h .Nome⟧</span>⟦if .NomeZh⟧ <span class="zh d-none d-sm-inline">⟦h .NomeZh⟧</span>⟦end⟧</span></a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu" aria-controls="menu" aria-expanded="false" aria-label="Abrir o menu"><span class="navbar-toggler-icon"></span></button>
+      <div class="collapse navbar-collapse" id="menu">
+        <ul class="navbar-nav ms-auto mb-2 mb-lg-0 align-items-lg-center">
+          <li class="nav-item"><a class="nav-link{{ ativo('/') }}" href="{{ url('/') }}">Início</a></li>
+          <li class="nav-item"><a class="nav-link{{ ativo('/vagas') }}" href="{{ url('/vagas') }}">Vagas</a></li>
+          <li class="nav-item"><a class="nav-link{{ ativo('/privacidade') }}" href="{{ url('/privacidade') }}">Seus dados</a></li>
+          <li class="nav-item"><a class="nav-link{{ ativo('/contato') }}" href="{{ url('/contato') }}">Contato</a></li>
+          <if test="admin"><li class="nav-item"><a class="nav-link{{ ativo('/recrutador') }}" href="{{ url('/recrutador') }}">Recrutador · 招聘</a></li></if>
+          <li class="nav-item ms-lg-2"><a class="btn btn-primary btn-sm px-3 text-nowrap" href="{{ url('/vagas') }}">Quero me candidatar</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ================= Início ================= -->
+  <page route="/" title="Vagas" description="Vagas abertas na ⟦h .Nome⟧⟦if .Cidade⟧ em ⟦h .Cidade⟧⟦end⟧. Candidate-se pelo celular em 3 minutos e acompanhe pelo link.">
+    <if test="request.query.apagado"><div class="container px-4 px-lg-5 mt-4"><div class="nep-ok">Pronto: seus dados foram apagados do nosso sistema.</div></div></if>
+    <header class="hero py-5">
+      <div class="container px-4 px-lg-5">
+        <div class="row gx-5 align-items-center">
+          <div class="col-lg-7">
+            <div class="my-5 text-center text-lg-start">
+              <div class="badge bg-light text-dark rounded-pill mb-3"><span editavel="home.chapeu">Trabalhe com a gente⟦if .Cidade⟧ em ⟦h .Cidade⟧⟦end⟧</span></div>
+              <h1 class="display-5 fw-bolder text-white mb-2" editavel="home.titulo">⟦h (maior .Slogan "Sua vaga na indústria, perto de casa")⟧</h1>
+              <p class="lead fw-normal text-white-50 mb-4" editavel="home.texto">⟦h (maior .Resumo "Candidate-se pelo celular em 3 minutos, sem currículo em papel. Você acompanha cada etapa por um link só seu.")⟧</p>
+              <div class="d-grid gap-3 d-sm-flex justify-content-sm-center justify-content-lg-start">
+                <a class="btn btn-primary btn-lg px-4" href="{{ url('/vagas') }}">Ver as vagas</a>
+                <a class="btn btn-outline-light btn-lg px-4" href="{{ url('/privacidade') }}">Como usamos seus dados</a>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-5">
+            <div class="bg-white rounded-4 shadow p-4 my-3">
+              <div class="row text-center g-3">
+                <div class="col-6"><div class="display-6 fw-bolder text-primary">{{ len(abertas) }}</div><div class="small text-muted">vagas abertas</div></div>
+                <div class="col-6"><div class="display-6 fw-bolder text-primary">{{ total_pessoas }}</div><div class="small text-muted">pessoas a contratar</div></div>
+              </div>
+              <hr>
+              <ul class="list-unstyled mb-0 small">
+                <li class="mb-2">⟦icone "check2-circle"⟧ Sem taxa, sem intermediário</li>
+                <li class="mb-2">⟦icone "check2-circle"⟧ Resposta em todas as etapas</li>
+                <li>⟦icone "check2-circle"⟧ Treinamento pago para quem começa</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <section class="py-5">
+      <div class="container px-4 px-lg-5 my-3">
+        <div class="d-flex justify-content-between align-items-end flex-wrap gap-2 mb-4">
+          <h2 class="fw-bolder mb-0">Vagas abertas</h2><a href="{{ url('/vagas') }}">Ver todas →</a>
+        </div>
+        <div class="row g-4">
+          <each v in="abertas |> take(6)">
+            <div class="col-md-6 col-lg-4">
+              <a class="card vaga h-100 border-0 shadow-sm text-decoration-none link-dark" href="{{ url('/vagas/' + v.slug) }}"><div class="card-body p-4">
+                <span class="badge bg-primary bg-gradient rounded-pill mb-2">{{ v.setor }}</span>
+                <h3 class="h5 fw-bolder mb-0">{{ v.titulo }}</h3>
+                <div class="zh mb-3">{{ default(v.titulo_zh, '') }}</div>
+                <span class="etiqueta">⟦icone "geo-alt"⟧ {{ default(v.local, '') }}</span><span class="etiqueta">⟦icone "clock"⟧ {{ v.turno }}</span><span class="etiqueta">{{ v.contrato }}</span>
+                <p class="fw-semibold mt-2 mb-0">{{ default(v.salario, '') }}</p>
+              </div></a>
+            </div>
+          <else><p class="text-muted">Nenhuma vaga aberta agora. Volte em breve.</p></each>
+        </div>
+      </div>
+    </section>
+
+    <section class="py-5 bg-light">
+      <div class="container px-4 px-lg-5 my-3">
+        <h2 class="fw-bolder text-center mb-5">Como funciona</h2>
+        <div class="row g-4 text-center">
+          <div class="col-md-4"><div class="passo mb-3">1</div><h3 class="h5 fw-bold">Escolha a vaga</h3><p class="text-muted mb-0">Veja salário, turno e o que a vaga pede, antes de se inscrever.</p></div>
+          <div class="col-md-4"><div class="passo mb-3">2</div><h3 class="h5 fw-bold">Inscreva-se pelo celular</h3><p class="text-muted mb-0">Um formulário curto, sem currículo em papel e sem cadastro com senha.</p></div>
+          <div class="col-md-4"><div class="passo mb-3">3</div><h3 class="h5 fw-bold">Acompanhe pelo link</h3><p class="text-muted mb-0">Você recebe um link só seu para ver a etapa, a entrevista e apagar seus dados quando quiser.</p></div>
+        </div>
+      </div>
+    </section>
+  </page>
+
+  <!-- ================= Vagas ================= -->
+  <page route="/vagas" title="Vagas abertas">
+    <nep>
+      let area = default(request.query.area, "")
+      let lista_v = abertas |> filter(fn(v) do area == "" or v.setor == area end)
+      let areas = abertas |> pluck("setor") |> unique
+    </nep>
+    <section class="py-5"><div class="container px-4 px-lg-5 my-3">
+      <h1 class="fw-bolder">Vagas abertas</h1>
+      <p class="lead text-muted">{{ len(abertas) }} vaga(s) na ⟦h .Nome⟧. Toque numa vaga para ver os detalhes e se candidatar.</p>
+      <div class="d-flex flex-wrap gap-2 my-4">
+        <a class="btn btn-sm {{ (area == '' and 'btn-primary') or 'btn-outline-primary' }}" href="{{ url('/vagas') }}">Todas</a>
+        <each a in="areas"><a class="btn btn-sm {{ (area == a and 'btn-primary') or 'btn-outline-primary' }}" href="{{ url('/vagas?area=' + urlencode(a)) }}">{{ a }}</a></each>
+      </div>
+      <each v in="lista_v">
+        <a class="card vaga border-0 shadow-sm mb-3 text-decoration-none link-dark" href="{{ url('/vagas/' + v.slug) }}"><div class="card-body p-4 d-flex flex-wrap gap-3 justify-content-between align-items-center">
+          <div class="min-w-0">
+            <h2 class="h5 fw-bolder mb-0">{{ v.titulo }} <span class="zh fw-normal">{{ default(v.titulo_zh, '') }}</span></h2>
+            <div class="mt-2"><span class="etiqueta">{{ v.setor }}</span><span class="etiqueta">⟦icone "clock"⟧ {{ v.turno }}</span><span class="etiqueta">{{ v.contrato }}</span><span class="etiqueta">⟦icone "people"⟧ {{ default(v.quantidade, 1) }} vaga(s)</span></div>
+          </div>
+          <div class="text-lg-end"><div class="fw-semibold">{{ default(v.salario, '') }}</div><span class="text-primary small fw-bold">Ver e candidatar →</span></div>
+        </div></a>
+      <else><p class="text-muted">Nenhuma vaga nesta área agora.</p></each>
+    </div></section>
+  </page>
+
+  <page route="/vagas/:slug" conteudo="vagas">
+    <nep>let v = item</nep>
+    <section class="py-5"><div class="container px-4 px-lg-5 my-3">
+      <a class="small text-decoration-none" href="{{ url('/vagas') }}">← Todas as vagas</a>
+      <div class="row gx-5 mt-2">
+        <div class="col-lg-7 mb-5 min-w-0">
+          <span class="badge bg-primary bg-gradient rounded-pill mb-2">{{ v.setor }}</span>
+          <h1 class="fw-bolder mb-0">{{ v.titulo }}</h1>
+          <div class="zh fs-5 mb-3">{{ default(v.titulo_zh, '') }}</div>
+          <div class="mb-3"><span class="etiqueta">⟦icone "geo-alt"⟧ {{ default(v.local, '') }}</span><span class="etiqueta">⟦icone "clock"⟧ {{ v.turno }}</span><span class="etiqueta">{{ v.contrato }}</span><span class="etiqueta">Escolaridade: {{ default(v.escolaridade, 'Fundamental') }}</span><span class="etiqueta">⟦icone "people"⟧ {{ default(v.quantidade, 1) }} vaga(s)</span></div>
+          <p class="fs-5 fw-semibold">{{ default(v.salario, '') }}</p>
+          <div class="corpo">{{ markdown(default(v.descricao, '')) }}</div>
+          <if test="v.palavras"><h2 class="h6 fw-bold mt-4">O que conta a favor</h2>
+            <p><each w in="split(v.palavras, ',')"><span class="etiqueta">{{ trim(w) }}</span></each></p></if>
+        </div>
+        <div class="col-lg-5">
+          <div class="card border-0 shadow-sm"><div class="card-body p-4">
+            <if test="v.status == 'Aberta'">
+              <h2 class="h4 fw-bolder">Candidatar-se</h2>
+              <p class="text-muted small">Leva uns 3 minutos. Não pedimos CPF, documentos nem dinheiro nesta etapa.</p>
+              <form save="candidatos" run="candidatar" limit="4">
+                <input type="hidden" name="vaga" value="{{ v.slug }}">
+                <div class="form-floating mb-3"><input class="form-control" id="f-nome" name="nome" required maxlength="120" placeholder="Nome completo"><label for="f-nome">Nome completo</label></div>
+                <div class="form-floating mb-3"><input class="form-control" id="f-tel" name="telefone" type="tel" required maxlength="30" placeholder="(71) 99999-9999"><label for="f-tel">WhatsApp</label></div>
+                <div class="form-floating mb-3"><input class="form-control" id="f-email" name="email" type="email" maxlength="120" placeholder="nome@exemplo.com"><label for="f-email">E-mail (opcional)</label></div>
+                <div class="form-floating mb-3"><select class="form-select" id="f-cid" name="cidade" required>
+                  <option>Camaçari</option><option>Dias d'Ávila</option><option>Lauro de Freitas</option><option>Simões Filho</option><option>Candeias</option><option>Mata de São João</option><option>São Sebastião do Passé</option><option>Pojuca</option><option>Catu</option><option>Salvador</option><option>Feira de Santana</option><option>Outra cidade</option>
+                </select><label for="f-cid">Cidade onde mora</label></div>
+                <div class="form-floating mb-3"><select class="form-select" id="f-turno" name="turno" required>
+                  <option>Qualquer turno</option><option>1º turno (manhã)</option><option>2º turno (tarde)</option><option>3º turno (noite)</option><option>Horário administrativo</option>
+                </select><label for="f-turno">Turno que pode trabalhar</label></div>
+                <div class="form-floating mb-3"><select class="form-select" id="f-esc" name="escolaridade" required>
+                  <option>Fundamental incompleto</option><option>Fundamental</option><option selected>Médio</option><option>Técnico</option><option>Superior</option>
+                </select><label for="f-esc">Escolaridade (completa)</label></div>
+                <div class="form-floating mb-3"><textarea class="form-control" id="f-exp" name="experiencia" required maxlength="3000" placeholder="Conte" style="height: 8rem"></textarea><label for="f-exp">Onde já trabalhou e o que fazia</label></div>
+                <div class="form-floating mb-3"><input class="form-control" id="f-cur" name="cursos" maxlength="300" placeholder="Cursos"><label for="f-cur">Cursos e certificados (ex.: NR-10, empilhadeira)</label></div>
+                <div class="form-check mb-4"><input class="form-check-input" type="checkbox" id="f-ok" name="aceite" required><label class="form-check-label small" for="f-ok">Autorizo o uso dos meus dados só para este processo seletivo. Posso apagá-los quando quiser pelo meu link (<a href="{{ url('/privacidade') }}" target="_blank">LGPD</a>).</label></div>
+                <button class="btn btn-primary btn-lg w-100" type="submit">Enviar candidatura</button>
+              </form>
+            <else>
+              <h2 class="h5 fw-bolder">Vaga {{ lower(v.status) }}</h2>
+              <p class="text-muted mb-0">Esta vaga não está recebendo candidaturas agora. Veja as <a href="{{ url('/vagas') }}">outras vagas</a>.</p>
+            </if>
+          </div></div>
+        </div>
+      </div>
+    </div></section>
+  </page>
+
+  <!-- ================= Área do candidato (link privado) ================= -->
+  <page route="/candidatura/:codigo" title="Sua candidatura" noindex>
+    <nep>
+      let c = candidato_por_codigo(params.codigo)
+      if not c do not_found() end
+      let ordem = ["Nova", "Triagem", "Entrevista", "Aprovada"]
+      let pos = 0
+      let i = 0
+      for e in ordem do
+        if e == c.status do pos = i end
+        i = i + 1
+      end
+      fn classe(i2) do
+        if c.status == "Não seguiu" do return "" end
+        if i2 == pos do return "agora" end
+        if i2 < pos do return "feito" end
+        return ""
+      end
+      let ent = ler_data(default(c.entrevista, ""))
+    </nep>
+    <section class="py-5"><div class="container px-4 px-lg-5 my-3"><div class="row justify-content-center"><div class="col-lg-8">
+      <if test="request.query.nova"><div class="nep-ok"><b>Candidatura enviada!</b> Guarde este link (salve nos favoritos ou mande para você no WhatsApp): é por ele que você acompanha o processo.</div></if>
+      <h1 class="fw-bolder h2">Olá, {{ first(split(c.nome, ' ')) }}!</h1>
+      <p class="lead text-muted">Sua candidatura para <b>{{ default(c.vaga_titulo, c.vaga) }}</b>.</p>
+      <div class="linha-etapas my-4">
+        <span class="{{ classe(0) }}">Recebida</span><span class="{{ classe(1) }}">Em análise</span><span class="{{ classe(2) }}">Entrevista</span><span class="{{ classe(3) }}">Aprovada</span>
+      </div>
+      <if test="c.status == 'Entrevista' and ent.txt != ''">
+        <div class="card border-0 shadow-sm mb-4"><div class="card-body p-4">
+          <h2 class="h5 fw-bolder">⟦icone "calendar-event"⟧ Sua entrevista</h2>
+          <p class="mb-1 fs-5">{{ ent.txt }}, às {{ ent.hora }}</p>
+          <p class="text-muted mb-0">{{ default(c.local_entrevista, 'O local será informado pelo WhatsApp.') }} · Leve um documento com foto.</p>
+        </div></div>
+      </if>
+      <if test="c.status == 'Aprovada'"><div class="nep-ok">Parabéns! Você foi aprovado(a). O RH vai chamar pelo WhatsApp para os próximos passos.</div></if>
+      <if test="c.status == 'Não seguiu'"><p class="text-muted">Desta vez o processo seguiu com outras pessoas. Obrigado pelo interesse: veja as <a href="{{ url('/vagas') }}">outras vagas</a>.</p></if>
+      <if test="c.status == 'Nova' or c.status == 'Triagem'"><p class="text-muted">O RH está olhando as candidaturas. Quando houver novidade, aparece aqui e você recebe uma mensagem.</p></if>
+      <hr class="my-5">
+      <h2 class="h6 fw-bold">Seus dados (LGPD)</h2>
+      <p class="small text-muted">Guardamos só o que você mandou no formulário, para este processo seletivo. Se quiser, apague tudo agora; isso não tem volta.</p>
+      <form run="apagar" limit="5" success="" class="mb-5 pb-4"><input type="hidden" name="codigo" value="{{ c.codigo }}"><button class="btn btn-outline-danger btn-sm" type="submit" onclick="return confirm('Apagar seus dados e desistir da vaga?')">Apagar meus dados</button></form>
+    </div></div></div></section>
+  </page>
+
+  <!-- ================= Recrutador (só quem está logado; em chinês) ================= -->
+  <page route="/recrutador" title="Recrutador · 招聘看板" noindex>
+    <nep>
+      if not admin do redirect(url("/_admin/login")) end
+      let filtro = default(request.query.vaga, "")
+      let todas = db.all("vagas") |> sort_by("titulo")
+      let cands = db.all("candidatos") |> filter(fn(c) do filtro == "" or c.vaga == filtro end) |> sort_by(fn(c) do 0 - int(default(c.nota, 0)) end)
+      fn da_etapa(e) do return cands |> filter(fn(c) do default(c.status, "Nova") == e end) end
+      fn faixa(n) do
+        if int(default(n, 0)) >= 70 do return "alta" end
+        if int(default(n, 0)) >= 45 do return "media" end
+        return "baixa"
+      end
+      fn proxima(e) do
+        if e == "Nova" do return "Triagem" end
+        if e == "Triagem" do return "Entrevista" end
+        if e == "Entrevista" do return "Aprovada" end
+        return ""
+      end
+      fn nome_vaga(c) do
+        let v = vaga_por_slug(c.vaga)
+        if not v do return default(c.vaga_titulo, "") end
+        return t(v.titulo, titulo_zh(v))
+      end
+      let outra = t("zh", "pt")
+    </nep>
+    <section class="py-5"><div class="container-fluid px-3 px-lg-5">
+      <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-3">
+        <div class="min-w-0">
+          <h1 class="fw-bolder mb-1">{{ t("Candidatos", "候选人看板") }}</h1>
+          <p class="text-muted mb-0">{{ t("Ordenados pela nota da triagem. A nota vem das regras da vaga; o resumo da IA é opcional.", "按筛选分数排序。分数根据岗位规则自动计算；AI 摘要可选。") }}</p>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+          <a class="btn btn-outline-secondary btn-sm" href="{{ url('/recrutador?lang=' + outra + '&vaga=' + filtro) }}">{{ t("中文", "Português") }}</a>
+          <a class="btn btn-outline-secondary btn-sm" href="{{ url('/_admin/conteudo?c=vagas') }}">{{ t("Editar vagas", "编辑岗位") }}</a>
+        </div>
+      </div>
+      <div class="d-flex flex-wrap gap-2 mb-4">
+        <a class="btn btn-sm {{ (filtro == '' and 'btn-primary') or 'btn-outline-primary' }}" href="{{ url('/recrutador?lang=' + L) }}">{{ t("Todas as vagas", "全部岗位") }} ({{ db.count("candidatos") }})</a>
+        <each v in="todas"><a class="btn btn-sm {{ (filtro == v.slug and 'btn-primary') or 'btn-outline-primary' }}" href="{{ url('/recrutador?lang=' + L + '&vaga=' + v.slug) }}">{{ t(v.titulo, titulo_zh(v)) }}</a></each>
+      </div>
+      <div class="quadro">
+        <each e in="ETAPAS">
+          <div class="coluna">
+            <h2><span>{{ t(e.pt, e.zh) }}</span><span class="badge text-bg-{{ e.cor }}">{{ len(da_etapa(e.pt)) }}</span></h2>
+            <each c in="da_etapa(e.pt)">
+              <div class="cartao" id="c{{ c.id }}">
+                <div class="d-flex gap-2 align-items-start">
+                  <span class="nota {{ faixa(c.nota) }}" title="{{ t('Nota da triagem', '筛选分数') }}">{{ default(c.nota, 0) }}</span>
+                  <div class="min-w-0"><b>{{ c.nome }}</b><div class="small text-muted">{{ nome_vaga(c) }}</div><div class="small text-muted">{{ default(c.cidade, '') }} · {{ default(c.escolaridade, '') }}</div></div>
+                </div>
+                <ul><each p in="lista(t(c.pontos, default(c.pontos_zh, c.pontos)))"><li>{{ p }}</li></each></ul>
+                <if test="c.resumo_zh"><div class="ia"><b>AI</b> {{ c.resumo_zh }}</div></if>
+                <if test="c.status == 'Entrevista' and c.entrevista"><div class="small mb-1">⟦icone "calendar-event"⟧ {{ replace(c.entrevista, 'T', ' ') }} · {{ default(c.local_entrevista, '') }}</div></if>
+                <details><summary>{{ t("Experiência", "工作经历（原文）") }}</summary><div class="small text-muted mt-1">{{ default(c.experiencia, '') }}<if test="c.cursos"><br><b>{{ t("Cursos", "证书") }}:</b> {{ c.cursos }}</if></div></details>
+                <div class="mt-2">
+                  <if test="proxima(e.pt) != '' and proxima(e.pt) != 'Entrevista'"><form run="mover" success=""><input type="hidden" name="id" value="{{ c.id }}"><input type="hidden" name="para" value="{{ proxima(e.pt) }}"><input type="hidden" name="lang" value="{{ L }}"><input type="hidden" name="filtro" value="{{ filtro }}"><button class="btn btn-primary">{{ t('→ ' + proxima(e.pt), '→ ' + etapa_zh(proxima(e.pt))) }}</button></form></if>
+                  <if test="e.pt != 'Não seguiu' and e.pt != 'Aprovada'"><form run="mover" success=""><input type="hidden" name="id" value="{{ c.id }}"><input type="hidden" name="para" value="Não seguiu"><input type="hidden" name="lang" value="{{ L }}"><input type="hidden" name="filtro" value="{{ filtro }}"><button class="btn btn-outline-danger">{{ t("Não seguiu", "未通过") }}</button></form></if>
+                  <a class="btn btn-outline-success" href="{{ zap(c.telefone) }}" target="_blank" rel="noopener">WhatsApp</a>
+                  <form run="resumir" success=""><input type="hidden" name="id" value="{{ c.id }}"><input type="hidden" name="lang" value="{{ L }}"><input type="hidden" name="filtro" value="{{ filtro }}"><button class="btn btn-outline-secondary">{{ t("Resumo IA (中文)", "AI 摘要") }}</button></form>
+                </div>
+                <if test="e.pt == 'Triagem' or e.pt == 'Entrevista'">
+                  <details><summary>{{ t("Marcar entrevista", "安排面试") }}</summary>
+                    <form run="marcar" success="" class="d-grid gap-2 mt-2"><input type="hidden" name="id" value="{{ c.id }}"><input type="hidden" name="lang" value="{{ L }}"><input type="hidden" name="filtro" value="{{ filtro }}">
+                      <input class="form-control form-control-sm" type="datetime-local" name="entrevista" required aria-label="{{ t('Data e hora', '日期和时间') }}">
+                      <input class="form-control form-control-sm" name="local_entrevista" maxlength="160" placeholder="{{ t('Local', '地点') }}">
+                      <button class="btn btn-primary">{{ t("Marcar", "确定") }}</button></form>
+                  </details>
+                </if>
+              </div>
+            <else><p class="small text-muted px-1">{{ t("Ninguém nesta etapa.", "暂无。") }}</p></each>
+          </div>
+        </each>
+      </div>
+      <p class="small text-muted mt-4 mb-0">{{ t("Os dados dos candidatos não saem na API pública e cada pessoa pode apagar os seus pelo próprio link (LGPD).", "候选人资料不会出现在公开 API 中，候选人可随时通过自己的链接删除资料（巴西 LGPD 法规）。") }}</p>
+    </div></section>
+  </page>
+
+  <!-- ================= Privacidade ================= -->
+  <page route="/privacidade" title="Seus dados">
+    <section class="py-5"><div class="container px-4 px-lg-5 my-3"><div class="row justify-content-center"><div class="col-lg-8">
+      <h1 class="fw-bolder">Como usamos seus dados</h1>
+      <div class="corpo" editavel="privacidade.texto">
+        <p class="lead">A ⟦h .Nome⟧ usa os dados da candidatura só para o processo seletivo, como manda a Lei Geral de Proteção de Dados (LGPD).</p>
+        <ul>
+          <li><b>O que guardamos:</b> o que você escreveu no formulário (nome, WhatsApp, cidade, escolaridade, experiência).</li>
+          <li><b>Para quê:</b> avaliar a candidatura e falar com você sobre a vaga.</li>
+          <li><b>Quem vê:</b> só a equipe de recrutamento. Partes da sua experiência podem ser traduzidas para o chinês, porque parte da gestão é chinesa.</li>
+          <li><b>Por quanto tempo:</b> até o fim do processo, ou até você apagar.</li>
+          <li><b>Como apagar:</b> no link da sua candidatura, botão “Apagar meus dados”. Apaga na hora.</li>
+        </ul>
+        <p>Nunca pedimos dinheiro, nem senha, para participar do processo seletivo. Desconfie de quem pedir.</p>
+      </div>
+    </div></div></div></section>
+  </page>
+
+  <page route="/contato" title="Contato">
+    <section class="py-5"><div class="container px-4 px-lg-5">
+      <div class="bg-light rounded-3 py-5 px-4 px-md-5">
+        <div class="text-center mb-5"><h1 class="fw-bolder" editavel="contato.titulo">Fale com o RH</h1><p class="lead fw-normal text-muted mb-0" editavel="contato.texto">Dúvidas sobre as vagas ou sobre a sua candidatura.</p></div>
+        <div class="row gx-5 justify-content-center"><div class="col-lg-8 col-xl-6">⟦template "form-contato" .⟧<ul class="list-unstyled mt-4 text-muted">⟦template "contatos" .⟧</ul></div></div>
+      </div>
+    </div></section>
+  </page>
+
+  <page route="404" title="Não encontrado">
+    <section class="py-5"><div class="container px-4 px-lg-5 my-5 text-center">
+      <h1 class="display-5 fw-bolder">Página não encontrada</h1>
+      <p class="lead text-muted">Volte para as <a href="{{ url('/vagas') }}">vagas</a>.</p>
+    </div></section>
+  </page>
+</main>
+
+<footer class="bg-dark py-5 mt-auto">
+  <div class="container px-4 px-lg-5">
+    <div class="row gx-5 text-white-50 small">
+      <div class="col-md-5 mb-4"><div class="h5 text-white fw-bolder" editavel="rodape.nome">⟦h .Nome⟧</div>⟦if .NomeZh⟧<div class="mb-2">⟦h .NomeZh⟧</div>⟦end⟧<p editavel="rodape.texto">Processo seletivo sem taxa e sem intermediário.</p></div>
+      <div class="col-md-3 mb-4"><div class="text-white fw-bold mb-2">Candidatos</div><nav class="d-grid gap-1">
+        <a class="text-decoration-none" href="{{ url('/vagas') }}">Vagas abertas</a><a class="text-decoration-none" href="{{ url('/privacidade') }}">Seus dados (LGPD)</a></nav></div>
+      <div class="col-md-4 mb-4"><div class="text-white fw-bold mb-2">Contato</div><ul class="list-unstyled">⟦template "contatos" .⟧</ul></div>
+    </div>
+    <div class="d-flex flex-wrap justify-content-between gap-2 border-top border-secondary pt-4 small">
+      <span class="text-white">© ⟦h .Nome⟧ ⟦.Ano⟧</span>
+      <span class="text-white-50"><a href="{{ url('/recrutador') }}">Recrutador · 招聘</a> · Feito com Nepenthes · tema Modern Business (Start Bootstrap, MIT)</span>
+    </div>
+  </div>
+</footer>
+⟦template "scripts" .⟧
+</body>
+</html>

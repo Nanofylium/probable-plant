@@ -455,7 +455,7 @@ Cada framework tem o nome de uma espécie de *Nepenthes*:
 | **villosa** | *N. villosa* | traduz, com cache (cada texto é traduzido e pago uma vez) | `villosa.traduzir(texto, "en")` |
 | **truncata** | *N. truncata* | modera: comentários suspeitos (spam, ofensa, golpe) ficam separados e não geram aviso | automático em `comentarios()`; `truncata.moderar(texto)` → `{ok, motivo, verificado}` |
 
-E `ia(pergunta, {sistema:, max:})` dá acesso direto ao modelo; `ia_ligada()` diz se a IA está configurada (por exemplo, `<if test="ia_ligada()">{{ lowii() }}</if>`).
+E `ia(pergunta, {sistema:, max:})` dá acesso direto ao modelo; `ia_ligada()` diz se há IA: a do painel ou, fora do CGI, a IA do Nepenthes (Granite) baixada no computador, que também atende `ia()` e os frameworks quando o painel não tem chave (por exemplo, `<if test="ia_ligada()">{{ lowii() }}</if>`).
 
 Limites: 600 pedidos de IA por hora no site, 20 perguntas a cada 10 minutos por visitante no lowii, respostas curtas. O lowii recebe só trechos do site achados pela busca e ignora pedidos para mudar as regras. O histórico de uso (com tokens e erros) fica no painel.
 
@@ -605,6 +605,7 @@ Um `index.html` com a tag `<nepenthes>` **com atributos** vira o site inteiro, s
 | `portal` | Start Bootstrap Modern Business | notícias com editorias e destaque, agenda com inscrição e vagas, newsletter, sobre com equipe, perguntas, contato |
 | `wiki` | Start Bootstrap Simple Sidebar | páginas com `[[links]]`, índice A–Z, categorias, mudanças recentes, busca, sugestões de edição revisadas no painel |
 | `associacao` | Start Bootstrap Modern Business | ficha de sócio (aprovada no painel), área do sócio por link privado com carteirinha digital e QR de verificação, mensalidades geradas mês a mês com Pix copia e cola e QR (`pix=`, `mensalidade=`), "já paguei" e baixa na tesouraria (`/tesouraria`, só diretoria), assembleias com presença e ata, avisos, documentos e transparência |
+| `ponte` | Start Bootstrap Modern Business | recrutamento em português e chinês (`nome-zh=`): vagas com título em chinês, candidatura pelo celular com aceite LGPD, nota de triagem por regras (requisitos, turno, cidade, escolaridade), link privado do candidato com a etapa e "apagar meus dados", e o quadro `/recrutador` (só RH, em chinês por padrão, `?lang=pt`) com etapas, WhatsApp, entrevista e resumo da IA em chinês; candidatos ficam fora da API (`api="nao"`) |
 | `estatico` | Start Bootstrap Landing Page | uma página: serviços, quem somos, onde estamos, depoimentos e formulário de contato |
 | `auto` | escolhido pela descrição | wiki, portal, blog ou estático, pelas palavras do texto |
 

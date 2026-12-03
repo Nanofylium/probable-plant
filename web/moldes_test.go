@@ -72,7 +72,7 @@ func TestTagComTipoErradoExplica(t *testing.T) {
 	s, _ := assistenteSrv(t, `<nepenthes tipo="loja-virtual">x</nepenthes>`)
 	s.opt.Dev = true
 	w := pedir(s, "GET", "/", "", "127.0.0.1")
-	if !strings.Contains(w.Body.String(), "blog, portal, wiki, associacao, estatico") {
+	if !strings.Contains(w.Body.String(), "blog, portal, wiki, associacao, ponte, estatico") {
 		t.Fatalf("o erro deveria listar os tipos: %.400s", w.Body.String())
 	}
 }
