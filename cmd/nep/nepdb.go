@@ -42,6 +42,8 @@ type painel struct {
 	Tipo   string `json:"tipo"` // barra | linha | pizza | tabela
 	X      string `json:"x"`
 	Y      string `json:"y"`
+	Banco  string `json:"banco,omitempty"` // Brachidium DB: "" = banco geral, ou a pasta do site
+	Motor  string `json:"motor,omitempty"` // bdb (Brachidium DB) ou pg (PostgreSQL)
 }
 
 type nepDB struct {

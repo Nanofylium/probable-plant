@@ -74,6 +74,16 @@ code{background:var(--soft);padding:1px 6px;border-radius:6px;font-size:.86em}
 .tabela table{border-collapse:collapse;width:100%;font-size:.86rem}
 .tabela th,.tabela td{padding:6px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
 .tabela th{position:sticky;top:0;background:var(--card)}
+.lado>*,.cols2>*{min-width:0}
+#b-info{overflow-wrap:anywhere}
+.mono{font-family:ui-monospace,Consolas,monospace;font-size:.88rem}
+.cod{background:var(--soft);border-radius:10px;padding:10px 12px;font:.86rem/1.5 ui-monospace,Consolas,monospace;overflow:auto;margin:0 0 10px}
+.opcional summary{cursor:pointer;list-style:none;display:flex;flex-direction:column;gap:2px}
+.opcional summary::-webkit-details-marker{display:none}
+.opcional summary h2::before{content:"▸ ";color:var(--mut)}
+.opcional[open] summary h2::before{content:"▾ "}
+.so-leitor{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.exemplos button.col b{color:var(--ink);font-weight:600;margin-left:4px}
 .erro-sql{color:var(--warn);font-family:ui-monospace,Consolas,monospace;font-size:.86rem;margin-top:12px;white-space:pre-wrap}
 @keyframes anda{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
 @media (max-width:760px){
@@ -140,63 +150,93 @@ code{background:var(--soft);padding:1px 6px;border-radius:6px;font-size:.86em}
 </section>
 
 <section class="aba" id="aba-banco">
- <h1>Nepenthes DB</h1>
- <p class="sub">Um PostgreSQL 16 de verdade rodando no seu computador, sem Docker e sem instalar nada. Serve para sistemas, planilhas grandes e programas que falam com banco de dados.</p>
- <div class="cols2">
+ <h1>Brachidium DB</h1>
+ <p class="sub">O banco de dados próprio do 3-Brachidium, já ligado e sem instalar nada. Cada site guarda os dados nele, e o banco geral serve para planilhas, sistemas e o que mais você quiser. Pergunte em português ou em SQL.</p>
+ <div class="lado">
   <div class="card">
-   <h2><span class="ponto" id="db-ponto"></span> <span id="db-titulo">Desligado</span></h2>
-   <p class="meta" id="db-texto">Na primeira vez ele baixa o PostgreSQL (uns 30 MB). Depois liga em segundos.</p>
-   <div class="barra" id="db-barra" hidden><i style="width:100%;animation:anda 1.2s linear infinite"></i></div>
-   <div class="acoes" style="margin-top:14px">
-    <button class="btn pri" id="db-ligar">Ligar o banco</button>
-    <button class="btn" id="db-parar" hidden>Desligar</button>
-    <button class="btn" id="db-pasta">Pasta dos dados</button>
+   <label for="b-banco" style="margin-top:0">Banco</label>
+   <select id="b-banco"></select>
+   <p class="meta" id="b-info" style="margin-top:8px"></p>
+   <h2 style="font-size:.98rem">Coleções</h2>
+   <div class="exemplos" id="b-cols"></div>
+   <div class="acoes" style="margin-top:16px">
+    <button class="btn" id="b-copia">Fazer cópia de segurança</button>
+    <button class="btn" id="b-pasta">Pasta do banco</button>
    </div>
   </div>
-  <div class="card" id="db-conexao" hidden>
-   <h2>Como conectar</h2>
-   <p class="meta">Use estes dados em qualquer programa (DBeaver, pgAdmin, Excel, Python, PHP). Só este computador acessa.</p>
-   <dl class="dados">
-    <dt>Endereço</dt><dd>localhost</dd>
-    <dt>Porta</dt><dd id="db-porta"></dd>
-    <dt>Banco</dt><dd id="db-banco"></dd>
-    <dt>Usuário</dt><dd id="db-usuario"></dd>
-    <dt>Senha</dt><dd><span id="db-senha" class="oculto">••••••••</span> <button class="link" id="db-ver">mostrar</button></dd>
-   </dl>
-   <div class="acoes"><button class="btn" id="db-copiar">Copiar endereço completo</button></div>
+  <div class="card">
+   <h2>Usar em outro programa</h2>
+   <p class="meta">O banco atende por HTTP com chave. Na pasta do banco, rode:</p>
+   <pre class="cod">nep db servir "PASTA"</pre>
+   <p class="dica">Na primeira vez ele mostra duas chaves: uma só de leitura e uma de escrita (guardadas só como resumo, nunca em texto). Depois é só mandar <code>POST /consulta</code> com <code>Authorization: Bearer CHAVE</code>. No terminal também há <code>nep db console</code> e <code>nep db copia</code>.</p>
   </div>
  </div>
- <p class="dica" style="margin-top:16px">O banco liga sozinho quando o Nepenthes abre, se você deixou ligado da última vez. Ele liga a partir do PostgreSQL oficial, empacotado pelos projetos de código aberto embedded-postgres (MIT) e zonky (Apache 2.0).</p>
+ <form class="card" id="f-bdb" style="margin-top:16px">
+  <h2>Consulta</h2>
+  <label for="b-q" class="so-leitor">Consulta</label>
+  <textarea id="b-q" spellcheck="false" class="mono" style="min-height:96px"></textarea>
+  <div class="exemplos" id="b-ex"></div>
+  <div class="linha-f">
+   <label class="ck"><input type="checkbox" id="b-escrever"> Pode escrever (inserir, atualizar, apagar)</label>
+  </div>
+  <div class="acoes" style="margin-top:12px"><button class="btn pri" type="submit">Rodar</button></div>
+  <p class="dica" id="b-plano" hidden></p>
+  <div class="tabela" id="b-tabela" hidden></div>
+ </form>
+ <details class="card opcional" style="margin-top:16px">
+  <summary><h2>PostgreSQL 16 (opcional)</h2><span class="dica">Só para programas que exigem PostgreSQL. Não é nosso: é o PostgreSQL oficial, ligado pelos projetos embedded-postgres (MIT) e zonky (Apache 2.0).</span></summary>
+  <div class="cols2" style="margin-top:14px">
+   <div>
+    <h2 style="font-size:1rem"><span class="ponto" id="db-ponto"></span> <span id="db-titulo">Desligado</span></h2>
+    <p class="meta" id="db-texto">Na primeira vez ele baixa o PostgreSQL (uns 30 MB). Depois liga em segundos.</p>
+    <div class="barra" id="db-barra" hidden><i style="width:100%;animation:anda 1.2s linear infinite"></i></div>
+    <div class="acoes" style="margin-top:14px">
+     <button class="btn" id="db-ligar">Ligar o PostgreSQL</button>
+     <button class="btn" id="db-parar" hidden>Desligar</button>
+     <button class="btn" id="db-pasta">Pasta dos dados</button>
+    </div>
+   </div>
+   <div id="db-conexao" hidden>
+    <p class="meta">Use em DBeaver, pgAdmin, Excel, Python ou PHP. Só este computador acessa.</p>
+    <dl class="dados">
+     <dt>Endereço</dt><dd>localhost</dd>
+     <dt>Porta</dt><dd id="db-porta"></dd>
+     <dt>Banco</dt><dd id="db-banco"></dd>
+     <dt>Usuário</dt><dd id="db-usuario"></dd>
+     <dt>Senha</dt><dd><span id="db-senha" class="oculto">••••••••</span> <button class="link" id="db-ver">mostrar</button></dd>
+    </dl>
+    <div class="acoes"><button class="btn" id="db-copiar">Copiar endereço completo</button></div>
+   </div>
+  </div>
+ </details>
 </section>
 
 <section class="aba" id="aba-analises">
  <h1>Análises</h1>
- <p class="sub">Pergunte ao banco em SQL e veja a resposta em gráfico. Os gráficos salvos formam o seu painel.</p>
- <div id="an-desligado" class="card vazio" hidden><h2>O banco está desligado</h2><p>As análises leem o Nepenthes DB. Ligue o banco para começar.</p><button class="btn pri" onclick="document.querySelector('[data-aba=banco]').click()">Ir para Banco de dados</button></div>
- <div id="an-ligado" hidden>
-  <div class="grade" id="paineis"></div>
-  <form class="card" id="f-consulta" style="margin-top:16px">
-   <h2>Nova consulta</h2>
-   <label for="sql">SQL</label>
-   <textarea id="sql" spellcheck="false" style="font-family:ui-monospace,Consolas,monospace;font-size:.88rem;min-height:110px">SELECT now() AS agora</textarea>
-   <div class="linha-f">
-    <label class="ck"><input type="checkbox" id="escrever"> Permitir alterar dados</label>
-    <span class="dica" id="sem-dados">Sem dados ainda? <button class="link" type="button" id="exemplo">Criar vendas de exemplo</button></span>
+ <p class="sub">Pergunte ao Brachidium DB e veja a resposta em gráfico. Os gráficos salvos formam o seu painel.</p>
+ <div class="grade" id="paineis"></div>
+ <form class="card" id="f-consulta" style="margin-top:16px">
+  <h2>Nova consulta</h2>
+  <div class="cols2">
+   <div><label for="an-banco">Banco</label><select id="an-banco"></select></div>
+   <div class="linha-f" style="align-self:end"><span class="dica" id="sem-dados">Sem dados ainda? <button class="link" type="button" id="exemplo">Criar vendas de exemplo</button></span></div>
+  </div>
+  <label for="sql">Consulta</label>
+  <textarea id="sql" spellcheck="false" class="mono" style="min-height:96px">agrupar vendas_exemplo por produto soma valor ordenar soma_valor desc</textarea>
+  <p class="dica">Ex.: <code>agrupar pedidos por status contar</code> · <code>SELECT cidade, count(*) AS n FROM socios GROUP BY cidade</code></p>
+  <div class="acoes" style="margin-top:12px"><button class="btn pri" type="submit">Rodar</button></div>
+  <div id="resultado" hidden>
+   <div class="cols4">
+    <div><label for="g-tipo">Gráfico</label><select id="g-tipo"><option value="barra">Barras</option><option value="linha">Linha</option><option value="pizza">Pizza</option><option value="tabela">Só tabela</option></select></div>
+    <div><label for="g-x">Eixo X / rótulo</label><select id="g-x"></select></div>
+    <div><label for="g-y">Valor</label><select id="g-y"></select></div>
+    <div><label for="g-titulo">Título</label><input type="text" id="g-titulo" placeholder="Vendas por mês"></div>
    </div>
-   <div class="acoes" style="margin-top:12px"><button class="btn pri" type="submit">Rodar</button></div>
-   <div id="resultado" hidden>
-    <div class="cols4">
-     <div><label for="g-tipo">Gráfico</label><select id="g-tipo"><option value="barra">Barras</option><option value="linha">Linha</option><option value="pizza">Pizza</option><option value="tabela">Só tabela</option></select></div>
-     <div><label for="g-x">Eixo X / rótulo</label><select id="g-x"></select></div>
-     <div><label for="g-y">Valor</label><select id="g-y"></select></div>
-     <div><label for="g-titulo">Título</label><input type="text" id="g-titulo" placeholder="Vendas por mês"></div>
-    </div>
-    <div class="grafico" id="g-ver"></div>
-    <div class="tabela" id="g-tabela"></div>
-    <div class="acoes" style="margin-top:12px"><button class="btn pri" type="button" id="g-salvar">Salvar no painel</button></div>
-   </div>
-  </form>
- </div>
+   <div class="grafico" id="g-ver"></div>
+   <div class="tabela" id="g-tabela"></div>
+   <div class="acoes" style="margin-top:12px"><button class="btn pri" type="button" id="g-salvar">Salvar no painel</button></div>
+  </div>
+ </form>
 </section>
 
 <section class="aba" id="aba-ia">
@@ -216,7 +256,7 @@ code{background:var(--soft);padding:1px 6px;border-radius:6px;font-size:.86em}
     <li>Banco de dados de cada site, com painel, versões, lixeira, busca, comentários e backup.</li>
     <li>Criador de sites, assistente, 8 aparências, gráficos e jogos de promoção.</li>
    </ul>
-   <p class="dica">O Nepenthes DB (PostgreSQL 16) e as Análises também vêm dentro, sem Docker: veja as abas Banco de dados e Análises.</p>
+   <p class="dica">O Brachidium DB, banco próprio, e as Análises também vêm dentro: veja as abas Banco de dados e Análises. Um PostgreSQL opcional também, sem Docker.</p>
   </div>
  </div>
 </section>
@@ -327,25 +367,65 @@ function desenharIA() {
 }
 $("#ia-baixar").onclick = e => api("/api/ia/baixar", {}, e.target).then(() => { aviso("Baixando a IA. Pode continuar usando."); atualizar(); });
 
-// ---- Nepenthes DB ----
+// ---- Brachidium DB ----
+let bancos = [];
+const banco = () => bancos.find(b => b.id === $("#b-banco").value) || bancos[0];
+async function carregarBancos() {
+  try { bancos = await (await fetch("/api/bdb/bancos")).json(); } catch { return; }
+  for (const sel of ["#b-banco", "#an-banco"]) {
+    const v = $(sel).value;
+    $(sel).innerHTML = bancos.map(b => `<option value="${esc(b.id)}">${esc(b.nome)}</option>`).join("");
+    if (bancos.some(b => b.id === v)) $(sel).value = v;
+  }
+  desenharBanco();
+}
+function desenharBanco() {
+  const b = banco(); if (!b) return;
+  const cols = Object.entries(b.colecoes || {}).sort((x, y) => x[0].localeCompare(y[0]));
+  $("#b-info").textContent = `${b.arquivo} · ${b.kb} KB · ${cols.length} coleç${cols.length === 1 ? "ão" : "ões"}`;
+  $("#b-cols").innerHTML = cols.length ? cols.map(([c, n]) => `<button type="button" class="col" data-c="${esc(c)}">${esc(c)}<b>${n}</b></button>`).join("") : `<span class="dica">Vazio. Experimente: <code>inserir em clientes {"nome": "Ana"}</code> com "Pode escrever" marcado.</span>`;
+  const c = cols.length ? cols[0][0] : "clientes";
+  const ex = [`${c} limite 20`, `contar ${c}`, `${c} onde nome contem "a" ordenar nome`, `SELECT * FROM ${c} ORDER BY id DESC LIMIT 5`, `criar indice ${c} status`, `colecoes`];
+  $("#b-ex").innerHTML = ex.map(x => `<button type="button">${esc(x)}</button>`).join("");
+  if (!$("#b-q").value) $("#b-q").value = `${c} limite 20`;
+}
+$("#b-banco").onchange = () => { $("#b-q").value = ""; desenharBanco(); $("#b-tabela").hidden = true; $("#b-plano").hidden = true; };
+$("#b-cols").onclick = e => { const b = e.target.closest("[data-c]"); if (b) { $("#b-q").value = `${b.dataset.c} limite 50`; $("#f-bdb").requestSubmit(); } };
+$("#b-ex").onclick = e => { if (e.target.tagName === "BUTTON") { $("#b-q").value = e.target.textContent; $("#b-q").focus(); } };
+$("#f-bdb").onsubmit = async e => {
+  e.preventDefault();
+  const velho = $("#f-bdb .erro-sql"); if (velho) velho.remove();
+  try {
+    const r = await fetch("/api/bdb/consulta", {method: "POST", headers: {"X-Central": TOKEN, "Content-Type": "application/json"}, body: JSON.stringify({banco: banco().id, consulta: $("#b-q").value, escrever: $("#b-escrever").checked})});
+    const j = await r.json(); if (!r.ok) throw new Error(j.erro);
+    desenharTabela($("#b-tabela"), j); $("#b-tabela").hidden = false;
+    $("#b-plano").hidden = false;
+    $("#b-plano").textContent = `${j.linhas.length} linha(s) em ${j.ms} ms` + (j.afetou ? ` · ${j.afetou} registro(s) escrito(s)` : "") + (j.mais ? " · mostrando as primeiras 500 (use limite)" : "") + (j.plano ? ` · ${j.plano}` : "");
+    if (j.afetou) carregarBancos();
+  } catch (err) {
+    $("#b-tabela").hidden = true; $("#b-plano").hidden = true;
+    const d = document.createElement("div"); d.className = "erro-sql"; d.textContent = err.message;
+    e.submitter.closest(".acoes").after(d);
+  }
+};
+$("#b-copia").onclick = e => api("/api/bdb/copia", {banco: banco().id}, e.target).then(r => aviso("Cópia feita: " + r.arquivo));
+$("#b-pasta").onclick = e => api("/api/bdb/pasta", {banco: banco().id}, e.target);
+
+// ---- PostgreSQL (opcional) ----
 function desenharDB() {
   const db = estado.db, on = db.fase === "ligado";
   $("#db-ponto").className = "ponto" + (on ? " on" : "");
   $("#db-titulo").textContent = {desligado: "Desligado", ligando: "Ligando…", ligado: "Ligado", erro: "Não ligou"}[db.fase] || db.fase;
-  $("#db-texto").textContent = db.fase === "erro" ? db.erro : db.fase === "ligando" ? "Na primeira vez ele baixa o PostgreSQL (uns 30 MB); depois liga em segundos." : on ? "PostgreSQL 16 rodando neste computador. Os dados ficam na pasta do Nepenthes." : "Na primeira vez ele baixa o PostgreSQL (uns 30 MB). Depois liga em segundos.";
+  $("#db-texto").textContent = db.fase === "erro" ? db.erro : db.fase === "ligando" ? "Na primeira vez ele baixa o PostgreSQL (uns 30 MB); depois liga em segundos." : on ? "PostgreSQL 16 rodando neste computador." : "Na primeira vez ele baixa o PostgreSQL (uns 30 MB). Depois liga em segundos.";
   $("#db-barra").hidden = db.fase !== "ligando";
   $("#db-ligar").hidden = on || db.fase === "ligando";
-  $("#db-ligar").textContent = db.fase === "erro" ? "Tentar de novo" : "Ligar o banco";
+  $("#db-ligar").textContent = db.fase === "erro" ? "Tentar de novo" : "Ligar o PostgreSQL";
   $("#db-parar").hidden = !on;
   $("#db-conexao").hidden = !on;
   if (on) {
     $("#db-porta").textContent = db.porta; $("#db-banco").textContent = db.banco; $("#db-usuario").textContent = db.usuario;
     if (!$("#db-senha").classList.contains("oculto")) $("#db-senha").textContent = db.senha;
   }
-  $("#an-desligado").hidden = on; 
-  const antes = !$("#an-ligado").hidden;
-  $("#an-ligado").hidden = !on;
-  if (on && !antes) carregarPaineis();
 }
 $("#db-ligar").onclick = e => api("/api/db/ligar", {}, e.target).then(atualizar);
 $("#db-parar").onclick = e => api("/api/db/parar", {}, e.target).then(atualizar);
@@ -392,8 +472,8 @@ $("#f-consulta").onsubmit = async e => {
   $("#resultado").hidden = true;
   const velho = $("#f-consulta .erro-sql"); if (velho) velho.remove();
   try {
-    const op = {method: "POST", headers: {"X-Central": TOKEN, "Content-Type": "application/json"}, body: JSON.stringify({sql: $("#sql").value, escrever: $("#escrever").checked})};
-    const r = await fetch("/api/db/consulta", op), j = await r.json();
+    const op = {method: "POST", headers: {"X-Central": TOKEN, "Content-Type": "application/json"}, body: JSON.stringify({banco: $("#an-banco").value, consulta: $("#sql").value})};
+    const r = await fetch("/api/bdb/consulta", op), j = await r.json();
     if (!r.ok) throw new Error(j.erro);
     ultimo = j;
     $("#resultado").hidden = false;
@@ -407,18 +487,19 @@ $("#f-consulta").onsubmit = async e => {
   }
 };
 $("#g-salvar").onclick = async e => {
-  const p = {titulo: $("#g-titulo").value || $("#g-y").value, sql: $("#sql").value, tipo: $("#g-tipo").value, x: $("#g-x").value, y: $("#g-y").value};
-  await api("/api/db/paineis", {painel: p}, e.target);
+  const p = {titulo: $("#g-titulo").value || $("#g-y").value, sql: $("#sql").value, tipo: $("#g-tipo").value, x: $("#g-x").value, y: $("#g-y").value, banco: $("#an-banco").value, motor: "bdb"};
+  await api("/api/paineis", {painel: p}, e.target);
   aviso("Gráfico salvo no painel."); carregarPaineis();
 };
 $("#exemplo").onclick = async e => {
-  await api("/api/db/exemplo", {}, e.target);
-  aviso("Tabela vendas_exemplo criada, com dois gráficos no painel.");
-  $("#sql").value = "SELECT produto, sum(valor) AS total\nFROM vendas_exemplo\nGROUP BY 1 ORDER BY 2 DESC";
-  carregarPaineis();
+  await api("/api/bdb/exemplo", {}, e.target);
+  aviso("Coleção vendas_exemplo criada no banco geral, com dois gráficos no painel.");
+  $("#an-banco").value = "";
+  $("#sql").value = "agrupar vendas_exemplo por produto soma valor ordenar soma_valor desc";
+  carregarPaineis(); carregarBancos();
 };
 async function carregarPaineis() {
-  const ps = await (await fetch("/api/db/paineis")).json();
+  const ps = await (await fetch("/api/paineis")).json();
   const el = $("#paineis");
   graficos.forEach((g, k) => { if (k.closest && k.closest("#paineis")) { g.dispose(); graficos.delete(k); } });
   el.innerHTML = ps.map(p => `<article class="card painel"><h2>${esc(p.titulo)}<button class="link" data-apagar="${esc(p.id)}">remover</button></h2><div class="grafico"></div><div class="tabela" hidden></div></article>`).join("");
@@ -426,7 +507,9 @@ async function carregarPaineis() {
   ps.forEach(async (p, i) => {
     const card = el.children[i];
     try {
-      const r = await fetch("/api/db/consulta", {method: "POST", headers: {"X-Central": TOKEN, "Content-Type": "application/json"}, body: JSON.stringify({sql: p.sql})});
+      const pg = p.motor === "pg";
+      if (pg && estado.db.fase !== "ligado") throw new Error("Este gráfico lê o PostgreSQL, que está desligado (Banco de dados → PostgreSQL opcional).");
+      const r = await fetch(pg ? "/api/db/consulta" : "/api/bdb/consulta", {method: "POST", headers: {"X-Central": TOKEN, "Content-Type": "application/json"}, body: JSON.stringify(pg ? {sql: p.sql} : {banco: p.banco || "", consulta: p.sql})});
       const j = await r.json(); if (!r.ok) throw new Error(j.erro);
       if (p.tipo === "tabela") { const t = card.querySelector(".tabela"); t.hidden = false; desenharTabela(t, j); card.querySelector(".grafico").hidden = true; }
       else desenharGrafico(card.querySelector(".grafico"), j, p.tipo, p.x, p.y);
@@ -435,7 +518,7 @@ async function carregarPaineis() {
 }
 $("#paineis").onclick = async e => {
   const b = e.target.closest("[data-apagar]"); if (!b) return;
-  await api("/api/db/paineis", {id: b.dataset.apagar}, b); carregarPaineis();
+  await api("/api/paineis", {id: b.dataset.apagar}, b); carregarPaineis();
 };
 
 let primeira = true;
@@ -444,13 +527,14 @@ async function atualizar() {
   $("#versao").textContent = "v" + estado.versao;
   $("#base").textContent = estado.base;
   desenharSites(); desenharIA(); desenharDB();
+  if (estado.sites.length !== (atualizar.n ?? -1)) { atualizar.n = estado.sites.length; if (!primeira) carregarBancos(); }
   if (primeira) {
     primeira = false;
     $("#visual").innerHTML += estado.visuais.map(v => `<option value="${esc(v.id)}">${esc(v.nome)}</option>`).join("");
     $("#modelos").innerHTML = estado.modelos.map(m => `<button class="btn" data-m="${esc(m)}">${esc(m[0].toUpperCase() + m.slice(1))}</button>`).join("");
   }
 }
-atualizar();
+atualizar().then(() => { carregarBancos(); carregarPaineis(); });
 setInterval(() => { if (!document.hidden) atualizar(); }, 1500);
 </script>
 </body>

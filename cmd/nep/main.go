@@ -24,8 +24,8 @@ Uso:
                            sai pronto, sem tela: veja exemplos/folha-do-vale)
   nep repl                 abre o modo interativo
   nep central              abre a Central do Nepenthes no navegador (o mesmo que dois
-                           cliques no Windows): sites, criar site, Nepenthes DB
-                           (PostgreSQL sem Docker), análises com gráficos e IA local
+                           cliques no Windows): sites, criar site, Brachidium DB
+                           (banco próprio; PostgreSQL opcional), análises com gráficos e IA local
   nep arquivo.nep [args]   executa um programa
   nep arquivo.lua [args]   executa um programa em Lua 5.4 (na mesma máquina virtual)
   nep run arquivo.nep      o mesmo que acima
@@ -41,6 +41,10 @@ Uso:
                            inventário e escreve Devorados/dono-repo/MAPA.md com o que
                            aproveitar; copia o código só se a licença deixar (MIT, BSD,
                            Apache...), com o crédito (--so-ideias; --sem-ia; --pasta X)
+  nep db consulta PASTA "socios onde valor > 20"
+                           Brachidium DB, o banco próprio: consultas em português ou SQL,
+                           índices, console (nep db console), servidor com chave
+                           (nep db servir) e cópia de segurança (nep db copia); nep db ajuda
   nep ia baixar            baixa a IA do Nepenthes (llama.cpp + Granite 3.3 2B, 1,5 GB, uma vez
                            só); com ela, a tag <nepenthes> cria sites sem GPU e sem chave
   nep ia                   mostra se a IA do Nepenthes já está baixada e onde
@@ -114,6 +118,8 @@ func main() {
 		os.Exit(ia(args[1:]))
 	case "devorar", "devour":
 		os.Exit(devorarCmd(args[1:]))
+	case "db", "bdb", "banco":
+		os.Exit(bdbCmd(args[1:]))
 	case "mundo", "passeio":
 		os.Exit(mundoCmd(args[1:]))
 	case "dev":

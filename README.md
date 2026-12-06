@@ -90,13 +90,15 @@ go build -o nep ./cmd/nep
 
 **Devorar projetos do GitHub:** `nep devorar dono/repo` faz a IA estudar um projeto público. Ela confere a licença, faz o inventário e escreve o mapa do que aproveitar, com o crédito aos autores. O código só é copiado quando a licença deixa (MIT, BSD, Apache...). Detalhes em SPEC 10.25.
 
+**Brachidium DB:** o banco de dados próprio (o mesmo `data/nep.db` dos sites). `nep db consulta pasta "socios onde valor > 20 ordenar nome"` aceita português ou SQL, com índices, agrupamentos e trava contra apagar tudo por engano. `nep db console`, `nep db servir` (HTTP com chave de leitura e de escrita) e `nep db copia`. Detalhes em SPEC 10.27.
+
 **WhatsApp:** o dono manda "chegou bolo de cenoura, R$ 12" com uma foto e o item aparece no site. "acabou o bolo de cenoura" tira o item, "amanhã fecho às 14h" vira um aviso no topo e "desfazer" volta o último passo. Há um simulador em `/_admin/whatsapp` e a ligação com a API oficial da Meta. Detalhes em SPEC 10.24.
 
 **Tipos, API e globais (ideias do Payload CMS):** em `/_admin/tipos` uma frase vira um tipo de conteúdo completo: formulário, páginas e API. Todo `<conteudo>` ganha `/api/<nome>` com filtros, ordem e páginas, e escrita com chave feita em `/_admin/api`. Também há relações entre tipos (`data-relacao`), ganchos `antes`/`depois` e `<global>` para dados do site inteiro. Detalhes em SPEC 10.23.
 
 **Construtor de páginas:** no painel (`/_admin/paginas`), qualquer página do site pode ser montada arrastando blocos, como no Wix, sem perder o código do Nepenthes (GrapesJS, BSD).
 
-**Dois cliques** no executável do Windows perguntam, a cada uso, se você quer **criar um site** (a IA pergunta sobre o negócio e recebe logo, fotos e redes sociais) ou **programar** (editor de Nepenthes e Lua com botão Rodar e a IA local que escreve e conserta o código). A **Central do Nepenthes** fica a um clique: meus sites (com painel e banco de dados), criar site descrevendo o negócio, assistente com IA, modelos prontos, **Nepenthes DB** (PostgreSQL 16 sem Docker, um botão), **Análises** (SQL e gráficos) e a IA local, tudo num arquivo só. O Nepenthes fica num ícone perto do relógio, pode abrir junto com o Windows e cria um atalho na área de trabalho. Em outros sistemas: `nep central`.
+**Dois cliques** no executável do Windows perguntam, a cada uso, se você quer **criar um site** (a IA pergunta sobre o negócio e recebe logo, fotos e redes sociais) ou **programar** (editor de Nepenthes e Lua com botão Rodar e a IA local que escreve e conserta o código). A **Central do Nepenthes** fica a um clique: meus sites (com painel e banco de dados), criar site descrevendo o negócio, assistente com IA, modelos prontos, **Brachidium DB** (o banco próprio: consultas em português ou SQL, índices, cópia de segurança; PostgreSQL 16 sem Docker fica como opção), **Análises** (consultas e gráficos) e a IA local, tudo num arquivo só. O Nepenthes fica num ícone perto do relógio, pode abrir junto com o Windows e cria um atalho na área de trabalho. Em outros sistemas: `nep central`.
 
 No Linux/Mac: `chmod +x nep-*` e, no Mac, na primeira vez, clique com o botão direito > Abrir (o executável ainda não é assinado).
 

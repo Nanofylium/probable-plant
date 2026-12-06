@@ -46,7 +46,8 @@ type central struct {
 	token  string
 	mu     sync.Mutex
 	sites  map[string]*siteRodando // pasta -> servidor
-	db     *nepDB
+	db     *nepDB                  // PostgreSQL opcional
+	bdb    *bdbCentral
 	tarefa struct {
 		Ativa    bool   `json:"ativa"`
 		Texto    string `json:"texto"`
@@ -87,7 +88,7 @@ func pastaBase() string {
 func novaCentral(base string) *central {
 	b := make([]byte, 16)
 	rand.Read(b)
-	c := &central{base: base, token: hex.EncodeToString(b), sites: map[string]*siteRodando{}, db: novoNepDB(base)}
+	c := &central{base: base, token: hex.EncodeToString(b), sites: map[string]*siteRodando{}, db: novoNepDB(base), bdb: novoBDBCentral(base)}
 	// os sites das versões anteriores ("Meu site" ao lado do programa, ou
 	// Documentos\Nepenthes) continuam aparecendo
 	if exe, err := os.Executable(); err == nil {
@@ -318,6 +319,7 @@ func (c *central) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 	var in struct {
 		Pasta, Descricao, Visual, Nome, Modelo, Titulo, SQL, ID string
+		Banco, Consulta                                         string
 		Escrever                                                bool
 		Painel                                                  painel
 	}
@@ -335,7 +337,7 @@ func (c *central) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		}
 		resp(map[string]any{
 			"sites": c.listar(), "base": c.base, "versao": lang.Version, "tarefa": tarefa,
-			"ia": ialocal.Ver(), "db": c.db.Estado(), "visuais": visuais, "modelos": modelos(),
+			"ia": ialocal.Ver(), "db": c.db.Estado(), "bdb": c.bdb.pasta, "visuais": visuais, "modelos": modelos(),
 		}, nil)
 	case "/api/abrir":
 		p, ok := c.pastaConhecida(in.Pasta)
@@ -416,7 +418,36 @@ func (c *central) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		previaAoCriar(f)
 		u, err := c.ligar(pasta)
 		resp(map[string]any{"url": u, "pasta": pasta}, err)
-	case "/api/db/ligar": // Nepenthes DB: PostgreSQL sem Docker
+	case "/api/bdb/bancos": // Brachidium DB: o banco próprio
+		resp(c.bancos(), nil)
+	case "/api/bdb/consulta":
+		resp(c.bdbConsulta(in.Banco, in.Consulta, in.Escrever))
+	case "/api/bdb/copia":
+		dest, err := c.bdbCopia(in.Banco)
+		if err == nil {
+			abrirPasta(filepath.Dir(dest))
+		}
+		resp(map[string]string{"arquivo": dest}, err)
+	case "/api/bdb/exemplo":
+		resp(map[string]bool{"ok": true}, c.bdbExemplo())
+	case "/api/bdb/pasta":
+		dir, _, err := c.pastaDados(in.Banco)
+		if err == nil {
+			os.MkdirAll(dir, 0o755)
+			abrirPasta(dir)
+		}
+		resp(map[string]bool{"ok": true}, err)
+	case "/api/paineis":
+		if r.Method == http.MethodPost {
+			if in.ID != "" {
+				resp(map[string]bool{"ok": true}, c.bdb.ApagarPainel(in.ID))
+			} else {
+				resp(c.bdb.SalvarPainel(in.Painel))
+			}
+			return
+		}
+		resp(c.bdb.Paineis(), nil)
+	case "/api/db/ligar": // PostgreSQL opcional, sem Docker
 		c.db.LembrarLigado(true)
 		go c.db.Ligar()
 		resp(map[string]bool{"ok": true}, nil)
@@ -427,16 +458,6 @@ func (c *central) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		resp(c.db.Consultar(r.Context(), in.SQL, in.Escrever))
 	case "/api/db/exemplo":
 		resp(map[string]bool{"ok": true}, c.db.Exemplo(r.Context()))
-	case "/api/db/paineis":
-		if r.Method == http.MethodPost {
-			if in.ID != "" {
-				resp(map[string]bool{"ok": true}, c.db.ApagarPainel(in.ID))
-			} else {
-				resp(c.db.SalvarPainel(in.Painel))
-			}
-			return
-		}
-		resp(c.db.Paineis(), nil)
 	case "/api/db/pasta":
 		os.MkdirAll(c.db.pasta, 0o755)
 		abrirPasta(c.db.pasta)

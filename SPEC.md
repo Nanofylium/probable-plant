@@ -579,8 +579,9 @@ Dois cliques no `Nepenthes.exe` (ou `nep central`) ligam a Central em `http://lo
 **Programar** (`/programar`) é um editor de Lua (o padrão, porque os modelos pequenos já conhecem a linguagem e erram menos) e de Nepenthes com o botão Rodar (Ctrl+Enter): o programa é gravado em "Programas do Nepenthes" (ao lado da pasta dos sites) e roda num processo à parte (`nep run`), com a entrada do `input()` digitada na tela, até 20 segundos e 128 KB de saída. A IA do Nepenthes (Granite, no computador) recebe a sintaxe da linguagem, escreve o programa pedido, confere se ele compila e, se não, mostra o erro a ela e pede de novo (até 3 vezes). Em Lua, o programa usa as funções do Nepenthes pela tabela `nep` (`nep.money(19.9)`). Blocos sem `end` são fechados pelo recuo antes de pedir de novo. Depois de um erro ao rodar, "Consertar o erro" manda o código e a mensagem para a IA. A IA não roda o código sozinha: quem aperta Rodar é a pessoa. Tudo vem no mesmo arquivo:
 - **Meus sites:** cada pasta em "Sites do Nepenthes" (ao lado do programa; ou Documentos\Nepenthes). Abrir, painel e banco de dados do site (`/_admin`), pasta e parar. Cada site roda numa porta própria (8001, 8002…).
 - **Criar site:** descrever o negócio (como `nep criar`), conversar com o assistente (tag `<nepenthes>`) ou começar de um modelo.
-- **Banco de dados (Nepenthes DB):** um PostgreSQL 16 sem Docker, ligado com um botão. Na primeira vez baixa os binários oficiais (uns 30 MB, via [embedded-postgres](https://github.com/fergusstrange/embedded-postgres), MIT, e zonky, Apache 2.0). Os dados ficam em "Nepenthes DB/dados", com usuário, senha e porta em `config.json`; só `localhost` conecta. Se ficou ligado, liga sozinho na próxima vez. Uma pasta de outra versão do PostgreSQL nunca é apagada.
-- **Análises:** SQL com resposta em tabela e gráfico (Apache ECharts: barras, linha, pizza). Por padrão as consultas só leem; "Permitir alterar dados" libera a escrita. Os gráficos salvos (`paineis.json`) formam o painel. "Criar vendas de exemplo" monta uma tabela e dois gráficos para começar.
+- **Banco de dados (Brachidium DB):** o banco próprio (seção 10.27), sempre ligado. Escolhe-se o banco geral ("Brachidium DB", ao lado dos sites) ou o de um site; mostra as coleções, roda consultas, faz cópia de segurança e explica o `nep db servir`.
+- **PostgreSQL 16 (opcional, recolhido):** para programas que exigem PostgreSQL. É o PostgreSQL oficial, não código nosso, sem Docker, ligado com um botão. Na primeira vez baixa os binários oficiais (uns 30 MB, via [embedded-postgres](https://github.com/fergusstrange/embedded-postgres), MIT, e zonky, Apache 2.0). Os dados ficam em "Nepenthes DB/dados", com usuário, senha e porta em `config.json`; só `localhost` conecta. Se ficou ligado, liga sozinho na próxima vez. Uma pasta de outra versão do PostgreSQL nunca é apagada.
+- **Análises:** consultas do Brachidium DB (só leitura) com resposta em tabela e gráfico (Apache ECharts: barras, linha, pizza). Os gráficos salvos ("Brachidium DB/paineis.json", com o banco de cada um) formam o painel; gráficos antigos feitos no PostgreSQL continuam e leem o PostgreSQL quando ele está ligado. "Criar vendas de exemplo" monta a coleção `vendas_exemplo` no banco geral e dois gráficos.
 - **IA local:** baixar e ver o estado da IA que escreve sites e responde o atendimento.
 
 No Windows, a janela preta some e o Nepenthes fica num ícone perto do relógio (systray do Fyne, Apache 2.0): Abrir a Central, Pasta dos sites, Abrir junto com o Windows (`--bandeja`, sem abrir o navegador) e Sair (para os sites, o banco e a IA). Na primeira vez ele põe um atalho na área de trabalho. Em outros sistemas, `nep central` roda até Ctrl+C.
@@ -737,6 +738,40 @@ Ficam de fora: `node_modules`, `vendor`, `dist`, binários, arquivos acima de 1 
 - **`pdf({...})`** numa página devolve um PDF no lugar do HTML. Campos: `titulo`, `subtitulo`, `texto` (parágrafos, `## título`, `- lista`, `**linha em negrito**`), `tabela` (lista de linhas, a primeira é o cabeçalho), `qr` (texto do QR Code), `rodape`, `arquivo` (nome) e `baixar: true` (para baixar em vez de abrir). Acentos do português funcionam; caracteres chineses ainda não. Usa o go-pdf/fpdf (MIT).
 
 Créditos e licenças em `LICENCA-DEVORADOS.txt`.
+
+### 10.27 Brachidium DB, o banco próprio
+
+O `data/nep.db` de cada site é um banco escrito para este projeto (não é renomeação de outro): coleções de documentos JSON num arquivo de registro, com trava para vários processos. O Brachidium DB dá a ele uma linguagem de consulta, índices, servidor e cópia de segurança (`web/bdb.go`).
+
+Consultas, em português ou no SQL mais comum (palavras sem acento ou com acento valem igual):
+
+```
+socios onde status = "Ativo" e valor > 20 ordenar nome limite 10
+socios onde cidade contem "freitas" ou nome comeca com b
+socios onde nome em (Ana, Carla)      socios onde cep é nulo
+socios onde valor maior ou igual a 50 pular 10 limite 10
+contar socios onde status = ativo
+agrupar vendas por mes soma valor, media valor, contar
+SELECT nome, valor FROM socios WHERE valor >= 50 ORDER BY valor DESC LIMIT 5
+SELECT cidade, count(*) AS n FROM socios GROUP BY cidade ORDER BY n DESC
+inserir em socios {"nome": "Ana", "valor": 30}
+INSERT INTO socios (nome, valor) VALUES ('Eva', 7)
+atualizar socios definir status = "Inativo" onde id = 7
+apagar de socios onde status = "Teste"
+criar indice socios status · apagar indice socios status · indices · colecoes
+```
+
+- Comparação: `=` ignora maiúsculas e espaços nas pontas; número e texto com número ("50") são iguais. CEP, telefone e CPF com zero à esquerda continuam texto. `contem`, `comeca com`, `termina com` e `like` ignoram maiúsculas e acentos.
+- Agregados: `contar`/`count`, `soma`/`sum`, `media`/`avg`, `min`, `max`. A coluna sai como `soma_valor` (ou o apelido de `AS`).
+- Sem `ordenar`, os mais novos vêm primeiro. Sem `limite`, uma leitura devolve no máximo 500 linhas e avisa.
+- Segurança: escrever (inserir, atualizar, apagar, índices) só com permissão explícita, e `apagar`/`atualizar` sem `onde` são recusados (`onde tudo` vale para todos). `atualizar` junta os campos novos aos que já existem.
+- Índices por igualdade (`criar indice coleção campo`) ficam guardados no banco e são montados na memória; acompanham cada escrita. O resultado diz o plano: "usou o índice socios.status" ou "leu a coleção inteira".
+
+Comando `nep db` (a pasta pode ser a de um site, a do banco ou o arquivo `nep.db`):
+
+- `nep db consulta PASTA "..." [--escrever] [--json]` e `nep db console PASTA [--escrever]`.
+- `nep db servir PASTA [--porta 7070] [--aberto]`: HTTP com `POST /consulta` (`{"consulta": "..."}` ou o texto puro) e `Authorization: Bearer CHAVE`. Há duas chaves, leitura e escrita, mostradas uma vez; o banco guarda só o SHA-256 delas. Sem `--aberto`, só o próprio computador acessa. `nep db chaves PASTA` troca as chaves.
+- `nep db copia PASTA [arquivo]`: cópia de segurança feita com a trava (padrão `copias/nep-AAAAMMDD-HHMMSS.db`). Para voltar, o arquivo vai no lugar do `nep.db`.
 
 ## 11. Lua 5.4 na mesma máquina virtual
 

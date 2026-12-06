@@ -146,3 +146,31 @@ func TestCentralComecaPerguntando(t *testing.T) {
 		t.Fatal("sem token devia recusar", w.Code)
 	}
 }
+
+func TestCentralBrachidium(t *testing.T) {
+	c := novaCentral(t.TempDir())
+	j := func(caminho, corpo string) (int, string) {
+		w := pedidoCentral(c, "POST", caminho, []byte(corpo), "application/json", true)
+		return w.Code, w.Body.String()
+	}
+	if code, b := j("/api/bdb/exemplo", `{}`); code != 200 {
+		t.Fatalf("exemplo: %s", b)
+	}
+	code, b := j("/api/bdb/consulta", `{"banco":"","consulta":"agrupar vendas_exemplo por produto soma quantidade"}`)
+	if code != 200 || !strings.Contains(b, "Tapioca") {
+		t.Fatalf("consulta: %d %s", code, b)
+	}
+	if code, b := j("/api/bdb/consulta", `{"banco":"","consulta":"apagar de vendas_exemplo onde tudo"}`); code != 400 || !strings.Contains(b, "leitura") {
+		t.Fatalf("escrita sem permissão: %d %s", code, b)
+	}
+	if code, _ := j("/api/bdb/consulta", `{"banco":"/etc","consulta":"colecoes"}`); code != 400 {
+		t.Fatal("banco fora da Central devia dar erro")
+	}
+	if ps := c.bdb.Paineis(); len(ps) != 2 || ps[0].Motor != "bdb" {
+		t.Fatalf("painéis: %+v", ps)
+	}
+	w := pedidoCentral(c, "GET", "/api/bdb/bancos", nil, "", false)
+	if !strings.Contains(w.Body.String(), `"vendas_exemplo":30`) {
+		t.Fatalf("bancos: %s", w.Body)
+	}
+}
