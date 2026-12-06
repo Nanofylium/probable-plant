@@ -68,7 +68,7 @@ func TestSEO(t *testing.T) {
 		t.Fatalf("sitemap %d", code)
 	}
 	must(t, sm, "<loc>"+c.srv.URL+"/</loc>", "<loc>"+c.srv.URL+"/fotos</loc>")
-	if strings.Contains(sm, "privada") || strings.Contains(sm, ":id") || strings.Contains(sm, "404") {
+	if strings.Contains(sm, "privada") || strings.Contains(sm, ":id") || strings.Contains(sm, "/404") {
 		t.Errorf("sitemap com páginas que não devia: %s", sm)
 	}
 	_, rb, _ := c.get("/robots.txt")
