@@ -37,6 +37,10 @@ Uso:
                            (--pasta X escolhe a pasta; --plano só mostra o que entendeu;
                            --visual X: nepenthes, editorial, noturno, vitrine, brutal,
                            suave, minimo ou luxo)
+  nep devorar dono/repo    a IA estuda um projeto do GitHub: confere a licença, faz o
+                           inventário e escreve Devorados/dono-repo/MAPA.md com o que
+                           aproveitar; copia o código só se a licença deixar (MIT, BSD,
+                           Apache...), com o crédito (--so-ideias; --sem-ia; --pasta X)
   nep ia baixar            baixa a IA do Nepenthes (llama.cpp + Granite 3.3 2B, 1,5 GB, uma vez
                            só); com ela, a tag <nepenthes> cria sites sem GPU e sem chave
   nep ia                   mostra se a IA do Nepenthes já está baixada e onde
@@ -108,6 +112,8 @@ func main() {
 		os.Exit(novo(args[1:]))
 	case "ia":
 		os.Exit(ia(args[1:]))
+	case "devorar", "devour":
+		os.Exit(devorarCmd(args[1:]))
 	case "mundo", "passeio":
 		os.Exit(mundoCmd(args[1:]))
 	case "dev":

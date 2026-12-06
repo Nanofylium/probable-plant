@@ -719,6 +719,17 @@ Em `/_admin/whatsapp` (só o dono) há um simulador com cara de WhatsApp e a lig
 
 A conversa (simulador e WhatsApp) aparece no painel.
 
+### 10.25 Devorar projetos do GitHub (3-Brachidium)
+
+`nep devorar dono/repositório` (ou o link do GitHub, com `/tree/ref` opcional) estuda um projeto público e escreve `Devorados/dono-repositorio/`:
+
+- `MAPA.md`: o inventário (linguagens, linhas, dependências, pontos de entrada, testes) e o mapa do que aproveitar. O mapa é escrito pela IA (`NEP_IA_CHAVE`/`NEP_IA_URL`/`NEP_IA_MODELO`, ou o Granite local) e, sem IA, por regras.
+- `CREDITO.md` e `LICENCA-ORIGINAL.txt`: o link, a licença e os avisos de copyright achados.
+- `fonte/`: o código, **só** quando a licença é permissiva (MIT, BSD, Apache-2.0, ISC, Zlib, Unlicense, 0BSD, CC0...). MPL/LGPL, GPL, AGPL, licenças "source available" e repositórios sem licença viram só estudo: nada é copiado. `--so-ideias` também não copia.
+- `digestao.json`: tudo isso em JSON.
+
+Ficam de fora: `node_modules`, `vendor`, `dist`, binários, arquivos acima de 1 MB, `.min.js` e links simbólicos. O download é limitado a 80 MB e o código copiado a 40 MB. `GITHUB_TOKEN`, se definido, só aumenta o limite de pedidos.
+
 ## 11. Lua 5.4 na mesma máquina virtual
 
 O `nep` roda programas Lua 5.4: `nep jogo.lua [args]`. O código Lua é lido por um leitor próprio e compilado para o mesmo bytecode do Nepenthes, então os dois se misturam:
