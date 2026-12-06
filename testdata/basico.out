@@ -21,7 +21,7 @@ padrão
 int float string list table fn nil fn
 [1, 2, 3] ["b", "a"] [{p: 1}, {p: 3}]
 Olá, Ana! 30 anos Bia
-["a", "b", "c"] 1-2 bbb pao-de-mel Nep
+["a", "b", "c"] 1-2 bbb pao-de-mel Bra
 08/11/2026 3.14 3 1.234.567,89
 {x: [{c: "x", v: 1}, {c: "x", v: 3}], y: [{c: "y", v: 2}]}
 {count: 4, sum: 10.0, mean: 2.5, min: 1.0, max: 4.0}

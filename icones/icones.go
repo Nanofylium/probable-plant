@@ -20,7 +20,7 @@ func SVG(x string) (string, bool) {
 	if !ok {
 		return "", false
 	}
-	return `<svg class="nep-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">` + d + `</svg>`, true
+	return `<svg class="brach-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">` + d + `</svg>`, true
 }
 
 // HTML devolve o ícone ou, se não houver, o próprio texto escapado.

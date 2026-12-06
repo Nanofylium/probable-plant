@@ -1,7 +1,7 @@
 package instagram
 
 // Fotos a partir de prints (capturas de tela) do Instagram: a pessoa tira
-// print do próprio perfil (a grade de fotos) ou de um post, e o Nepenthes acha
+// print do próprio perfil (a grade de fotos) ou de um post, e o Brachidium acha
 // os retângulos de foto e recorta cada um. Nada de login nem de API: só as
 // imagens que a pessoa mesma mandou.
 //

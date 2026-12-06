@@ -1,7 +1,7 @@
-Nepenthes roda programas escritos na linguagem Lua 5.4 e adotou dela as
+Brachidium roda programas escritos na linguagem Lua 5.4 e adotou dela as
 metatabelas, as corrotinas e os padrões de texto.
 
-O suporte a Lua do Nepenthes é uma implementação própria, escrita em Go
+O suporte a Lua do Brachidium é uma implementação própria, escrita em Go
 (arquivos lang/lua_*.go, lang/coroutine.go e lang/table.go). Nenhum código C
 do Lua foi incorporado. A semântica, a biblioteca padrão e o algoritmo dos
 padrões de texto (lang/lua_pattern.go, uma tradução para Go das regras de

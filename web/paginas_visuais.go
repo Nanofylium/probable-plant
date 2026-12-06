@@ -1,7 +1,7 @@
 package web
 
 // Páginas visuais: o construtor (GrapesJS, BSD-3-Clause) edita a página
-// INTEIRA arrastando, no estilo Wix, sem perder o código do Nepenthes.
+// INTEIRA arrastando, no estilo Wix, sem perder o código do Brachidium.
 //
 // A fonte da página é dividida em duas coisas: o HTML comum, que vira blocos
 // editáveis, e as "ilhas" (laços, condições, formulários, regiões ao vivo,
@@ -9,7 +9,7 @@ package web
 // construtor como blocos fechados, com a prévia de verdade, e voltam
 // intactas ao salvar. A página montada fica no banco do site
 // (visual:pagina:/rota) e substitui o miolo da <page> na hora de carregar o
-// site: o arquivo .nep.html não muda, então funciona também no CGI e nos
+// site: o arquivo .brach.html não muda, então funciona também no CGI e nos
 // moldes. "Voltar ao original" só apaga o registro.
 
 import (
@@ -135,9 +135,9 @@ type noFonte struct {
 
 var (
 	vazias = map[string]bool{"img": true, "br": true, "hr": true, "source": true, "input": true, "meta": true, "link": true, "area": true, "col": true, "wbr": true, "track": true, "embed": true, "param": true}
-	cruas  = map[string]bool{"script": true, "style": true, "textarea": true, "nep": true, "pre": true, "code": true, "svg": true, "math": true}
+	cruas  = map[string]bool{"script": true, "style": true, "textarea": true, "brach": true, "pre": true, "code": true, "svg": true, "math": true}
 	// atributos que a página visual guarda além dos do construtor de trechos
-	reAttrExtra = regexp.MustCompile(`^(aria-[a-z-]+|data-[a-z0-9-]+|role|editavel|menu-editavel|nep-[a-z-]+|lang|dir|rel|name|tabindex|hidden|aria)$`)
+	reAttrExtra = regexp.MustCompile(`^(aria-[a-z-]+|data-[a-z0-9-]+|role|editavel|menu-editavel|brach-[a-z-]+|lang|dir|rel|name|tabindex|hidden|aria)$`)
 	reURLFonte  = regexp.MustCompile(`^\{\{\s*url\(\s*(?:'([^'{}]*)'|"([^"{}]*)")\s*\)\s*\}\}$`)
 	inlineCtx   = map[string]bool{"p": true, "a": true, "span": true, "h1": true, "h2": true, "h3": true, "h4": true, "h5": true, "h6": true, "li": true, "strong": true, "em": true, "b": true, "i": true, "small": true, "label": true, "button": true, "td": true, "th": true, "figcaption": true, "blockquote": true, "dt": true, "dd": true}
 )
@@ -211,7 +211,7 @@ func (n *noFonte) estatico(src string) bool {
 		return false
 	}
 	for k, v := range parseAttrs(n.attrs) {
-		if strings.HasPrefix(k, "on") || !visAttrs[k] && !reAttrExtra.MatchString(k) || k == "data-nep-ilha" || k == "data-nep-novo" {
+		if strings.HasPrefix(k, "on") || !visAttrs[k] && !reAttrExtra.MatchString(k) || k == "data-brach-ilha" || k == "data-brach-novo" {
 			return false
 		}
 		if strings.Contains(v, "{{") && !reURLFonte.MatchString(strings.TrimSpace(v)) {
@@ -222,7 +222,7 @@ func (n *noFonte) estatico(src string) bool {
 }
 
 // Decompor divide o miolo da página: HTML editável (com marcadores
-// <div data-nep-ilha="k"></div>) e as fontes das ilhas.
+// <div data-brach-ilha="k"></div>) e as fontes das ilhas.
 func (s *Server) Decompor(src string) (string, []string) {
 	var b strings.Builder
 	var ilhas []string
@@ -232,7 +232,7 @@ func (s *Server) Decompor(src string) (string, []string) {
 		if inlineCtx[pai] {
 			t = "span"
 		}
-		fmt.Fprintf(&b, `<%s data-nep-ilha="%d"></%s>`, t, len(ilhas), t)
+		fmt.Fprintf(&b, `<%s data-brach-ilha="%d"></%s>`, t, len(ilhas), t)
 		ilhas = append(ilhas, src[n.ini:n.fim])
 	}
 	anda = func(ns []*noFonte, pai string) {
@@ -257,7 +257,7 @@ func (s *Server) Decompor(src string) (string, []string) {
 							break
 						}
 						b.WriteString(resto[:i])
-						fmt.Fprintf(&b, `<span data-nep-ilha="%d"></span>`, len(ilhas))
+						fmt.Fprintf(&b, `<span data-brach-ilha="%d"></span>`, len(ilhas))
 						ilhas = append(ilhas, resto[i:i+j+2])
 						resto = resto[i+j+2:]
 					}
@@ -302,7 +302,7 @@ func ordem(m map[string]string) []string {
 
 // ---------- voltar do construtor para a fonte ----------
 
-var reMarcaIlha = regexp.MustCompile(`(?i)<(div|span)\b[^>]*\bdata-nep-(ilha|novo)="([a-z0-9-]+)"[^>]*>`)
+var reMarcaIlha = regexp.MustCompile(`(?i)<(div|span)\b[^>]*\bdata-brach-(ilha|novo)="([a-z0-9-]+)"[^>]*>`)
 
 // Recompor junta o HTML do construtor e as ilhas de volta numa fonte de
 // página. O HTML passa pela mesma limpeza do construtor (sem scripts nem
@@ -345,10 +345,10 @@ func (s *Server) Recompor(htm, css string, ilhas []string) (string, error) {
 		if tipo == "ilha" {
 			k, err := strconv.Atoi(id)
 			if err != nil || k < 0 || k >= len(ilhas) {
-				return "", fmt.Errorf("bloco do Nepenthes %q não existe nesta página", id)
+				return "", fmt.Errorf("bloco do Brachidium %q não existe nesta página", id)
 			}
 			b.WriteString(ilhas[k])
-		} else if blk, ok := blocosNep[id]; ok {
+		} else if blk, ok := blocosBrach[id]; ok {
 			b.WriteString(blk.Fonte)
 		}
 	}
@@ -386,7 +386,7 @@ var reHrefInterno = regexp.MustCompile(` (href|src|poster)="(/[^/"][^"]*|/)"`)
 // limparComExtras roda a limpeza com os atributos que a página visual aceita.
 func limparComExtras(h string) string {
 	return cleanVisualCom(h, func(k string) bool {
-		return reAttrExtra.MatchString(k) && k != "data-nep-ilha" && k != "data-nep-novo" && k != "data-nep-previa"
+		return reAttrExtra.MatchString(k) && k != "data-brach-ilha" && k != "data-brach-novo" && k != "data-brach-previa"
 	})
 }
 
@@ -396,15 +396,15 @@ func cssDaPagina(css string) string {
 	return strings.ReplaceAll(scopeCSSCom(css, ""), "</", "<\\/")
 }
 
-// ---------- blocos prontos do Nepenthes ----------
+// ---------- blocos prontos do Brachidium ----------
 
-type blocoNep struct {
+type blocoBrach struct {
 	ID, Nome, Fonte string
 }
 
-var blocosNep = map[string]blocoNep{
+var blocosBrach = map[string]blocoBrach{
 	"contato": {"contato", "Formulário de contato", `<section style="padding:56px 24px"><div style="max-width:640px;margin:0 auto"><h2>Fale com a gente</h2>
-<form save="contatos" avisar="dono" success="Recebemos sua mensagem. Respondemos em breve!" class="nep-form">
+<form save="contatos" avisar="dono" success="Recebemos sua mensagem. Respondemos em breve!" class="brach-form">
   <label>Nome <input name="nome" required maxlength="80"></label>
   <label>E-mail <input name="email" type="email" required></label>
   <label>Mensagem <textarea name="mensagem" required maxlength="2000"></textarea></label>
@@ -412,7 +412,7 @@ var blocosNep = map[string]blocoNep{
 </form>
 </div></section>`},
 	"novidades": {"novidades", "Receber novidades por e-mail", `<section style="padding:48px 24px;text-align:center"><div style="max-width:520px;margin:0 auto"><h2>Novidades por e-mail</h2><p>Uma mensagem por mês, sem spam.</p>
-<form save="assinantes" limit="3" success="Pronto! Você vai receber as novidades." class="nep-form">
+<form save="assinantes" limit="3" success="Pronto! Você vai receber as novidades." class="brach-form">
   <label>Seu e-mail <input name="email" type="email" required></label>
   <button>Quero receber</button>
 </form>
@@ -431,7 +431,7 @@ func (g *gravador) Header() http.Header         { return g.h }
 func (g *gravador) Write(p []byte) (int, error) { return g.b.Write(p) }
 func (g *gravador) WriteHeader(c int)           { g.status = c }
 
-var reMarcaPrevia = regexp.MustCompile(`<(div|span) data-nep-previa="([a-z0-9-]+)" style="display:contents">`)
+var reMarcaPrevia = regexp.MustCompile(`<(div|span) data-brach-previa="([a-z0-9-]+)" style="display:contents">`)
 
 // previas renderiza a página com cada ilha embrulhada e recorta o HTML de
 // cada uma. Devolve também os estilos do site (para o construtor parecer o site).
@@ -442,10 +442,10 @@ func (s *Server) previas(rq *request, src, route string, ilhas []string) (map[st
 	}
 	var b strings.Builder
 	for k, il := range ilhas {
-		fmt.Fprintf(&b, `<div data-nep-previa="%d" style="display:contents">%s</div>`, k, il)
+		fmt.Fprintf(&b, `<div data-brach-previa="%d" style="display:contents">%s</div>`, k, il)
 	}
-	for id, bl := range blocosNep {
-		fmt.Fprintf(&b, `<div data-nep-previa="%s" style="display:contents">%s</div>`, id, bl.Fonte)
+	for id, bl := range blocosBrach {
+		fmt.Fprintf(&b, `<div data-brach-previa="%s" style="display:contents">%s</div>`, id, bl.Fonte)
 	}
 	site, err := ParseSite("previa", src[:ini]+b.String()+src[fim:])
 	if err != nil {
@@ -465,7 +465,7 @@ func (s *Server) previas(rq *request, src, route string, ilhas []string) (map[st
 	g := &gravador{h: http.Header{}}
 	sub := &request{s: s, site: site, w: g, r: r2, path: route, sess: rq.sess, https: rq.https, page: pg}
 	if pg.Route == "404" {
-		sub.path = "/_nep/404"
+		sub.path = "/_brach/404"
 	}
 	if err := s.renderPage(sub, 200, nil); err != nil {
 		return nil, nil, "", err
@@ -561,7 +561,7 @@ func (a *adminPage) paginasPage(post bool) error {
 				msg = "Já existe uma página em " + rt + "."
 			default:
 				p := paginaVisual{Nova: true, Titulo: tit, Em: time.Now().Format(time.RFC3339), Por: a.who(),
-					Fonte: `<section class="nep-secao"><h1>` + html.EscapeString(tit) + `</h1><p>Escreva aqui. Arraste blocos da direita para montar a página.</p></section>`}
+					Fonte: `<section class="brach-secao"><h1>` + html.EscapeString(tit) + `</h1><p>Escreva aqui. Arraste blocos da direita para montar a página.</p></section>`}
 				bs, _ := json.Marshal(p)
 				if err := s.Store.SetMeta(paginaMeta+rt, string(bs)); err != nil {
 					return err
@@ -581,7 +581,7 @@ func (a *adminPage) paginasPage(post bool) error {
 	}
 	var b strings.Builder
 	b.WriteString(errP(msg))
-	b.WriteString(`<p class="muted">Monte qualquer página arrastando blocos, como num construtor de sites. O que é código do Nepenthes (listas, formulários, regiões ao vivo) aparece como bloco fechado e continua funcionando. O arquivo do site não muda: “Voltar ao original” desfaz tudo.</p>`)
+	b.WriteString(`<p class="muted">Monte qualquer página arrastando blocos, como num construtor de sites. O que é código do Brachidium (listas, formulários, regiões ao vivo) aparece como bloco fechado e continua funcionando. O arquivo do site não muda: “Voltar ao original” desfaz tudo.</p>`)
 	b.WriteString(`<table><tr><th>Página</th><th>Endereço</th><th></th></tr>`)
 	for _, p := range site.Pages {
 		if !rotaEditavel(p.Route) {
@@ -667,7 +667,7 @@ func (a *adminPage) paginaEditar(post bool) error {
 	}
 	var blocos []map[string]string
 	for _, id := range []string{"contato", "novidades"} {
-		blocos = append(blocos, map[string]string{"id": id, "nome": blocosNep[id].Nome})
+		blocos = append(blocos, map[string]string{"id": id, "nome": blocosBrach[id].Nome})
 	}
 	dados, _ := json.Marshal(map[string]any{
 		"html": htm, "previas": prev, "estilos": hrefs, "css": css, "blocos": blocos,
@@ -675,7 +675,7 @@ func (a *adminPage) paginaEditar(post bool) error {
 		"ver": s.url(map[bool]string{true: "/", false: rt}[rt == "404"]), "upload": a.base + "/construtor/arquivo",
 		"midia": json.RawMessage(mediaJSON(s.mediaURLs())),
 	})
-	p := esc(s.opt.Base) + "/_nep/construtor/"
+	p := esc(s.opt.Base) + "/_brach/construtor/"
 	w := a.rq.w
 	a.rq.saveSession()
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")

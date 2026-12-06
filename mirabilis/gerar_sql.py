@@ -5,7 +5,7 @@ import json, os
 aqui = os.path.dirname(os.path.abspath(__file__))
 tpls = ['rajah', 'villosa', 'ampullaria', 'lowii', 'truncata', 'edwardsiana']
 nomes = {'rajah': 'Rajah', 'villosa': 'Villosa', 'ampullaria': 'Ampullaria', 'lowii': 'Lowii', 'truncata': 'Truncata', 'edwardsiana': 'Edwardsiana'}
-cores = {'rajah': '#2f6b4f', 'villosa': '#9b2335', 'ampullaria': '#7c3aed', 'lowii': '#0f766e', 'truncata': '#b45309', 'edwardsiana': '#1d4ed8'}
+cores = {'rajah': '#1d4ed8', 'villosa': '#9b2335', 'ampullaria': '#7c3aed', 'lowii': '#0f766e', 'truncata': '#b45309', 'edwardsiana': '#1d4ed8'}
 fonte = {'villosa': 'titulo-serifa', 'truncata': 'titulo-serifa'}
 painel = ('<div class="mira-dash" style="display:flex;flex-wrap:wrap;gap:1rem;align-items:center;justify-content:space-between">'
           '<p style="margin:0;font-size:1.05rem">Escreva com suas palavras como quer o site e o Mirabilis escolhe o template e monta páginas, menus e a página inicial.</p>'

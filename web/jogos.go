@@ -191,13 +191,13 @@ func (s *Server) jogoBuiltin(rq *request) func([]lang.Value) (lang.Value, error)
 			titulo = map[string]string{"roleta": "Gire a roleta e ganhe", "raspadinha": "Raspe e ganhe", "memoria": "Jogo da memória premiado"}[c.Tipo]
 		}
 		var h strings.Builder
-		h.WriteString(`<div class="nep-jogo" data-jogo="` + html.EscapeString(string(j)) + `" data-csrf="` + html.EscapeString(rq.sess.CSRF) + `">`)
-		h.WriteString(`<h3 class="nep-jogo-titulo">` + html.EscapeString(titulo) + `</h3>`)
+		h.WriteString(`<div class="brach-jogo" data-jogo="` + html.EscapeString(string(j)) + `" data-csrf="` + html.EscapeString(rq.sess.CSRF) + `">`)
+		h.WriteString(`<h3 class="brach-jogo-titulo">` + html.EscapeString(titulo) + `</h3>`)
 		if c.Texto != "" {
-			h.WriteString(`<p class="nep-jogo-texto">` + html.EscapeString(c.Texto) + `</p>`)
+			h.WriteString(`<p class="brach-jogo-texto">` + html.EscapeString(c.Texto) + `</p>`)
 		}
 		h.WriteString(`<noscript><p>Ative o JavaScript para jogar.</p></noscript></div>`)
-		h.WriteString(`<script src="` + html.EscapeString(s.opt.Base) + `/_nep/jogos.js" data-hilo="` + html.EscapeString(s.opt.Base) + `/_nep/hilo.js" data-api="` + html.EscapeString(s.opt.Base) + `/_nep/jogo" defer></script>`)
+		h.WriteString(`<script src="` + html.EscapeString(s.opt.Base) + `/_brach/jogos.js" data-hilo="` + html.EscapeString(s.opt.Base) + `/_brach/hilo.js" data-api="` + html.EscapeString(s.opt.Base) + `/_brach/jogo" defer></script>`)
 		rq.saveSession()
 		return lang.HTML(h.String()), nil
 	}
@@ -227,14 +227,14 @@ func codigoCupom(prefixo string) string {
 		b[i] = letras[n.Int64()]
 	}
 	if prefixo == "" {
-		prefixo = "NEP"
+		prefixo = "BRACH"
 	}
 	return prefixo + "-" + string(b)
 }
 
 var reContato = regexp.MustCompile(`^(\S+@\S+\.\S+|[\d\s()+-]{8,20})$`)
 
-// jogoAPI: POST /_nep/jogo {id, acao: "jogar"|"concluir", nome, contato, aceite, token}
+// jogoAPI: POST /_brach/jogo {id, acao: "jogar"|"concluir", nome, contato, aceite, token}
 func (s *Server) jogoAPI(rq *request) {
 	w, r := rq.w, rq.r
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
@@ -244,7 +244,7 @@ func (s *Server) jogoAPI(rq *request) {
 		w.WriteHeader(code)
 		_ = json.NewEncoder(w).Encode(v)
 	}
-	if r.Method != http.MethodPost || !rq.sess.csrfOK(r.Header.Get("X-Nep-Csrf")) {
+	if r.Method != http.MethodPost || !rq.sess.csrfOK(r.Header.Get("X-Brach-Csrf")) {
 		reply(403, map[string]any{"erro": "Recarregue a página e tente de novo."})
 		return
 	}

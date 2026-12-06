@@ -3,7 +3,7 @@ package gerador
 // Com IA (Qwen): as regras de Entender acham o ramo e as seções; a IA escreve
 // o conteúdo do site (nome, frases da capa, serviços, perguntas, depoimentos,
 // cor e estilo), então cada pedido sai com um site diferente. A IA só devolve
-// um JSON; quem monta o .nep.html continua sendo o gerador, que garante o
+// um JSON; quem monta o .brach.html continua sendo o gerador, que garante o
 // visual profissional e o código que funciona. Tudo o que vem da IA é
 // conferido: tamanho, cor em hex, ramo e seções que existem.
 
@@ -73,7 +73,7 @@ func Ramos() [][2]string {
 
 // PromptPerguntas é a instrução para a IA fazer de 2 a 4 perguntas antes de montar.
 func PromptPerguntas() string {
-	return `Você é o assistente do Nepenthes, que cria sites. A pessoa descreveu o site que quer.
+	return `Você é o assistente do Brachidium, que cria sites. A pessoa descreveu o site que quer.
 Faça de 2 a 4 perguntas curtas, em português do Brasil, só sobre o que falta para o site ficar com a cara dela
 (por exemplo: nome, cidade, público, o que mais vende, tom do texto, cores, o que não pode faltar).
 Não pergunte o que ela já disse. Responda só com JSON: {"perguntas": ["...", "..."]}`
@@ -85,7 +85,7 @@ func PromptSite() string {
 	for _, r := range Ramos() {
 		ramos = append(ramos, r[0]+" ("+r[1]+")")
 	}
-	return `Você é o redator do Nepenthes, que cria sites profissionais. Escreva o conteúdo do site em português do Brasil,
+	return `Você é o redator do Brachidium, que cria sites profissionais. Escreva o conteúdo do site em português do Brasil,
 com o jeito e os detalhes que a pessoa contou: nada genérico, nada de "Lorem ipsum", nada de "Sua Empresa".
 Invente detalhes plausíveis quando faltar (preços em reais, números, depoimentos com nomes brasileiros), sem exagero.
 Responda SÓ com um objeto JSON com estes campos:
@@ -156,7 +156,7 @@ func LerConteudo(txt string) (Conteudo, error) {
 }
 
 // SchemaSite é o formato da resposta em JSON Schema. Motores que aceitam
-// (o llama.cpp da IA do Nepenthes) ficam presos a ele e não erram os tipos.
+// (o llama.cpp da IA do Brachidium) ficam presos a ele e não erram os tipos.
 func SchemaSite() map[string]any {
 	str := map[string]any{"type": "string"}
 	obj := func(campos ...string) map[string]any {

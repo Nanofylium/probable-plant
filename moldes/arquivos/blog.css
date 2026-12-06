@@ -1,5 +1,5 @@
 @charset "UTF-8";
-/* Modificado para o Nepenthes (2026): fontes locais (Inter/Nunito no lugar de Open Sans/Lato), sem CDN. */
+/* Modificado para o Brachidium (2026): fontes locais (Inter/Nunito no lugar de Open Sans/Lato), sem CDN. */
 /*!
 * Start Bootstrap - Clean Blog v6.0.9 (https://startbootstrap.com/theme/clean-blog)
 * Copyright 2013-2023 Start Bootstrap
@@ -10797,6 +10797,6 @@ header.masthead .post-heading .meta a {
     font-size: 2.25rem;
   }
 }
-/* Fontes locais do Nepenthes (Fontsource, OFL) */
+/* Fontes locais do Brachidium (Fontsource, OFL) */
 @font-face { font-family: "Lora"; font-style: normal; font-weight: 100 900; font-display: swap; src: url("../fontes/lora.woff2") format("woff2"); }
 @font-face { font-family: "Inter"; font-style: normal; font-weight: 100 900; font-display: swap; src: url("../fontes/inter.woff2") format("woff2"); }

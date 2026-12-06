@@ -8,7 +8,7 @@ import (
 	"testing"
 )
 
-// Cada testdata/lua/X.lua roda no nep e a saída é comparada com X.out, que foi
+// Cada testdata/lua/X.lua roda no brach e a saída é comparada com X.out, que foi
 // gerado pelo Lua 5.4 oficial. Assim o comportamento fica igual ao do Lua.
 func TestLuaGolden(t *testing.T) {
 	files, _ := filepath.Glob("../testdata/lua/*.lua")

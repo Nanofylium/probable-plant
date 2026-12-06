@@ -1,4 +1,4 @@
-O Nepenthes DB (aba Banco de dados da Central) usa o embedded-postgres, de Fergus Strange,
+O Brachidium DB (aba Banco de dados da Central) usa o embedded-postgres, de Fergus Strange,
 e baixa os binários oficiais do PostgreSQL empacotados pelo projeto zonky (Apache 2.0).
 https://github.com/fergusstrange/embedded-postgres  https://github.com/zonkyio/embedded-postgres-binaries
 O PostgreSQL é distribuído sob a PostgreSQL License. O driver lib/pq (MIT) conecta ao banco.

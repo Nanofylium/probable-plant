@@ -1,5 +1,5 @@
-Moldes do Nepenthes (pasta moldes/): modelos gratuitos do GitHub, com licença MIT,
-convertidos para a linguagem Nepenthes. O HTML foi reescrito em português e ligado ao
+Moldes do Brachidium (pasta moldes/): modelos gratuitos do GitHub, com licença MIT,
+convertidos para a linguagem Brachidium. O HTML foi reescrito em português e ligado ao
 banco do site; o CSS e as imagens vêm dos projetos abaixo (imagens reduzidas, fontes
 trocadas por fontes locais, sem CDN).
 

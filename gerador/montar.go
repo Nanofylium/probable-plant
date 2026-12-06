@@ -10,7 +10,7 @@ import (
 	"time"
 )
 
-// Montar escreve o site.nep.html do plano.
+// Montar escreve o site.brach.html do plano.
 func Montar(p *Plano) string {
 	g := &ger{p: p, s: p.Setor}
 	g.rotas()
@@ -21,7 +21,7 @@ func Montar(p *Plano) string {
 	if VisualValido(p.Visual) {
 		visual = ` visual="` + p.Visual + `"`
 	}
-	fmt.Fprintf(&b, "\n<nep-config tema=\"nepenthes\" cor=\"%s\" fonte=\"%s\"%s nome=\"%s\" movimento=\"suave\" lang=\"pt-BR\">\n", p.Cor, p.Fonte, visual, esc(p.Nome))
+	fmt.Fprintf(&b, "\n<brach-config tema=\"brachidium\" cor=\"%s\" fonte=\"%s\"%s nome=\"%s\" movimento=\"suave\" lang=\"pt-BR\">\n", p.Cor, p.Fonte, visual, esc(p.Nome))
 	b.WriteString(g.conteudos())
 	b.WriteString(g.codigo())
 	b.WriteString(g.apis())
@@ -39,7 +39,7 @@ func (g *ger) tem(m string) bool { return g.p.Tem(m) }
 
 func esc(s string) string { return html.EscapeString(s) }
 
-// lit escreve um texto como literal Nepenthes ("...").
+// lit escreve um texto como literal Brachidium ("...").
 func lit(s string) string {
 	r := strings.NewReplacer(`\`, `\\`, `"`, `\"`, "\n", `\n`)
 	return `"` + r.Replace(s) + `"`
@@ -154,14 +154,14 @@ func (g *ger) cabecalho() string {
 	desc := strings.ReplaceAll(g.p.Descricao, "--", "- -")
 	return `<!doctype html>
 <!--
-  «nome» · site criado com:  nep criar "` + desc + `"
+  «nome» · site criado com:  brach criar "` + desc + `"
 
   O que entrou:
     - ` + strings.Join(mods, "\n    - ") + `
 
-  Rode com:        nep dev site.nep.html     (abre em http://localhost:8000)
+  Rode com:        brach dev site.brach.html     (abre em http://localhost:8000)
   Painel:          /_admin  (textos, menus, conteúdo, pedidos, mensagens, usuários, backup)
-  Ver sem servidor: nep previa site.nep.html  (gera site-previa.html)
+  Ver sem servidor: brach previa site.brach.html  (gera site-previa.html)
 
   Tudo aqui é seu: mude textos, cores e páginas à vontade. O conteúdo de exemplo
   entra só na primeira vez que o site abre; depois, cuide de tudo pelo painel.
@@ -170,26 +170,26 @@ func (g *ger) cabecalho() string {
 }
 
 func (g *ger) guarda() string {
-	return `<!-- Só aparece se alguém abrir este arquivo direto (sem o nep): esconde o código e explica. O nep tira os trechos nep-fonte. -->
-<style nep-fonte>
-  html, body { background: #14201c !important; margin: 0 !important; }
-  body > :not([nep-fonte]) { display: none !important; }
-  aside[nep-fonte] { display: block !important; box-sizing: border-box; max-width: 600px; margin: 9vh auto; padding: 36px 34px; border-radius: 22px;
-    background: #fff; color: #1d2420; font: 17px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; box-shadow: 0 30px 70px rgba(0,0,0,.35); }
-  aside[nep-fonte] small { font-weight: 800; letter-spacing: .14em; font-size: .72rem; color: ` + g.p.Cor + `; }
-  aside[nep-fonte] h1 { font-size: 1.9rem; line-height: 1.15; margin: 8px 0 12px; }
-  aside[nep-fonte] ol { padding-left: 1.2em; } aside[nep-fonte] li { margin: .5em 0; }
-  aside[nep-fonte] code { background: #eef2ee; padding: 2px 6px; border-radius: 6px; font-size: .9em; }
-  aside[nep-fonte] a { color: ` + g.p.Cor + `; font-weight: 700; }
+	return `<!-- Só aparece se alguém abrir este arquivo direto (sem o brach): esconde o código e explica. O brach tira os trechos brach-fonte. -->
+<style brach-fonte>
+  html, body { background: #0f172a !important; margin: 0 !important; }
+  body > :not([brach-fonte]) { display: none !important; }
+  aside[brach-fonte] { display: block !important; box-sizing: border-box; max-width: 600px; margin: 9vh auto; padding: 36px 34px; border-radius: 22px;
+    background: #fff; color: #172033; font: 17px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; box-shadow: 0 30px 70px rgba(0,0,0,.35); }
+  aside[brach-fonte] small { font-weight: 800; letter-spacing: .14em; font-size: .72rem; color: ` + g.p.Cor + `; }
+  aside[brach-fonte] h1 { font-size: 1.9rem; line-height: 1.15; margin: 8px 0 12px; }
+  aside[brach-fonte] ol { padding-left: 1.2em; } aside[brach-fonte] li { margin: .5em 0; }
+  aside[brach-fonte] code { background: #eef2f8; padding: 2px 6px; border-radius: 6px; font-size: .9em; }
+  aside[brach-fonte] a { color: ` + g.p.Cor + `; font-weight: 700; }
 </style>
-<aside nep-fonte>
-  <small>NEPENTHES · CÓDIGO DO SITE</small>
+<aside brach-fonte>
+  <small>BRACHIDIUM · CÓDIGO DO SITE</small>
   <h1>«nome»</h1>
-  <p>Este arquivo é o código do site, como um arquivo .php: quem monta as páginas, guarda os dados e manda os e-mails é o programa <b>nep</b>. Aberto direto, ele não mostra o site.</p>
+  <p>Este arquivo é o código do site, como um arquivo .php: quem monta as páginas, guarda os dados e manda os e-mails é o programa <b>brach</b>. Aberto direto, ele não mostra o site.</p>
   <ol>
-    <li><b>Ver como ficou:</b> abra a <a href="site-previa.html">prévia (site-previa.html)</a>. Para criar ou atualizar a prévia: <code>nep previa site.nep.html</code></li>
-    <li><b>No computador:</b> <code>nep dev site.nep.html</code> e abra <code>http://localhost:8000</code></li>
-    <li><b>No ar:</b> envie para a hospedagem com o <code>nep.cgi</code> e o <code>.htaccess</code>.</li>
+    <li><b>Ver como ficou:</b> abra a <a href="site-previa.html">prévia (site-previa.html)</a>. Para criar ou atualizar a prévia: <code>brach previa site.brach.html</code></li>
+    <li><b>No computador:</b> <code>brach dev site.brach.html</code> e abra <code>http://localhost:8000</code></li>
+    <li><b>No ar:</b> envie para a hospedagem com o <code>brach.cgi</code> e o <code>.htaccess</code>.</li>
   </ol>
 </aside>
 `
@@ -331,7 +331,7 @@ func (g *ger) conteudos() string {
 	return b.String()
 }
 
-// ---------------------------------------------------------------- código (<nep>)
+// ---------------------------------------------------------------- código (<brach>)
 
 func dinheiro(v string) string {
 	if v == "" {
@@ -344,7 +344,7 @@ func (g *ger) codigo() string {
 	s, p := g.s, g.p
 	var b strings.Builder
 	w := func(x string) { b.WriteString(x) }
-	w("\n<nep>\n")
+	w("\n<brach>\n")
 	w(`  let hoje = date(now(), "Y-m-d")
   let MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"]
   let MES_CURTO = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"]
@@ -363,7 +363,7 @@ func (g *ger) codigo() string {
 	// ---- conteúdo de exemplo: entra uma vez só (a marca fica na coleção "instalacao")
 	w("  # Conteúdo de exemplo: entra só na primeira vez. Depois, tudo pelo painel.\n")
 	w("  if db.count(\"instalacao\") == 0 do\n")
-	w("    db.insert(\"instalacao\", {feito: true, versao: \"nep criar\"})\n")
+	w("    db.insert(\"instalacao\", {feito: true, versao: \"brach criar\"})\n")
 	if g.tem("servicos") {
 		for i, it := range s.Servicos {
 			preco := ""
@@ -831,7 +831,7 @@ func (g *ger) codigo() string {
   let ALBUNS = db.all("galeria") |> pluck("categoria") |> unique
 `)
 	}
-	w("</nep>\n")
+	w("</brach>\n")
 	return b.String()
 }
 

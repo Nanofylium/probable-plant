@@ -5,13 +5,13 @@ import (
 	"testing"
 )
 
-// Os testes nunca usam a IA do Nepenthes baixada no computador (Granite):
+// Os testes nunca usam a IA do Brachidium baixada no computador (Granite):
 // ficariam lentos e com respostas que mudam. Quem testa a IA local aponta
-// NEP_IA_LOCAL para outra pasta no próprio teste.
+// BRACH_IA_LOCAL para outra pasta no próprio teste.
 func TestMain(m *testing.M) {
-	dir, err := os.MkdirTemp("", "nep-sem-ia-")
+	dir, err := os.MkdirTemp("", "brach-sem-ia-")
 	if err == nil {
-		os.Setenv("NEP_IA_LOCAL", dir)
+		os.Setenv("BRACH_IA_LOCAL", dir)
 	}
 	code := m.Run()
 	if dir != "" {

@@ -77,7 +77,7 @@ func discar(ctx context.Context, endereco string) (*conexao, error) {
 	rand.Read(k)
 	chave := base64.StdEncoding.EncodeToString(k)
 	caminho := u.RequestURI()
-	fmt.Fprintf(nc, "GET %s HTTP/1.1\r\nHost: %s\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Key: %s\r\nSec-WebSocket-Version: 13\r\nUser-Agent: nepenthes\r\n\r\n", caminho, u.Host, chave)
+	fmt.Fprintf(nc, "GET %s HTTP/1.1\r\nHost: %s\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Key: %s\r\nSec-WebSocket-Version: 13\r\nUser-Agent: brachidium\r\n\r\n", caminho, u.Host, chave)
 	br := bufio.NewReaderSize(nc, 64<<10)
 	resp, err := http.ReadResponse(br, &http.Request{Method: "GET"})
 	if err != nil {

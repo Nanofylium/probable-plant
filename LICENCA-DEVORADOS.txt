@@ -1,4 +1,4 @@
-Código de terceiros incorporado ao 3-Brachidium (ex-Nepenthes) como bibliotecas Go.
+Código de terceiros incorporado ao 3-Brachidium como bibliotecas Go.
 Cada um mantém a sua licença e o seu aviso de copyright, reproduzidos abaixo.
 
 ================================================================

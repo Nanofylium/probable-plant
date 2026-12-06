@@ -27,7 +27,7 @@ type Session struct {
 }
 
 const (
-	cookieName = "nep_s"
+	cookieName = "brach_s"
 	adminIdle  = 8 * 3600
 	maxCookie  = 3800
 )

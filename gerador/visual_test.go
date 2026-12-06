@@ -46,9 +46,9 @@ func TestMontarComVisualEIcones(t *testing.T) {
 	p := Entender("Cafeteria aconchegante em Natal com cardápio, site escuro")
 	src := Montar(p)
 	if !strings.Contains(src, `visual="noturno"`) {
-		t.Fatal("nep-config sem o visual")
+		t.Fatal("brach-config sem o visual")
 	}
-	if strings.Contains(src, "«ic:") || !strings.Contains(src, `class="nep-ic"`) {
+	if strings.Contains(src, "«ic:") || !strings.Contains(src, `class="brach-ic"`) {
 		t.Fatal("ícones não foram trocados")
 	}
 	if !strings.Contains(src, "{{ icone(default(") {

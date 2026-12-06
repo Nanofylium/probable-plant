@@ -199,7 +199,7 @@ func (s *Server) setup(rq *request, page int, params []string) error {
 		i, _ := a[0].(int64)
 		lv := site.Lives[i]
 		rq.lives = true
-		fmt.Fprintf(rq.out, `<div nep-live="%d"`, i)
+		fmt.Fprintf(rq.out, `<div brach-live="%d"`, i)
 		if lv.Every > 0 {
 			fmt.Fprintf(rq.out, ` data-every="%d"`, lv.Every)
 		}
@@ -403,10 +403,10 @@ func (s *Server) setup(rq *request, page int, params []string) error {
 	if rq.site != nil {
 		req.SetStr("site", s.siteURL(rq)) // https://dominio/base, para links em e-mails
 	}
-	req.SetStr("live", rq.r.URL.Query().Get("_nep_live") != "")
+	req.SetStr("live", rq.r.URL.Query().Get("_brach_live") != "")
 	q := lang.NewTable()
 	for k, v := range rq.r.URL.Query() {
-		if k != "_nep_live" && len(v) > 0 {
+		if k != "_brach_live" && len(v) > 0 {
 			q.SetStr(k, v[0])
 		}
 	}
@@ -598,7 +598,7 @@ func (s *Server) dbTable(rq *request) *lang.Table {
 // ---------- formulários ----------
 
 const honeypot = `<div style="position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden" aria-hidden="true">` +
-	`<label>Não preencha<input type="text" name="_nep_hp" tabindex="-1" autocomplete="off"></label></div>`
+	`<label>Não preencha<input type="text" name="_brach_hp" tabindex="-1" autocomplete="off"></label></div>`
 
 func (s *Server) formHTML(rq *request, id, inst int, attrs, inner string) string {
 	var b strings.Builder
@@ -606,17 +606,17 @@ func (s *Server) formHTML(rq *request, id, inst int, attrs, inner string) string
 		attrs += ` enctype="multipart/form-data"`
 	}
 	b.WriteString(`<form method="post"` + attrs + `>`)
-	b.WriteString(`<input type="hidden" name="_nep_form" value="` + strconv.Itoa(id) + `">`)
+	b.WriteString(`<input type="hidden" name="_brach_form" value="` + strconv.Itoa(id) + `">`)
 	if inst > 0 {
-		b.WriteString(`<input type="hidden" name="_nep_i" value="` + strconv.Itoa(inst) + `">`)
+		b.WriteString(`<input type="hidden" name="_brach_i" value="` + strconv.Itoa(inst) + `">`)
 	}
-	b.WriteString(`<input type="hidden" name="_nep_csrf" value="` + rq.sess.CSRF + `">`)
+	b.WriteString(`<input type="hidden" name="_brach_csrf" value="` + rq.sess.CSRF + `">`)
 	b.WriteString(honeypot)
 	if m := rq.sess.takeFlash(id, inst); m != "" {
-		b.WriteString(`<div class="nep-ok" role="status">` + html.EscapeString(m) + `</div>`)
+		b.WriteString(`<div class="brach-ok" role="status">` + html.EscapeString(m) + `</div>`)
 	}
 	if st := rq.formSt[id]; st != nil && st.inst == inst {
-		b.WriteString(`<div class="nep-erros" role="alert"><ul>`)
+		b.WriteString(`<div class="brach-erros" role="alert"><ul>`)
 		for _, e := range st.errors {
 			b.WriteString("<li>" + html.EscapeString(e) + "</li>")
 		}
@@ -654,12 +654,12 @@ func (s *Server) handlePost(rq *request) (bool, error) {
 			return false, stop(halt{kind: "abort", status: 400, msg: "Envio inválido ou grande demais."})
 		}
 	}
-	id, err := strconv.Atoi(r.PostForm.Get("_nep_form"))
+	id, err := strconv.Atoi(r.PostForm.Get("_brach_form"))
 	if err != nil || id < 0 || id >= len(rq.site.Forms) || !rq.site.formOn(rq.page.ID, id) {
 		return false, stop(halt{kind: "abort", status: 400, msg: "Envio inválido."})
 	}
 	f := rq.site.Forms[id]
-	inst, _ := strconv.Atoi(r.PostForm.Get("_nep_i"))
+	inst, _ := strconv.Atoi(r.PostForm.Get("_brach_i"))
 	back := s.opt.Base + rq.path
 	if r.URL.RawQuery != "" {
 		back += "?" + r.URL.RawQuery
@@ -676,10 +676,10 @@ func (s *Server) handlePost(rq *request) (bool, error) {
 		rq.formSt[id] = &formState{errors: msgs, old: old, inst: inst}
 		return false, nil
 	}
-	if !rq.sess.csrfOK(r.PostForm.Get("_nep_csrf")) {
+	if !rq.sess.csrfOK(r.PostForm.Get("_brach_csrf")) {
 		return fail("Sua sessão expirou. Confira os dados e envie de novo.")
 	}
-	if r.PostForm.Get("_nep_hp") != "" { // robô caiu na armadilha: finge sucesso
+	if r.PostForm.Get("_brach_hp") != "" { // robô caiu na armadilha: finge sucesso
 		if f.Success != "" {
 			rq.sess.setFlash(id, inst, f.Success)
 		}

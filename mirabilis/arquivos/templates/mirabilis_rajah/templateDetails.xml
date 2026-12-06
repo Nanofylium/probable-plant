@@ -40,7 +40,7 @@
 	<config>
 		<fields name="params">
 			<fieldset name="advanced">
-				<field name="cor" type="color" default="#2f6b4f" label="Cor principal" />
+				<field name="cor" type="color" default="#1d4ed8" label="Cor principal" />
 				<field name="fonte" type="list" default="sem-serifa" label="Fontes">
 					<option value="sem-serifa">Sem serifa (sistema)</option>
 					<option value="humanista">Humanista</option>

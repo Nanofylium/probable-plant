@@ -14,7 +14,7 @@ import (
 // O motor embutido vai para a pasta da IA sem internet e tira o pacote antigo.
 func TestMotorEmbutido(t *testing.T) {
 	dir := t.TempDir()
-	t.Setenv("NEP_IA_LOCAL", dir)
+	t.Setenv("BRACH_IA_LOCAL", dir)
 	velho := filepath.Join(dir, "llama-"+Versao)
 	os.MkdirAll(velho, 0o755)
 	var b bytes.Buffer
@@ -37,7 +37,7 @@ func TestMotorEmbutido(t *testing.T) {
 	if err := prepararMotor(); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := os.Stat(filepath.Join(dir, "motor-"+Versao+"-nep", "ggml-cpu-haswell.dll")); err != nil {
+	if _, err := os.Stat(filepath.Join(dir, "motor-"+Versao+"-brach", "ggml-cpu-haswell.dll")); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := os.Stat(velho); !os.IsNotExist(err) {
@@ -54,7 +54,7 @@ func TestPorQueParou(t *testing.T) {
 		t.Skip()
 	}
 	dir := t.TempDir()
-	t.Setenv("NEP_IA_LOCAL", dir)
+	t.Setenv("BRACH_IA_LOCAL", dir)
 	os.WriteFile(filepath.Join(dir, "llama-server.log"), []byte("carregando\nerro: modelo quebrado\n"), 0o644)
 	cmd := exec.Command("sh", "-c", "exit 3")
 	cmd.Run()

@@ -1,31 +1,31 @@
-/* Nepenthes: passeio vivo. Mostra os quadros que `nep mundo` gerou (com o
+/* Brachidium: passeio vivo. Mostra os quadros que `brach mundo` gerou (com o
    LingBot-World ou simulados) e deixa o visitante andar: segurar ↑, a tela ou
    o botão anda; ↓ volta; ← e → escolhem o caminho. Com {rolar: true}, rolar a
    página também anda. */
 (function () {
-  if (window.__nepMundo) return;
-  window.__nepMundo = 1;
+  if (window.__brachMundo) return;
+  window.__brachMundo = 1;
 
   var CSS =
-    ".nep-mundo{margin:28px auto;max-width:1100px;position:relative}" +
-    ".nep-mundo>img{display:block;width:100%;height:auto;border-radius:18px}" +
-    ".nep-mundo figcaption{margin-top:12px;text-align:center;color:inherit}.nep-mundo figcaption span{opacity:.75}" +
-    ".nep-mundo-rolo{position:relative}.nep-mundo-fixo{position:sticky;top:max(12px,calc(50vh - 34vw))}" +
-    ".nep-mundo-palco{position:relative;border-radius:18px;overflow:hidden;background:#111;box-shadow:0 18px 50px rgba(0,0,0,.22);touch-action:pan-y;user-select:none;-webkit-user-select:none;outline:none}" +
-    ".nep-mundo-palco:focus-visible{box-shadow:0 0 0 3px var(--nep-cor,#2f6b4f),0 18px 50px rgba(0,0,0,.22)}" +
-    ".nep-mundo-palco canvas{display:block;width:100%;height:auto;max-height:66vh;object-fit:cover}" +
-    ".nep-mundo-dica{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);background:rgba(0,0,0,.62);color:#fff;padding:9px 16px;border-radius:999px;font-size:.92rem;white-space:nowrap;pointer-events:none;transition:opacity .4s;backdrop-filter:blur(6px)}" +
-    ".nep-mundo-barra{position:absolute;left:0;bottom:0;height:4px;background:var(--nep-cor,#2f6b4f);width:0;transition:width .08s linear}" +
-    ".nep-mundo-carga{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;background:rgba(0,0,0,.35);font-size:.95rem;transition:opacity .4s}" +
-    ".nep-mundo-selo{position:absolute;top:12px;right:12px;background:rgba(0,0,0,.5);color:#fff;font-size:.72rem;padding:4px 10px;border-radius:999px;letter-spacing:.02em}" +
-    ".nep-mundo-ctl{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;margin-top:14px}" +
-    ".nep-mundo-ctl button{font:inherit;border-radius:999px;padding:9px 16px;border:1px solid rgba(127,127,127,.35);background:transparent;color:inherit;cursor:pointer;touch-action:none}" +
-    ".nep-mundo-ctl button[aria-pressed=true]{background:var(--nep-cor,#2f6b4f);border-color:var(--nep-cor,#2f6b4f);color:#fff}" +
-    ".nep-mundo-ctl .nep-mundo-andar{background:var(--nep-cor,#2f6b4f);border-color:var(--nep-cor,#2f6b4f);color:#fff;font-weight:700;padding:10px 22px}" +
-    ".nep-mundo-sep{width:1px;height:26px;background:rgba(127,127,127,.3);margin:0 4px}" +
-    ".nep-mundo .nep-mundo-ctl button{text-transform:none!important;letter-spacing:0!important;font-size:.92rem;line-height:1.2;min-height:0;box-shadow:none}" +
-    "@media (max-width:560px){.nep-mundo-ctl{gap:6px}.nep-mundo .nep-mundo-ctl button{font-size:.82rem;padding:7px 11px}.nep-mundo .nep-mundo-ctl .nep-mundo-andar{padding:8px 16px}.nep-mundo-sep{display:none}" +
-    ".nep-mundo-dica{font-size:.8rem;bottom:12px}.nep-mundo-selo{top:8px;right:8px}}";
+    ".brach-mundo{margin:28px auto;max-width:1100px;position:relative}" +
+    ".brach-mundo>img{display:block;width:100%;height:auto;border-radius:18px}" +
+    ".brach-mundo figcaption{margin-top:12px;text-align:center;color:inherit}.brach-mundo figcaption span{opacity:.75}" +
+    ".brach-mundo-rolo{position:relative}.brach-mundo-fixo{position:sticky;top:max(12px,calc(50vh - 34vw))}" +
+    ".brach-mundo-palco{position:relative;border-radius:18px;overflow:hidden;background:#111;box-shadow:0 18px 50px rgba(0,0,0,.22);touch-action:pan-y;user-select:none;-webkit-user-select:none;outline:none}" +
+    ".brach-mundo-palco:focus-visible{box-shadow:0 0 0 3px var(--brach-cor,#1d4ed8),0 18px 50px rgba(0,0,0,.22)}" +
+    ".brach-mundo-palco canvas{display:block;width:100%;height:auto;max-height:66vh;object-fit:cover}" +
+    ".brach-mundo-dica{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);background:rgba(0,0,0,.62);color:#fff;padding:9px 16px;border-radius:999px;font-size:.92rem;white-space:nowrap;pointer-events:none;transition:opacity .4s;backdrop-filter:blur(6px)}" +
+    ".brach-mundo-barra{position:absolute;left:0;bottom:0;height:4px;background:var(--brach-cor,#1d4ed8);width:0;transition:width .08s linear}" +
+    ".brach-mundo-carga{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;background:rgba(0,0,0,.35);font-size:.95rem;transition:opacity .4s}" +
+    ".brach-mundo-selo{position:absolute;top:12px;right:12px;background:rgba(0,0,0,.5);color:#fff;font-size:.72rem;padding:4px 10px;border-radius:999px;letter-spacing:.02em}" +
+    ".brach-mundo-ctl{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;margin-top:14px}" +
+    ".brach-mundo-ctl button{font:inherit;border-radius:999px;padding:9px 16px;border:1px solid rgba(127,127,127,.35);background:transparent;color:inherit;cursor:pointer;touch-action:none}" +
+    ".brach-mundo-ctl button[aria-pressed=true]{background:var(--brach-cor,#1d4ed8);border-color:var(--brach-cor,#1d4ed8);color:#fff}" +
+    ".brach-mundo-ctl .brach-mundo-andar{background:var(--brach-cor,#1d4ed8);border-color:var(--brach-cor,#1d4ed8);color:#fff;font-weight:700;padding:10px 22px}" +
+    ".brach-mundo-sep{width:1px;height:26px;background:rgba(127,127,127,.3);margin:0 4px}" +
+    ".brach-mundo .brach-mundo-ctl button{text-transform:none!important;letter-spacing:0!important;font-size:.92rem;line-height:1.2;min-height:0;box-shadow:none}" +
+    "@media (max-width:560px){.brach-mundo-ctl{gap:6px}.brach-mundo .brach-mundo-ctl button{font-size:.82rem;padding:7px 11px}.brach-mundo .brach-mundo-ctl .brach-mundo-andar{padding:8px 16px}.brach-mundo-sep{display:none}" +
+    ".brach-mundo-dica{font-size:.8rem;bottom:12px}.brach-mundo-selo{top:8px;right:8px}}";
 
   function el(tag, cls, txt) {
     var e = document.createElement(tag);
@@ -38,7 +38,7 @@
   // ---------- passeio 3D: foto + profundidade, desenhado com WebGL ----------
   function montar3d(fig, g) {
     var img0 = fig.querySelector("img"), legenda = fig.querySelector("figcaption");
-    var palco = el("div", "nep-mundo-palco"), cv = el("canvas");
+    var palco = el("div", "brach-mundo-palco"), cv = el("canvas");
     var gl = cv.getContext("webgl", {antialias: true, alpha: false}) || cv.getContext("experimental-webgl");
     if (!gl) return; // sem WebGL: fica a foto
     var W = g.largura || 1600, H = g.altura || 900, asp = W / H;
@@ -50,16 +50,16 @@
     palco.setAttribute("role", "application");
     palco.setAttribute("aria-label", "Passeio em 3D: segure a seta para cima para andar, para baixo para voltar, e use as setas do lado ou arraste para olhar em volta");
     var toque = window.matchMedia && matchMedia("(pointer: coarse)").matches;
-    var dica = el("div", "nep-mundo-dica", g.rolar ? (toque ? "Deslize a página para andar" : "Role a página para andar") : toque ? "Segure para andar · arraste para olhar" : "Segure ↑ para andar · arraste para olhar");
-    var barra = el("div", "nep-mundo-barra"), carga = el("div", "nep-mundo-carga", "Montando o lugar em 3D…");
-    var selo = el("div", "nep-mundo-selo", g.fonte === "estimado" ? "3D estimado" : "3D · profundidade por IA");
+    var dica = el("div", "brach-mundo-dica", g.rolar ? (toque ? "Deslize a página para andar" : "Role a página para andar") : toque ? "Segure para andar · arraste para olhar" : "Segure ↑ para andar · arraste para olhar");
+    var barra = el("div", "brach-mundo-barra"), carga = el("div", "brach-mundo-carga", "Montando o lugar em 3D…");
+    var selo = el("div", "brach-mundo-selo", g.fonte === "estimado" ? "3D estimado" : "3D · profundidade por IA");
     palco.appendChild(cv); palco.appendChild(barra); palco.appendChild(selo); palco.appendChild(carga); palco.appendChild(dica);
-    var ctl = el("div", "nep-mundo-ctl");
-    var olharE = el("button", "", "← Olhar"), voltar = el("button", "", "↓ Voltar"), andar = el("button", "nep-mundo-andar", "Andar ↑"), olharD = el("button", "", "Olhar →");
+    var ctl = el("div", "brach-mundo-ctl");
+    var olharE = el("button", "", "← Olhar"), voltar = el("button", "", "↓ Voltar"), andar = el("button", "brach-mundo-andar", "Andar ↑"), olharD = el("button", "", "Olhar →");
     [olharE, voltar, andar, olharD].forEach(function (b) { b.type = "button"; ctl.appendChild(b); });
     var alvo = fig;
     if (g.rolar) {
-      var rolo = el("div", "nep-mundo-rolo"), fixo = el("div", "nep-mundo-fixo");
+      var rolo = el("div", "brach-mundo-rolo"), fixo = el("div", "brach-mundo-fixo");
       rolo.style.height = "240vh";
       fixo.appendChild(palco); fixo.appendChild(ctl); rolo.appendChild(fixo);
       fig.insertBefore(rolo, img0);
@@ -400,17 +400,17 @@
     if (g.tipo === "3d") return montar3d(fig, g);
     var img0 = fig.querySelector("img"), legenda = fig.querySelector("figcaption");
     var W = g.largura || 832, H = g.altura || 480, fps = g.fps || 16;
-    var palco = el("div", "nep-mundo-palco"), cv = el("canvas"), ctx = cv.getContext("2d");
+    var palco = el("div", "brach-mundo-palco"), cv = el("canvas"), ctx = cv.getContext("2d");
     cv.width = W; cv.height = H;
     palco.tabIndex = 0;
     palco.setAttribute("role", "application");
     palco.setAttribute("aria-label", "Passeio: segure a seta para cima para andar, seta para baixo para voltar, esquerda e direita para escolher o caminho");
     var toque = window.matchMedia && matchMedia("(pointer: coarse)").matches;
-    var dica = el("div", "nep-mundo-dica", toque ? "Segure a tela para andar" : "Segure ↑ ou a tela para andar"), barra = el("div", "nep-mundo-barra"), carga = el("div", "nep-mundo-carga", "Carregando o passeio…");
-    var selo = el("div", "nep-mundo-selo", g.fonte === "lingbot-world" ? "Passeio gerado com LingBot-World" : "Passeio simulado");
+    var dica = el("div", "brach-mundo-dica", toque ? "Segure a tela para andar" : "Segure ↑ ou a tela para andar"), barra = el("div", "brach-mundo-barra"), carga = el("div", "brach-mundo-carga", "Carregando o passeio…");
+    var selo = el("div", "brach-mundo-selo", g.fonte === "lingbot-world" ? "Passeio gerado com LingBot-World" : "Passeio simulado");
     palco.appendChild(cv); palco.appendChild(barra); palco.appendChild(selo); palco.appendChild(carga); palco.appendChild(dica);
-    var ctl = el("div", "nep-mundo-ctl");
-    var voltar = el("button", "", "↓ Voltar"), andar = el("button", "nep-mundo-andar", "Andar ↑");
+    var ctl = el("div", "brach-mundo-ctl");
+    var voltar = el("button", "", "↓ Voltar"), andar = el("button", "brach-mundo-andar", "Andar ↑");
     voltar.type = andar.type = "button";
     var botoes = g.caminhos.map(function (c, i) {
       var b = el("button", "", c.nome);
@@ -419,13 +419,13 @@
       b.onclick = function () { escolher(i); palco.focus({preventScroll: true}); };
       return b;
     });
-    if (botoes.length > 1) { botoes.forEach(function (b) { ctl.appendChild(b); }); ctl.appendChild(el("span", "nep-mundo-sep")); }
+    if (botoes.length > 1) { botoes.forEach(function (b) { ctl.appendChild(b); }); ctl.appendChild(el("span", "brach-mundo-sep")); }
     ctl.appendChild(voltar); ctl.appendChild(andar);
 
     var alvo = fig;
     if (g.rolar) {
       // a página rola por uma faixa alta enquanto o passeio fica parado na tela
-      var rolo = el("div", "nep-mundo-rolo"), fixo = el("div", "nep-mundo-fixo");
+      var rolo = el("div", "brach-mundo-rolo"), fixo = el("div", "brach-mundo-fixo");
       rolo.style.height = "260vh";
       fixo.appendChild(palco); fixo.appendChild(ctl); rolo.appendChild(fixo);
       fig.insertBefore(rolo, img0);
@@ -553,10 +553,10 @@
   }
 
   function todos() {
-    if (!document.getElementById("nep-mundo-css")) { var st = el("style"); st.id = "nep-mundo-css"; st.textContent = CSS; document.head.appendChild(st); }
-    Array.prototype.forEach.call(document.querySelectorAll(".nep-mundo[data-mundo]:not([data-pronto])"), montar);
+    if (!document.getElementById("brach-mundo-css")) { var st = el("style"); st.id = "brach-mundo-css"; st.textContent = CSS; document.head.appendChild(st); }
+    Array.prototype.forEach.call(document.querySelectorAll(".brach-mundo[data-mundo]:not([data-pronto])"), montar);
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", todos);
   else todos();
-  window.nepMundos = todos;
+  window.brachMundos = todos;
 })();

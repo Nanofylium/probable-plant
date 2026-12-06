@@ -1,14 +1,15 @@
 package web
 
 // /_admin/sites: o dono cria um site novo na própria hospedagem, pelo
-// navegador, sem zip, sem .exe e sem API do cPanel. O nep que já está no ar
-// (por exemplo /mural/nep.cgi) se copia para uma pasta nova ao lado, grava o
-// .htaccess e um index.html com a tag <nepenthes tipo=...>, e o site novo já
+// navegador, sem zip, sem .exe e sem API do cPanel. O brach que já está no ar
+// (por exemplo /mural/brach.cgi) se copia para uma pasta nova ao lado, grava o
+// .htaccess e um index.html com a tag <brachidium tipo=...>, e o site novo já
 // abre com a mesma senha do painel.
 
 import (
 	_ "embed"
 	"fmt"
+	"github.com/Nanofylium/probable-plant/legado"
 	"io"
 
 	"os"
@@ -40,7 +41,7 @@ func (s *Server) raizWeb() string {
 
 type siteNaPasta struct{ Pasta, Arquivo string }
 
-// sitesNaRaiz: pastas da raiz com um nep.cgi e um site dentro.
+// sitesNaRaiz: pastas da raiz com um brach.cgi e um site dentro.
 func (s *Server) sitesNaRaiz() []siteNaPasta {
 	raiz := s.raizWeb()
 	es, _ := os.ReadDir(raiz)
@@ -50,10 +51,12 @@ func (s *Server) sitesNaRaiz() []siteNaPasta {
 			continue
 		}
 		d := filepath.Join(raiz, e.Name())
-		if _, err := os.Stat(filepath.Join(d, "nep.cgi")); err != nil {
-			continue
+		if _, err := os.Stat(filepath.Join(d, "brach.cgi")); err != nil {
+			if _, err := os.Stat(filepath.Join(d, legado.CGI)); err != nil {
+				continue
+			}
 		}
-		for _, n := range []string{"site.nep.html", "index.html"} {
+		for _, n := range []string{"site.brach.html", "index.html", "site" + legado.ExtSit} {
 			if _, err := os.Stat(filepath.Join(d, n)); err == nil {
 				out = append(out, siteNaPasta{e.Name(), n})
 				break
@@ -96,7 +99,7 @@ func (a *adminPage) sitesPage(post bool) error {
 				break
 			}
 			if !s.opt.CGI { // no computador: não há Apache para servir a pasta nova
-				feito = `<p class="ok">Pronto! A pasta <code>` + esc(dest) + `</code> foi criada. Para ver, rode <code>nep dev ` + esc(filepath.Join(dest, "index.html")) + `</code>. Na hospedagem, o site já sai no ar sozinho.</p>`
+				feito = `<p class="ok">Pronto! A pasta <code>` + esc(dest) + `</code> foi criada. Para ver, rode <code>brach dev ` + esc(filepath.Join(dest, "index.html")) + `</code>. Na hospedagem, o site já sai no ar sozinho.</p>`
 				break
 			}
 			link := "/" + pasta + "/"
@@ -117,12 +120,12 @@ func (a *adminPage) sitesPage(post bool) error {
 		}
 		opc += `<option value="` + m.ID + `"` + sel + `>` + esc(m.Nome+": "+m.Para) + `</option>`
 	}
-	opc += `<option value="auto">Deixar o Nepenthes escolher pela descrição</option>`
+	opc += `<option value="auto">Deixar o Brachidium escolher pela descrição</option>`
 	campo := func(nome, rot, ph string) string {
 		return `<label>` + rot + `<br><input name="` + nome + `" value="` + attr(v(nome)) + `" placeholder="` + ph + `" style="width:100%"></label>`
 	}
 	corpo := errP(msg) + feito +
-		`<p>Cria um site novo nesta hospedagem, numa pasta ao lado deste. Não precisa enviar arquivo nenhum: o Nepenthes que já está no ar se copia para a pasta nova e monta o site pela tag <code>&lt;nepenthes&gt;</code>.</p>` +
+		`<p>Cria um site novo nesta hospedagem, numa pasta ao lado deste. Não precisa enviar arquivo nenhum: o Brachidium que já está no ar se copia para a pasta nova e monta o site pela tag <code>&lt;brachidium&gt;</code>.</p>` +
 		`<form method="post" class="row" style="flex-direction:column;align-items:stretch;max-width:560px">` + a.tok() +
 		`<label>Tipo de site<br><select name="tipo" style="width:100%">` + opc + `</select></label>` +
 		campo("nome", "Nome do site", "Folha do Vale") +
@@ -138,7 +141,7 @@ func (a *adminPage) sitesPage(post bool) error {
 	return a.out("Criar site na hospedagem", corpo, true)
 }
 
-// criarSiteNaPasta grava nep.cgi (cópia deste programa), .htaccess, index.html
+// criarSiteNaPasta grava brach.cgi (cópia deste programa), .htaccess, index.html
 // com a tag e a pasta de dados com a senha do painel atual.
 func (s *Server) criarSiteNaPasta(dest string, v func(string) string) error {
 	exe, err := os.Executable()
@@ -148,20 +151,20 @@ func (s *Server) criarSiteNaPasta(dest string, v func(string) string) error {
 	if err := os.Mkdir(dest, 0o755); err != nil {
 		return err
 	}
-	if err := copiarArquivo(exe, filepath.Join(dest, "nep.cgi"), 0o755); err != nil {
+	if err := copiarArquivo(exe, filepath.Join(dest, "brach.cgi"), 0o755); err != nil {
 		return err
 	}
 	if err := os.WriteFile(filepath.Join(dest, ".htaccess"), []byte(htaccessCGI), 0o644); err != nil {
 		return err
 	}
 	var tag strings.Builder
-	tag.WriteString(`<nepenthes tipo="` + attr(v("tipo")) + `"`)
+	tag.WriteString(`<brachidium tipo="` + attr(v("tipo")) + `"`)
 	for _, k := range []string{"nome", "cidade", "whatsapp", "email", "endereco", "horario", "instagram", "pix", "mensalidade"} {
 		if x := v(k); x != "" {
 			tag.WriteString(` ` + k + `="` + attr(x) + `"`)
 		}
 	}
-	tag.WriteString(">\n  " + esc(v("descricao")) + "\n</nepenthes>")
+	tag.WriteString(">\n  " + esc(v("descricao")) + "\n</brachidium>")
 	idx := "<!doctype html>\n<html lang=\"pt-BR\">\n<head><meta charset=\"utf-8\"><title>" + esc(v("nome")) + "</title></head>\n<body>\n" +
 		"<!-- Este arquivo é o site inteiro. Troque o tipo (blog, portal, wiki, estatico) ou os dados na tag e salve. -->\n" +
 		tag.String() + "\n</body>\n</html>\n"

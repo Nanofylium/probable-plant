@@ -1,8 +1,8 @@
-/* Nepenthes: desenha os gráficos de grafico() com o Apache ECharts (Apache 2.0),
+/* Brachidium: desenha os gráficos de grafico() com o Apache ECharts (Apache 2.0),
    na cor e na fonte do site. Sem JavaScript, fica a tabela com os números. */
 (function () {
-  if (window.__nepGrafico) return;
-  window.__nepGrafico = 1;
+  if (window.__brachGrafico) return;
+  window.__brachGrafico = 1;
   var src = document.currentScript && document.currentScript.getAttribute("data-echarts");
 
   function carregar(pronto) {
@@ -31,7 +31,7 @@
   }
   // paleta a partir da cor do site: a própria cor e vizinhas no círculo das cores
   function paleta(el) {
-    var cs = getComputedStyle(el), base = hex(cs.getPropertyValue("--nep-cor")) || [47, 107, 79];
+    var cs = getComputedStyle(el), base = hex(cs.getPropertyValue("--brach-cor")) || [47, 107, 79];
     var c = hsl(base[0], base[1], base[2]), s = Math.max(c[1], 45), l = Math.min(Math.max(c[2], 38), 58);
     return [0, 38, 165, -55, 95, 210, 280].map(function (d, i) {
       return "hsl(" + ((c[0] + d + 360) % 360).toFixed(0) + "," + (i ? s * .85 : s).toFixed(0) + "%," + (i ? l + 6 : l).toFixed(0) + "%)";
@@ -58,7 +58,7 @@
     var cores = g.cores && g.cores.length ? g.cores : paleta(fig);
     var area = document.createElement("div");
     area.style.cssText = "width:100%;height:" + (g.altura || 320) + "px";
-    var tab = fig.querySelector(".nep-grafico-dados");
+    var tab = fig.querySelector(".brach-grafico-dados");
     if (tab) tab.style.cssText = "position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap";
     fig.style.position = "relative";
     fig.insertBefore(area, tab);
@@ -110,11 +110,11 @@
   }
 
   function todos() {
-    var els = document.querySelectorAll(".nep-grafico[data-grafico]:not([data-pronto])");
+    var els = document.querySelectorAll(".brach-grafico[data-grafico]:not([data-pronto])");
     if (els.length) carregar(function () { Array.prototype.forEach.call(els, desenhar); });
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", todos);
   else todos();
   // as páginas que trocam o conteúdo (regiões ao vivo, prévia) chamam de novo
-  window.nepGraficos = todos;
+  window.brachGraficos = todos;
 })();

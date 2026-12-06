@@ -1,6 +1,6 @@
-A IA do Nepenthes (pacote ialocal, comando `nep ia`) baixa, na primeira vez
+A IA do Brachidium (pacote ialocal, comando `brach ia`) baixa, na primeira vez
 que é usada, dois componentes de terceiros. Nenhum deles está dentro deste
-repositório nem do executável `nep`; são copiados sem mudança para os
+repositório nem do executável `brach`; são copiados sem mudança para os
 Releases do probable-plant (ia-1) e conferidos por SHA-256.
 
 1. llama.cpp (programa llama-server), versão b12428

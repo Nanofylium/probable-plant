@@ -16,7 +16,7 @@ import (
 
 func TestMundoNoSite(t *testing.T) {
 	dir := t.TempDir()
-	file := filepath.Join(dir, "site.nep.html")
+	file := filepath.Join(dir, "site.brach.html")
 	os.WriteFile(file, []byte(`<html><head><title>M</title></head><body>
 <page route="/" title="Passeio">{{ mundo("loja", {titulo: "Conheça a loja", rolar: true}) }}</page>
 <page route="/falta" title="Falta">{{ mundo("nao-existe") }}</page>
@@ -40,11 +40,11 @@ func TestMundoNoSite(t *testing.T) {
 	if r.Code != 200 {
 		t.Fatalf("%d %s", r.Code, b)
 	}
-	must(t, b, `class="nep-mundo"`, `<img src="/mundos/loja/frente/001.jpg"`, `alt="Conheça a loja"`, `&#34;rolar&#34;:true`, `/_nep/mundo.js`)
+	must(t, b, `class="brach-mundo"`, `<img src="/mundos/loja/frente/001.jpg"`, `alt="Conheça a loja"`, `&#34;rolar&#34;:true`, `/_brach/mundo.js`)
 	if q := get("/mundos/loja/frente/002.jpg"); q.Code != 200 || q.Body.String() != "q2" {
 		t.Fatalf("quadro: %d", q.Code)
 	}
-	if js := get("/_nep/mundo.js"); js.Code != 200 || !strings.Contains(js.Body.String(), "nepMundos") {
+	if js := get("/_brach/mundo.js"); js.Code != 200 || !strings.Contains(js.Body.String(), "brachMundos") {
 		t.Fatal("mundo.js")
 	}
 	m3 := &mundo.Mundo{Nome: "sala", Fonte: "estimado"}
@@ -59,7 +59,7 @@ func TestMundoNoSite(t *testing.T) {
 	rec := httptest.NewRecorder()
 	s2.ServeHTTP(rec, httptest.NewRequest("GET", "http://localhost/sala", nil))
 	must(t, rec.Body.String(), `<img src="/mundos/sala/foto.jpg"`, `&#34;tipo&#34;:&#34;3d&#34;`, `&#34;profundidade&#34;:&#34;profundidade.png&#34;`)
-	if f := get("/falta"); f.Code != 500 || !strings.Contains(f.Body.String(), "nep mundo foto.jpg") {
+	if f := get("/falta"); f.Code != 500 || !strings.Contains(f.Body.String(), "brach mundo foto.jpg") {
 		t.Fatalf("mundo ausente devia explicar como gerar: %d", f.Code)
 	}
 }

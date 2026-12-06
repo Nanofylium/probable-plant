@@ -86,11 +86,11 @@ func TestMMGrande(t *testing.T) {
 	}
 }
 
-// Com o modelo de verdade (NEP_PROFUNDIDADE=caminho do .onnx), roda uma imagem.
+// Com o modelo de verdade (BRACH_PROFUNDIDADE=caminho do .onnx), roda uma imagem.
 func TestModeloDeProfundidade(t *testing.T) {
-	c := os.Getenv("NEP_PROFUNDIDADE")
+	c := os.Getenv("BRACH_PROFUNDIDADE")
 	if c == "" {
-		t.Skip("defina NEP_PROFUNDIDADE para testar com o Depth Anything V2 Small")
+		t.Skip("defina BRACH_PROFUNDIDADE para testar com o Depth Anything V2 Small")
 	}
 	m, err := Abrir(c)
 	if err != nil {

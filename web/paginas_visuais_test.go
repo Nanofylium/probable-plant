@@ -35,7 +35,7 @@ func TestDecomporRecompor(t *testing.T) {
 	s := &Server{}
 	src := sitePV[strings.Index(sitePV, `<page route="/" title="Início">`)+len(`<page route="/" title="Início">`) : strings.Index(sitePV, "</page>")]
 	h, ilhas := s.Decompor(src)
-	for _, want := range []string{`<h1>Bem-vindo à Padaria</h1>`, `href="/contato"`, `<strong>todo dia</strong>`, `<p class="n">Temos <span data-nep-ilha="0"></span> recados.</p>`} {
+	for _, want := range []string{`<h1>Bem-vindo à Padaria</h1>`, `href="/contato"`, `<strong>todo dia</strong>`, `<p class="n">Temos <span data-brach-ilha="0"></span> recados.</p>`} {
 		if !strings.Contains(h, want) {
 			t.Errorf("decompor sem %s:\n%s", want, h)
 		}
@@ -45,8 +45,8 @@ func TestDecomporRecompor(t *testing.T) {
 	}
 	// o construtor devolve o HTML mexido: texto novo, ilhas trocadas de lugar, uma apagada
 	novo := strings.Replace(h, "Bem-vindo à Padaria", "Bem-vindo à Padaria {{ segredo }} <script>alert(1)</script>", 1)
-	novo = strings.Replace(novo, `<div data-nep-ilha="3"></div>`, "", 1)
-	novo = `<div data-nep-ilha="2"></div>` + strings.Replace(novo, `<div data-nep-ilha="2"></div>`, "", 1) + `<div data-nep-novo="contato"></div><p onclick="x()" data-x="1" aria-label="a">fim</p>`
+	novo = strings.Replace(novo, `<div data-brach-ilha="3"></div>`, "", 1)
+	novo = `<div data-brach-ilha="2"></div>` + strings.Replace(novo, `<div data-brach-ilha="2"></div>`, "", 1) + `<div data-brach-novo="contato"></div><p onclick="x()" data-x="1" aria-label="a">fim</p>`
 	f, err := s.Recompor(novo, "body{margin:0} .capa h1{color:red;background:url(javascript:x)} #i9{padding:4px}", ilhas)
 	if err != nil {
 		t.Fatal(err)
@@ -64,7 +64,7 @@ func TestDecomporRecompor(t *testing.T) {
 	if strings.Index(f, "<form save=\"contatos\" success") > strings.Index(f, "<h1>") {
 		t.Error("a ilha movida devia vir antes")
 	}
-	if _, err := s.Recompor(`<div data-nep-ilha="9"></div>`, "", ilhas); err == nil {
+	if _, err := s.Recompor(`<div data-brach-ilha="9"></div>`, "", ilhas); err == nil {
 		t.Error("ilha inexistente devia falhar")
 	}
 	if _, err := ParseSite("x", "<page route=\"/\">"+f+"</page>"); err != nil {
@@ -74,7 +74,7 @@ func TestDecomporRecompor(t *testing.T) {
 
 func TestPaginasVisuaisNoPainel(t *testing.T) {
 	dir := t.TempDir()
-	file := filepath.Join(dir, "site.nep.html")
+	file := filepath.Join(dir, "site.brach.html")
 	os.WriteFile(file, []byte(sitePV), 0o644)
 	s, err := New(Options{SiteFile: file, Log: os.Stderr})
 	if err != nil {
@@ -104,13 +104,13 @@ func TestPaginasVisuaisNoPainel(t *testing.T) {
 	if err := json.Unmarshal([]byte(m[1]), &d); err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(d.Previas["0"], "0") || !strings.Contains(d.Previas["2"], "<form") || !strings.Contains(d.Previas["2"], "_nep_csrf") || !strings.Contains(d.Previas["contato"], "Mensagem") || !strings.Contains(string(d.Estilos), ".marca") {
+	if !strings.Contains(d.Previas["0"], "0") || !strings.Contains(d.Previas["2"], "<form") || !strings.Contains(d.Previas["2"], "_brach_csrf") || !strings.Contains(d.Previas["contato"], "Mensagem") || !strings.Contains(string(d.Estilos), ".marca") {
 		t.Fatalf("prévias: %v estilos=%s", d.Previas, d.Estilos)
 	}
 	tok = d.CSRF
 	// salva com o título trocado e um formulário de contato novo
-	h := strings.Replace(d.HTML, "Bem-vindo à Padaria", "Padaria do Zé", 1) + `<div data-nep-novo="contato"></div>`
-	code, body, _ := c.post("/_admin/paginas/editar", url.Values{"_nep_csrf": {tok}, "r": {"/"}, "html": {h}, "css": {".capa h1{color:#b00}"}})
+	h := strings.Replace(d.HTML, "Bem-vindo à Padaria", "Padaria do Zé", 1) + `<div data-brach-novo="contato"></div>`
+	code, body, _ := c.post("/_admin/paginas/editar", url.Values{"_brach_csrf": {tok}, "r": {"/"}, "html": {h}, "css": {".capa h1{color:#b00}"}})
 	if code != 200 || !strings.Contains(body, `"ok":true`) {
 		t.Fatalf("salvar: %d %s", code, body)
 	}
@@ -125,23 +125,23 @@ func TestPaginasVisuaisNoPainel(t *testing.T) {
 	vis := anon(c)
 	vt := vis.csrf("/")
 	_, home2, _ := vis.get("/")
-	fm := regexp.MustCompile(`name="_nep_form" value="([^"]+)"`).FindAllStringSubmatch(home2, -1)
+	fm := regexp.MustCompile(`name="_brach_form" value="([^"]+)"`).FindAllStringSubmatch(home2, -1)
 	if len(fm) < 2 {
 		t.Fatalf("formulários: %v", fm)
 	}
-	code, _, _ = vis.post("/", url.Values{"_nep_csrf": {vt}, "_nep_form": {fm[len(fm)-1][1]}, "nome": {"Ana"}, "email": {"ana@ex.com"}, "mensagem": {"Oi"}})
+	code, _, _ = vis.post("/", url.Values{"_brach_csrf": {vt}, "_brach_form": {fm[len(fm)-1][1]}, "nome": {"Ana"}, "email": {"ana@ex.com"}, "mensagem": {"Oi"}})
 	if code != 303 {
 		t.Fatalf("enviar o formulário novo: %d", code)
 	}
 	// página nova e voltar ao original
-	code, _, hd := c.post("/_admin/paginas", url.Values{"_nep_csrf": {tok}, "acao": {"nova"}, "titulo": {"Quem somos"}, "endereco": {"Quem Somos"}})
+	code, _, hd := c.post("/_admin/paginas", url.Values{"_brach_csrf": {tok}, "acao": {"nova"}, "titulo": {"Quem somos"}, "endereco": {"Quem Somos"}})
 	if code != 303 || !strings.Contains(hd.Get("Location"), "r=%2Fquem-somos") {
 		t.Fatalf("página nova: %d %v", code, hd)
 	}
 	if code, qs, _ := c.get("/quem-somos"); code != 200 || !strings.Contains(qs, "Quem somos") {
 		t.Fatalf("/quem-somos: %d", code)
 	}
-	c.post("/_admin/paginas", url.Values{"_nep_csrf": {tok}, "acao": {"original"}, "r": {"/"}})
+	c.post("/_admin/paginas", url.Values{"_brach_csrf": {tok}, "acao": {"original"}, "r": {"/"}})
 	if _, home, _ := c.get("/"); !strings.Contains(home, "Bem-vindo à Padaria") {
 		t.Fatal("devia voltar ao original")
 	}

@@ -45,7 +45,7 @@ type gj struct {
 func novoGJ(t *testing.T) *gj {
 	t.Helper()
 	dir := t.TempDir()
-	file := filepath.Join(dir, "site.nep.html")
+	file := filepath.Join(dir, "site.brach.html")
 	os.WriteFile(file, []byte(siteGJ), 0o644)
 	s, err := New(Options{SiteFile: file, Log: io.Discard})
 	if err != nil {
@@ -85,8 +85,8 @@ func (g *gj) abrir(p string) (string, string) {
 
 func (g *gj) jogar(csrf string, corpo map[string]any) (int, map[string]any) {
 	j, _ := json.Marshal(corpo)
-	rq, _ := http.NewRequest("POST", g.srv.URL+"/_nep/jogo", bytes.NewReader(j))
-	rq.Header.Set("X-Nep-Csrf", csrf)
+	rq, _ := http.NewRequest("POST", g.srv.URL+"/_brach/jogo", bytes.NewReader(j))
+	rq.Header.Set("X-Brach-Csrf", csrf)
 	rq.Header.Set("Content-Type", "application/json")
 	r, err := g.c.Do(rq)
 	if err != nil {
@@ -135,12 +135,12 @@ func TestMontarGrafico(t *testing.T) {
 func TestGraficoNaPagina(t *testing.T) {
 	g := novoGJ(t)
 	code, b := g.get("/")
-	if code != 200 || strings.Count(b, `class="nep-grafico"`) != 3 {
+	if code != 200 || strings.Count(b, `class="brach-grafico"`) != 3 {
 		t.Fatalf("%d %s", code, b)
 	}
 	// a tabela de reserva traz os números, com moeda em reais
-	must(t, b, "<figcaption>Vendas</figcaption>", "<td>R$ 12,50</td>", "/_nep/grafico.js", `data-echarts="/_nep/echarts.js"`)
-	for _, p := range []string{"/_nep/echarts.js", "/_nep/grafico.js", "/_nep/hilo.js", "/_nep/jogos.js"} {
+	must(t, b, "<figcaption>Vendas</figcaption>", "<td>R$ 12,50</td>", "/_brach/grafico.js", `data-echarts="/_brach/echarts.js"`)
+	for _, p := range []string{"/_brach/echarts.js", "/_brach/grafico.js", "/_brach/hilo.js", "/_brach/jogos.js"} {
 		r, err := g.c.Get(g.srv.URL + p)
 		if err != nil || r.StatusCode != 200 || !strings.HasPrefix(r.Header.Get("Content-Type"), "text/javascript") {
 			t.Fatalf("%s: %v %v", p, r, err)

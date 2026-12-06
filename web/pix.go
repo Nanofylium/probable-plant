@@ -104,7 +104,7 @@ func QRCodeSVG(texto string) (string, error) {
 	}
 	n := c.Size
 	var b strings.Builder
-	fmt.Fprintf(&b, `<svg class="nep-qr" xmlns="http://www.w3.org/2000/svg" viewBox="-4 -4 %d %d" shape-rendering="crispEdges" role="img" aria-label="QR Code"><rect x="-4" y="-4" width="%d" height="%d" fill="#fff"/><path fill="#000" d="`, n+8, n+8, n+8, n+8)
+	fmt.Fprintf(&b, `<svg class="brach-qr" xmlns="http://www.w3.org/2000/svg" viewBox="-4 -4 %d %d" shape-rendering="crispEdges" role="img" aria-label="QR Code"><rect x="-4" y="-4" width="%d" height="%d" fill="#fff"/><path fill="#000" d="`, n+8, n+8, n+8, n+8)
 	for y := 0; y < n; y++ {
 		for x := 0; x < n; x++ {
 			if c.Black(x, y) {
@@ -124,7 +124,7 @@ func (s *Server) pixBuiltins(def func(string, func([]lang.Value) (lang.Value, er
 	def("qrcode", func(a []lang.Value) (lang.Value, error) {
 		svg, err := QRCodeSVG(strOrEmpty(argv(a, 0)))
 		if err != nil {
-			return lang.HTML(`<span class="nep-erros">` + html.EscapeString(err.Error()) + `</span>`), nil
+			return lang.HTML(`<span class="brach-erros">` + html.EscapeString(err.Error()) + `</span>`), nil
 		}
 		return lang.HTML(svg), nil
 	})

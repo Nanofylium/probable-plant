@@ -1,0 +1,60 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "Brachidium HTML",
+  "scopeName": "text.html.brach",
+  "patterns": [
+    { "include": "#brach-block" },
+    { "include": "#api-block" },
+    { "include": "#interpolation" },
+    { "include": "#brach-tag" },
+    { "include": "text.html.basic" }
+  ],
+  "repository": {
+    "brach-block": {
+      "begin": "(<)(brach)(>)",
+      "end": "(</)(brach)(>)",
+      "beginCaptures": { "1": { "name": "punctuation.definition.tag.begin.html" }, "2": { "name": "entity.name.tag.brach.html" }, "3": { "name": "punctuation.definition.tag.end.html" } },
+      "endCaptures": { "1": { "name": "punctuation.definition.tag.begin.html" }, "2": { "name": "entity.name.tag.brach.html" }, "3": { "name": "punctuation.definition.tag.end.html" } },
+      "contentName": "meta.embedded.block.brach source.brach",
+      "patterns": [{ "include": "source.brach" }]
+    },
+    "api-block": {
+      "begin": "(<)(api)\\b([^>]*)(>)",
+      "end": "(</)(api)(>)",
+      "beginCaptures": { "1": { "name": "punctuation.definition.tag.begin.html" }, "2": { "name": "entity.name.tag.brach.html" }, "3": { "patterns": [{ "include": "#attributes" }] }, "4": { "name": "punctuation.definition.tag.end.html" } },
+      "endCaptures": { "1": { "name": "punctuation.definition.tag.begin.html" }, "2": { "name": "entity.name.tag.brach.html" }, "3": { "name": "punctuation.definition.tag.end.html" } },
+      "contentName": "meta.embedded.block.brach source.brach",
+      "patterns": [{ "include": "source.brach" }]
+    },
+    "interpolation": {
+      "name": "meta.embedded.expression.brach",
+      "begin": "\\{\\{",
+      "end": "\\}\\}",
+      "beginCaptures": { "0": { "name": "punctuation.section.embedded.begin.brach" } },
+      "endCaptures": { "0": { "name": "punctuation.section.embedded.end.brach" } },
+      "patterns": [{ "include": "source.brach" }]
+    },
+    "brach-tag": {
+      "begin": "(</?)(page|pagina|each|cada|if|se|else|senao|live|vivo|data|brach-config|conteudo|content)\\b",
+      "end": "(/?>)",
+      "beginCaptures": { "1": { "name": "punctuation.definition.tag.begin.html" }, "2": { "name": "keyword.control.tag.brach.html" } },
+      "endCaptures": { "1": { "name": "punctuation.definition.tag.end.html" } },
+      "patterns": [{ "include": "#attributes" }]
+    },
+    "attributes": {
+      "patterns": [
+        {
+          "begin": "\\b(test|teste|in|em)\\s*(=)\\s*(\")",
+          "end": "\"",
+          "beginCaptures": { "1": { "name": "entity.other.attribute-name.brach.html" }, "2": { "name": "punctuation.separator.key-value.html" }, "3": { "name": "punctuation.definition.string.begin.html" } },
+          "endCaptures": { "0": { "name": "punctuation.definition.string.end.html" } },
+          "contentName": "meta.embedded.expression.brach",
+          "patterns": [{ "include": "source.brach" }]
+        },
+        { "name": "entity.other.attribute-name.html", "match": "[^\\s=/>\"']+" },
+        { "name": "string.quoted.double.html", "match": "\"[^\"]*\"" },
+        { "name": "string.quoted.single.html", "match": "'[^']*'" }
+      ]
+    }
+  }
+}

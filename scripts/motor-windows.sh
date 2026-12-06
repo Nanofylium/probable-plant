@@ -4,7 +4,7 @@
 # Redistributable. Precisa de: git, cmake, ninja, g++-mingw-w64-x86-64-posix.
 set -e
 V=b12428
-D=${TMPDIR:-/tmp}/nep-motor
+D=${TMPDIR:-/tmp}/brach-motor
 rm -rf "$D" && mkdir -p "$D"
 git clone -q --depth 1 --branch $V https://github.com/ggml-org/llama.cpp "$D/src"
 # os cabeçalhos do MinGW não têm THREAD_POWER_THROTTLING_STATE
@@ -40,6 +40,6 @@ cd "$D/b/bin"
 cp /usr/lib/gcc/x86_64-w64-mingw32/*-posix/libstdc++-6.dll /usr/lib/gcc/x86_64-w64-mingw32/*-posix/libgcc_s_seh-1.dll /usr/x86_64-w64-mingw32/lib/libwinpthread-1.dll .
 x86_64-w64-mingw32-strip --strip-unneeded *.exe *.dll
 cp "$D/src/LICENSE" LICENSE-llama.cpp.txt
-printf 'llama-server (llama.cpp %s, licença MIT) compilado para o Nepenthes com MinGW-w64.\nlibstdc++-6.dll, libgcc_s_seh-1.dll: GCC, GPL 3 com a exceção de biblioteca de execução (GCC Runtime Library Exception).\nlibwinpthread-1.dll: MinGW-w64 winpthreads, licença MIT/BSD.\nNão precisa do Visual C++ Redistributable.\n' $V > LEIA-ME-MOTOR.txt
+printf 'llama-server (llama.cpp %s, licença MIT) compilado para o Brachidium com MinGW-w64.\nlibstdc++-6.dll, libgcc_s_seh-1.dll: GCC, GPL 3 com a exceção de biblioteca de execução (GCC Runtime Library Exception).\nlibwinpthread-1.dll: MinGW-w64 winpthreads, licença MIT/BSD.\nNão precisa do Visual C++ Redistributable.\n' $V > LEIA-ME-MOTOR.txt
 rm -f "$OLDPWD/ialocal/motor/llama-win-x64.zip"
 zip -q -9 "$OLDPWD/ialocal/motor/llama-win-x64.zip" *.exe *.dll *.txt

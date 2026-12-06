@@ -24,9 +24,9 @@ ob_start();
 require JPATH_THEMES . '/cassiopeia/index.php';
 $miraHtml = ob_get_clean();
 
-$miraCor = (string) $this->params->get('cor', '#2f6b4f');
+$miraCor = (string) $this->params->get('cor', '#1d4ed8');
 if (!preg_match('/^#[0-9a-fA-F]{6}$/', $miraCor)) {
-    $miraCor = '#2f6b4f';
+    $miraCor = '#1d4ed8';
 }
 
 $miraFontes = [

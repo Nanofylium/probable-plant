@@ -1,4 +1,4 @@
-Fontes embutidas no Nepenthes (web/assets/fontes/), recortadas para o alfabeto latino,
+Fontes embutidas no Brachidium (web/assets/fontes/), recortadas para o alfabeto latino,
 vindas dos pacotes Fontsource (https://fontsource.org). Todas sob a SIL Open Font License 1.1.
 
 == cormorant-garamond ==

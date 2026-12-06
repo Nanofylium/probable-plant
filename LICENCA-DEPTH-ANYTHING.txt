@@ -1,10 +1,10 @@
-Depth Anything V2 Small, usado pelo passeio 3D sem GPU (`nep mundo` sem --servidor).
+Depth Anything V2 Small, usado pelo passeio 3D sem GPU (`brach mundo` sem --servidor).
 https://github.com/DepthAnything/Depth-Anything-V2
 Pesos em ONNX: https://huggingface.co/onnx-community/depth-anything-v2-small (Apache 2.0)
 
-O Nepenthes não traz os pesos no executável: `nep mundo` baixa o arquivo uma
+O Brachidium não traz os pesos no executável: `brach mundo` baixa o arquivo uma
 vez (95 MB, SHA-256 conferido) e o roda no processador com o pacote rede/,
-um executor de ONNX escrito em Go para o Nepenthes.
+um executor de ONNX escrito em Go para o Brachidium.
 
 Só o modelo Small é usado, por ter licença Apache 2.0 (uso comercial
 permitido). Os modelos Base, Large e Giant do Depth Anything V2 têm licença

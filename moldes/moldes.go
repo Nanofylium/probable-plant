@@ -1,12 +1,12 @@
-// Package moldes transforma um index.html com a tag <nepenthes> num site
+// Package moldes transforma um index.html com a tag <brachidium> num site
 // inteiro (blog, portal, wiki ou site estático), sem tela e sem IA:
 //
-//	<nepenthes tipo="portal" nome="Folha do Vale" cidade="Aveiro" email="contato@...">
+//	<brachidium tipo="portal" nome="Folha do Vale" cidade="Aveiro" email="contato@...">
 //	  Portal de notícias da cidade, com agenda cultural e guia do comércio.
-//	</nepenthes>
+//	</brachidium>
 //
-// O nep lê a tag, escolhe o molde pelo tipo (ou pela descrição, com
-// tipo="auto") e monta o .nep.html na memória a cada mudança do arquivo. O
+// O brach lê a tag, escolhe o molde pelo tipo (ou pela descrição, com
+// tipo="auto") e monta o .brach.html na memória a cada mudança do arquivo. O
 // arquivo da pessoa não é reescrito: ele continua sendo a fonte do site, e o
 // conteúdo (posts, notícias, páginas da wiki, mensagens) fica no banco e é
 // editado no painel (/_admin). Funciona igual no computador e no CGI da
@@ -20,6 +20,7 @@ import (
 	"bytes"
 	"embed"
 	"fmt"
+	"github.com/Nanofylium/probable-plant/legado"
 	"html"
 	"net/http"
 	"path"
@@ -92,7 +93,7 @@ type Pedido struct {
 }
 
 var (
-	reTag  = regexp.MustCompile(`(?is)<nepenthes(\s[^>]*)?>(.*?)(?:</nepenthes>|$)`)
+	reTag  = regexp.MustCompile(`(?is)<brachidium(\s[^>]*)?>(.*?)(?:</brachidium>|$)`)
 	reAttr = regexp.MustCompile(`([A-Za-zÀ-ÿ_-]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))`)
 	reTags = regexp.MustCompile(`(?s)<[^>]*>`)
 	reCor  = regexp.MustCompile(`^#[0-9a-fA-F]{6}$`)
@@ -111,11 +112,11 @@ var campos = map[string]string{
 	"nome-zh": "nomezh", "nomezh": "nomezh", "nome-chines": "nomezh", "nome-chinês": "nomezh",
 }
 
-// LerTag procura a tag <nepenthes> com atributos. Sem a tag, ou com a tag
-// sem nenhum atributo conhecido (<nepenthes>ideia</nepenthes>), devolve false:
+// LerTag procura a tag <brachidium> com atributos. Sem a tag, ou com a tag
+// sem nenhum atributo conhecido (<brachidium>ideia</brachidium>), devolve false:
 // nesse caso quem atende é o assistente, como antes.
 func LerTag(src []byte) (Pedido, bool) {
-	m := reTag.FindSubmatch(src)
+	m := reTag.FindSubmatch([]byte(legado.Site(string(src))))
 	if m == nil || len(bytes.TrimSpace(m[1])) == 0 {
 		return Pedido{}, false
 	}
@@ -198,7 +199,7 @@ func semAcento(s string) string {
 	return strings.NewReplacer("á", "a", "à", "a", "â", "a", "ã", "a", "é", "e", "ê", "e", "í", "i", "ó", "o", "ô", "o", "õ", "o", "ú", "u", "ç", "c").Replace(s)
 }
 
-// Expandir: se o arquivo traz a tag com atributos, devolve o .nep.html do
+// Expandir: se o arquivo traz a tag com atributos, devolve o .brach.html do
 // site montado pelo molde. ok=false quando o arquivo não pede molde.
 func Expandir(src []byte) (string, bool, error) {
 	p, ok := LerTag(src)
@@ -220,10 +221,10 @@ type dados struct {
 	Zap    string // link wa.me
 	Insta  string // link do Instagram
 	Resumo string // a descrição numa frase curta
-	Valor  string // mensalidade como número Nepenthes ("30.00")
+	Valor  string // mensalidade como número Brachidium ("30.00")
 }
 
-// Montar escreve o .nep.html do pedido.
+// Montar escreve o .brach.html do pedido.
 func Montar(p Pedido) (string, error) {
 	tipo := p.Tipo
 	if tipo == "" || strings.EqualFold(tipo, "auto") {
@@ -326,12 +327,12 @@ func frase(s string, max int) string {
 }
 
 // h escreve texto para o HTML do site: escapado, e sem "{" (que abriria uma
-// expressão {{ }} do Nepenthes).
+// expressão {{ }} do Brachidium).
 func h(s string) string {
 	return strings.ReplaceAll(html.EscapeString(s), "{", "&#123;")
 }
 
-// lit escreve um texto como literal Nepenthes ("...").
+// lit escreve um texto como literal Brachidium ("...").
 func lit(s string) string {
 	r := strings.NewReplacer(`\`, `\\`, `"`, `\"`, "\n", `\n`, "\r", "")
 	return `"` + r.Replace(s) + `"`
@@ -352,8 +353,8 @@ var funcs = template.FuncMap{
 		svg = strings.Replace(svg, `width="16" height="16"`, `width="1em" height="1em" aria-hidden="true"`, 1)
 		return svg
 	},
-	"img": func(nome string) string { return "{{ url('/_nep/molde/img/" + nome + "') }}" },
-	"arq": func(nome string) string { return "{{ url('/_nep/molde/" + nome + "') }}" },
+	"img": func(nome string) string { return "{{ url('/_brach/molde/img/" + nome + "') }}" },
+	"arq": func(nome string) string { return "{{ url('/_brach/molde/" + nome + "') }}" },
 	"slug": func(s string) string {
 		s = semAcento(strings.ToLower(s))
 		var b strings.Builder
@@ -415,7 +416,7 @@ var tiposArquivo = map[string]string{
 	".jpg": "image/jpeg", ".png": "image/png", ".svg": "image/svg+xml",
 }
 
-// Servir entrega /_nep/molde/ARQUIVO (CSS, JS e imagens dos moldes).
+// Servir entrega /_brach/molde/ARQUIVO (CSS, JS e imagens dos moldes).
 func Servir(w http.ResponseWriter, r *http.Request, nome string) {
 	nome = path.Clean("/" + nome)[1:]
 	if nome == "" || strings.Count(nome, "/") > 1 || strings.Contains(nome, "..") {

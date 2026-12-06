@@ -8,7 +8,7 @@ package web
 //
 // e o tema continua sendo o código dele. O HTML montado é limpo no servidor
 // (lista de tags e atributos permitidos, sem scripts nem eventos) e o CSS é
-// isolado dentro de .nep-visual, para não bagunçar o resto do site.
+// isolado dentro de .brach-visual, para não bagunçar o resto do site.
 
 import (
 	"embed"
@@ -29,7 +29,7 @@ var construtorFS embed.FS
 
 var construtorTypes = map[string]string{".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".txt": "text/plain; charset=utf-8", ".woff2": "font/woff2"}
 
-// serveConstrutor entrega /_nep/construtor/ARQUIVO (só os arquivos embutidos).
+// serveConstrutor entrega /_brach/construtor/ARQUIVO (só os arquivos embutidos).
 func serveConstrutor(w http.ResponseWriter, r *http.Request, name string) {
 	if strings.Contains(name, "/") || strings.HasPrefix(name, ".") {
 		http.NotFound(w, r)
@@ -192,8 +192,8 @@ func cleanVisualCom(src string, extra func(string) bool) string {
 	return b.String()
 }
 
-// scopeCSS prende todas as regras dentro de .nep-visual (body/html viram o próprio bloco).
-func scopeCSS(css string) string { return scopeCSSCom(css, ".nep-visual") }
+// scopeCSS prende todas as regras dentro de .brach-visual (body/html viram o próprio bloco).
+func scopeCSS(css string) string { return scopeCSSCom(css, ".brach-visual") }
 
 // scopeCSSCom: com prefixo vazio, as regras ficam soltas e as de body/html/*
 // somem (CSS de uma página visual).
@@ -276,7 +276,7 @@ func Visual(v string) lang.HTML {
 		return ""
 	}
 	htm, css := splitVisual(v)
-	out := `<div class="nep-visual">`
+	out := `<div class="brach-visual">`
 	if c := scopeCSS(css); c != "" {
 		out += "<style>" + c + "</style>"
 	}

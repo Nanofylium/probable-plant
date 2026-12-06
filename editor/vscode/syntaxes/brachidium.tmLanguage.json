@@ -1,0 +1,79 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "Brachidium",
+  "scopeName": "source.brach",
+  "patterns": [{ "include": "#code" }],
+  "repository": {
+    "code": {
+      "patterns": [
+        { "include": "#comment" },
+        { "include": "#template" },
+        { "include": "#string" },
+        { "include": "#number" },
+        { "include": "#fndef" },
+        { "include": "#keyword" },
+        { "include": "#constant" },
+        { "include": "#builtin" },
+        { "include": "#call" },
+        { "include": "#operator" }
+      ]
+    },
+    "comment": {
+      "patterns": [
+        { "name": "comment.line.number-sign.brach", "match": "#.*$" },
+        { "name": "comment.line.double-dash.brach", "match": "--.*$" }
+      ]
+    },
+    "string": {
+      "patterns": [
+        { "name": "string.quoted.double.brach", "begin": "\"", "end": "\"", "patterns": [{ "include": "#escape" }] },
+        { "name": "string.quoted.single.brach", "begin": "'", "end": "'", "patterns": [{ "include": "#escape" }] }
+      ]
+    },
+    "template": {
+      "name": "string.interpolated.brach",
+      "begin": "`",
+      "end": "`",
+      "patterns": [
+        { "include": "#escape" },
+        { "name": "constant.character.escape.brach", "match": "\\{\\{|\\}\\}" },
+        {
+          "name": "meta.embedded.interpolation.brach",
+          "begin": "\\{",
+          "end": "\\}",
+          "beginCaptures": { "0": { "name": "punctuation.section.interpolation.begin.brach" } },
+          "endCaptures": { "0": { "name": "punctuation.section.interpolation.end.brach" } },
+          "patterns": [{ "include": "#code" }]
+        }
+      ]
+    },
+    "escape": { "name": "constant.character.escape.brach", "match": "\\\\(u[0-9a-fA-F]{4}|.)" },
+    "number": { "name": "constant.numeric.brach", "match": "\\b\\d[\\d_]*(\\.\\d+)?([eE][+-]?\\d+)?\\b" },
+    "fndef": {
+      "match": "\\b(fn)\\s+([\\p{L}_][\\p{L}\\p{N}_]*)",
+      "captures": { "1": { "name": "storage.type.function.brach" }, "2": { "name": "entity.name.function.brach" } }
+    },
+    "keyword": {
+      "patterns": [
+        { "name": "keyword.control.brach", "match": "\\b(if|elif|else|for|in|while|return|break|continue|try|catch|do|end|import|as)\\b" },
+        { "name": "storage.type.brach", "match": "\\b(let|fn)\\b" },
+        { "name": "keyword.operator.word.brach", "match": "\\b(and|or|not)\\b" }
+      ]
+    },
+    "constant": { "name": "constant.language.brach", "match": "\\b(true|false|nil)\\b" },
+    "builtin": {
+      "name": "support.function.builtin.brach",
+      "match": "\\b(print|input|type|str|repr|int|float|bool|len|copy|default|error|assert|upper|lower|trim|capitalize|replace|split|join|starts_with|ends_with|contains|find_index|substr|truncate|pad|slug|format|round|floor|ceil|abs|money|number|sum|avg|min|max|summarize|range|map|filter|find|reduce|any|all|sort|sort_by|group_by|count_by|where|pluck|take|skip|slice|first|last|reverse|push|pop|insert|remove|unique|flatten|zip|enumerate|keys|values|has|merge|now|date|load_csv|raw|nl2br|json|urlencode|url|not_found|redirect|abort|recusar|reject)\\b(?=\\s*\\()"
+    },
+    "call": {
+      "match": "([\\p{L}_][\\p{L}\\p{N}_]*)(?=\\s*\\()",
+      "captures": { "1": { "name": "entity.name.function.call.brach" } }
+    },
+    "operator": {
+      "patterns": [
+        { "name": "keyword.operator.pipe.brach", "match": "\\|>" },
+        { "name": "keyword.operator.brach", "match": "==|!=|<=|>=|\\+=|-=|\\*=|/=|//|\\.\\.\\.|[-+*/%<>=]" }
+      ]
+    }
+  }
+}

@@ -124,15 +124,15 @@ func TestLerConteudoTolerante(t *testing.T) {
 
 func TestUsarInstagram(t *testing.T) {
 	p := Entender("padaria artesanal em Olinda sem blog")
-	fotos := []Foto{{URL: "/_nep/arquivo/p-0123456789abcdef0123456789abcdef.jpg", Nome: "a.jpg", Tipo: "image/jpeg", Tamanho: 10, Legenda: "Fornada <de> sábado"},
-		{URL: "/_nep/arquivo/p-1123456789abcdef0123456789abcdef.jpg", Legenda: "Bolo de rolo"}, {URL: "/_nep/arquivo/p-2123456789abcdef0123456789abcdef.jpg"}}
+	fotos := []Foto{{URL: "/_brach/arquivo/p-0123456789abcdef0123456789abcdef.jpg", Nome: "a.jpg", Tipo: "image/jpeg", Tamanho: 10, Legenda: "Fornada <de> sábado"},
+		{URL: "/_brach/arquivo/p-1123456789abcdef0123456789abcdef.jpg", Legenda: "Bolo de rolo"}, {URL: "/_brach/arquivo/p-2123456789abcdef0123456789abcdef.jpg"}}
 	fotos[0].Link = "https://www.instagram.com/p/AAA/"
 	UsarInstagram(p, fotos, "@paodeolinda", "Pão de Olinda", "https://wa.me/5581999999999")
 	if p.Nome != "Pão de Olinda" || !p.Tem("galeria") || p.Tem("blog") {
 		t.Fatalf("plano: %s %v", p.Nome, p.Modulos)
 	}
 	site := Montar(p)
-	for _, want := range []string{`https://instagram.com/paodeolinda`, `class="ilustracao foto"`, `url("/_nep/arquivo/p-0123456789abcdef0123456789abcdef.jpg")`,
+	for _, want := range []string{`https://instagram.com/paodeolinda`, `class="ilustracao foto"`, `url("/_brach/arquivo/p-0123456789abcdef0123456789abcdef.jpg")`,
 		`categoria: "Instagram"`, `alt="Fornada &lt;de&gt; sábado"`, `link: "https://www.instagram.com/p/AAA/"`, `href="https://wa.me/5581999999999"`} {
 		if !strings.Contains(site, want) {
 			t.Errorf("faltou %s", want)

@@ -63,7 +63,7 @@ func TestExtrair(t *testing.T) {
 	if runtime.GOOS == "windows" {
 		t.Skip("links")
 	}
-	t.Setenv("NEP_IA_LOCAL", t.TempDir())
+	t.Setenv("BRACH_IA_LOCAL", t.TempDir())
 	arq := func(tw *tar.Writer, nome, conteudo string, modo int64) {
 		tw.WriteHeader(&tar.Header{Name: nome, Mode: modo, Size: int64(len(conteudo)), Typeflag: tar.TypeReg})
 		tw.Write([]byte(conteudo))
@@ -95,7 +95,7 @@ func TestExtrair(t *testing.T) {
 }
 
 func TestEstado(t *testing.T) {
-	t.Setenv("NEP_IA_LOCAL", t.TempDir())
+	t.Setenv("BRACH_IA_LOCAL", t.TempDir())
 	if e := Ver(); Suportado() && e.Fase != "ausente" {
 		t.Fatalf("estado: %+v", e)
 	}

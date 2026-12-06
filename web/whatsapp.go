@@ -5,9 +5,9 @@ package web
 // às 14h" põe um aviso no topo do site; "desfazer" volta o último passo.
 //
 // As mensagens chegam pela API oficial do WhatsApp (Cloud API da Meta), no
-// endereço /_nep/whatsapp, com a assinatura conferida; só os números do dono
+// endereço /_brach/whatsapp, com a assinatura conferida; só os números do dono
 // são aceitos. No painel (/_admin/whatsapp) há um simulador para testar sem a
-// Meta. Quem entende a mensagem são regras do Nepenthes; o que elas não
+// Meta. Quem entende a mensagem são regras do Brachidium; o que elas não
 // entendem vai para a IA (do servidor ou a local), que só escolhe uma das
 // mesmas ações.
 
@@ -941,7 +941,7 @@ func (s *Server) comAviso(out string) string {
 	if loc == nil {
 		return out
 	}
-	barra := `<div class="nep-aviso" role="status" style="position:relative;z-index:60;background:#1f6f43;color:#fff;text-align:center;padding:10px 44px 10px 16px;font:600 15px/1.4 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">` +
+	barra := `<div class="brach-aviso" role="status" style="position:relative;z-index:60;background:#1f6f43;color:#fff;text-align:center;padding:10px 44px 10px 16px;font:600 15px/1.4 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">` +
 		`📢 ` + html.EscapeString(av) +
 		`<button type="button" aria-label="Fechar aviso" onclick="this.parentNode.remove()" style="all:unset;position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:0;color:#fff;font-size:20px;line-height:1;cursor:pointer">×</button></div>`
 	return out[:loc[1]] + barra + out[loc[1]:]
@@ -968,7 +968,7 @@ type zapEntrada struct {
 	} `json:"entry"`
 }
 
-// zapWebhook é /_nep/whatsapp: a Meta confere o endereço (GET) e manda as mensagens (POST).
+// zapWebhook é /_brach/whatsapp: a Meta confere o endereço (GET) e manda as mensagens (POST).
 func (s *Server) zapWebhook(rq *request) {
 	w, r := rq.w, rq.r
 	w.Header().Set("Cache-Control", "no-store")
@@ -1193,7 +1193,7 @@ func (a *adminPage) whatsappPage(post bool) error {
 		`<div class="zap-foto" id="zap-foto" hidden></div></div>`)
 	b.WriteString(`<form method="post" action="` + a.base + `/whatsapp" style="margin:6px 0 18px">` + a.tok() + `<input type="hidden" name="acao" value="limpar"><button class="ghost">Limpar a conversa</button></form>`)
 
-	webhook := a.s.siteURL(a.rq) + "/_nep/whatsapp"
+	webhook := a.s.siteURL(a.rq) + "/_brach/whatsapp"
 	ligado := cfg.PhoneID != "" && cfg.Token != "" && cfg.AppSecret != "" && len(cfg.Donos) > 0
 	estado := `<span class="tag off">não ligado</span>`
 	if ligado {

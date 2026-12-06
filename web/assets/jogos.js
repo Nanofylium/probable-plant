@@ -1,8 +1,8 @@
-/* Nepenthes: jogos de promoção (roleta, raspadinha, memória) desenhados com o
+/* Brachidium: jogos de promoção (roleta, raspadinha, memória) desenhados com o
    Hilo (Alibaba, MIT). O prêmio vem do servidor; aqui só a animação. */
 (function () {
-  if (window.__nepJogos) return;
-  window.__nepJogos = 1;
+  if (window.__brachJogos) return;
+  window.__brachJogos = 1;
   var me = document.currentScript, HILO = me.getAttribute("data-hilo"), API = me.getAttribute("data-api");
 
   function carregar(pronto) {
@@ -14,22 +14,22 @@
 
   // cores do site
   function cores(box) {
-    var cs = getComputedStyle(box), c = (cs.getPropertyValue("--nep-cor") || "").trim() || "#2f6b4f";
+    var cs = getComputedStyle(box), c = (cs.getPropertyValue("--brach-cor") || "").trim() || "#1d4ed8";
     var m = /^#([0-9a-f]{6})$/i.exec(c), rgb = m ? [0, 2, 4].map(function (i) { return parseInt(m[1].substr(i, 2), 16); }) : [47, 107, 79];
     var mx = function (t, k) { return "#" + rgb.map(function (v) { var x = Math.round(v + (t - v) * k); return ("0" + x.toString(16)).slice(-2); }).join(""); };
-    return {cor: m ? c : "#2f6b4f", clara: mx(255, .82), media: mx(255, .45), escura: mx(0, .35), texto: cs.color, fonte: getComputedStyle(document.body).fontFamily};
+    return {cor: m ? c : "#1d4ed8", clara: mx(255, .82), media: mx(255, .45), escura: mx(0, .35), texto: cs.color, fonte: getComputedStyle(document.body).fontFamily};
   }
 
-  var CSS = ".nep-jogo{position:relative;text-align:center;max-width:520px;margin:0 auto}" +
-    ".nep-jogo-palco{position:relative;margin:14px auto;max-width:100%;touch-action:none}.nep-jogo-palco canvas:not(.nep-raspa){position:relative!important;display:block;margin:0 auto}" +
-    ".nep-jogo-form{display:grid;gap:10px;max-width:380px;margin:12px auto;text-align:left}.nep-jogo-form label{display:grid;gap:4px;font-weight:600;font-size:.92rem}" +
-    ".nep-jogo-form .aceite{display:flex;gap:8px;align-items:flex-start;font-weight:400;font-size:.85rem}" +
-    ".nep-jogo-res{margin:14px auto 0;padding:16px;border-radius:14px;border:2px dashed currentColor;max-width:380px}" +
-    ".nep-jogo-res b.cod{display:block;font-size:1.7rem;letter-spacing:.12em;margin:6px 0}.nep-jogo-erro{color:#b42318;font-weight:600}" +
-    ".nep-raspa{position:absolute;inset:0;margin:auto;cursor:crosshair;border-radius:18px}";
+  var CSS = ".brach-jogo{position:relative;text-align:center;max-width:520px;margin:0 auto}" +
+    ".brach-jogo-palco{position:relative;margin:14px auto;max-width:100%;touch-action:none}.brach-jogo-palco canvas:not(.brach-raspa){position:relative!important;display:block;margin:0 auto}" +
+    ".brach-jogo-form{display:grid;gap:10px;max-width:380px;margin:12px auto;text-align:left}.brach-jogo-form label{display:grid;gap:4px;font-weight:600;font-size:.92rem}" +
+    ".brach-jogo-form .aceite{display:flex;gap:8px;align-items:flex-start;font-weight:400;font-size:.85rem}" +
+    ".brach-jogo-res{margin:14px auto 0;padding:16px;border-radius:14px;border:2px dashed currentColor;max-width:380px}" +
+    ".brach-jogo-res b.cod{display:block;font-size:1.7rem;letter-spacing:.12em;margin:6px 0}.brach-jogo-erro{color:#b42318;font-weight:600}" +
+    ".brach-raspa{position:absolute;inset:0;margin:auto;cursor:crosshair;border-radius:18px}";
 
   function pedir(box, corpo) {
-    return fetch(API, {method: "POST", headers: {"Content-Type": "application/json", "X-Nep-Csrf": box.getAttribute("data-csrf")}, body: JSON.stringify(corpo), credentials: "same-origin"})
+    return fetch(API, {method: "POST", headers: {"Content-Type": "application/json", "X-Brach-Csrf": box.getAttribute("data-csrf")}, body: JSON.stringify(corpo), credentials: "same-origin"})
       .then(function (r) { return r.json().then(function (j) { if (!r.ok || j.erro) throw new Error(j.erro || "Erro " + r.status); return j; }); });
   }
 
@@ -37,7 +37,7 @@
     var g; try { g = JSON.parse(box.getAttribute("data-jogo")); } catch (e) { return; }
     box.setAttribute("data-pronto", "1");
     var c = cores(box), ocupado = false;
-    var palco = el("div", "nep-jogo-palco"), form = el("div", "nep-jogo-form"), res = el("div", "nep-jogo-res"), erro = el("p", "nep-jogo-erro");
+    var palco = el("div", "brach-jogo-palco"), form = el("div", "brach-jogo-form"), res = el("div", "brach-jogo-res"), erro = el("p", "brach-jogo-erro");
     res.hidden = true; erro.hidden = true;
     var nome, contato, aceite;
     if (g.contato) {
@@ -129,7 +129,7 @@
       var premio = new Hilo.Text({text: "", color: c.escura, font: "800 30px " + c.fonte, textAlign: "center", width: 340, maxWidth: 340, x: 40, y: 168});
       var chapeu = new Hilo.Text({text: "VOCÊ GANHOU", color: c.cor, font: "800 14px " + c.fonte, textAlign: "center", width: 340, x: 40, y: 132});
       stage.addChild(chapeu); stage.addChild(premio);
-      var raspa = el("canvas", "nep-raspa"); raspa.width = 380; raspa.height = 260;
+      var raspa = el("canvas", "brach-raspa"); raspa.width = 380; raspa.height = 260;
       raspa.style.cssText = "position:absolute;left:50%;top:" + (50 * esc) + "px;width:" + (380 * esc) + "px;height:" + (260 * esc) + "px;transform:translateX(-50%);border-radius:18px;cursor:crosshair;touch-action:none";
       palco.appendChild(raspa);
       var x2 = raspa.getContext("2d");
@@ -221,9 +221,9 @@
   }
 
   function todos() {
-    var els = document.querySelectorAll(".nep-jogo[data-jogo]:not([data-pronto])");
+    var els = document.querySelectorAll(".brach-jogo[data-jogo]:not([data-pronto])");
     if (!els.length) return;
-    if (!document.getElementById("nep-jogos-css")) { var st = el("style"); st.id = "nep-jogos-css"; st.textContent = CSS; document.head.appendChild(st); }
+    if (!document.getElementById("brach-jogos-css")) { var st = el("style"); st.id = "brach-jogos-css"; st.textContent = CSS; document.head.appendChild(st); }
     carregar(function () { Array.prototype.forEach.call(els, montar); });
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", todos); else todos();

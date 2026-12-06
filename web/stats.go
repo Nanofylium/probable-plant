@@ -189,7 +189,7 @@ func (a *adminPage) statsPage() error {
 		`<div><div class="muted">No celular</div><strong style="font-size:1.6rem">%d%%</strong></div></div>`, st.Total, st.Total2, mob)
 
 	// gráfico do ECharts (ver grafico.go); sem JavaScript fica a tabela
-	g := &Grafico{Tipo: "area", Altura: 260, Cores: []string{"#2b6b45", "#9cc7ab"},
+	g := &Grafico{Tipo: "area", Altura: 260, Cores: []string{"#1d4ed8", "#93b4f0"},
 		Series: []SerieDados{{Nome: "Visualizações"}, {Nome: "Visitantes"}}}
 	for _, d := range st.Days {
 		t, _ := time.Parse("2006-01-02", d)

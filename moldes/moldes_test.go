@@ -6,16 +6,16 @@ import (
 )
 
 func TestLerTag(t *testing.T) {
-	p, ok := LerTag([]byte(`<p>oi</p><nepenthes tipo='portal' nome="Folha &amp; Cia" e-mail=a@b.com instagram="@folha">
+	p, ok := LerTag([]byte(`<p>oi</p><brachidium tipo='portal' nome="Folha &amp; Cia" e-mail=a@b.com instagram="@folha">
 	  Portal <b>da</b> cidade.
-	</nepenthes>`))
+	</brachidium>`))
 	if !ok || p.Tipo != "portal" || p.Nome != "Folha & Cia" || p.Email != "a@b.com" || p.Instagram != "folha" || p.Descricao != "Portal da cidade." {
 		t.Fatalf("%+v %v", p, ok)
 	}
-	if _, ok := LerTag([]byte(`<nepenthes>uma padaria</nepenthes>`)); ok {
+	if _, ok := LerTag([]byte(`<brachidium>uma padaria</brachidium>`)); ok {
 		t.Fatal("sem atributos é o assistente")
 	}
-	if _, ok := LerTag([]byte(`<nepenthes data-x="1">uma padaria</nepenthes>`)); ok {
+	if _, ok := LerTag([]byte(`<brachidium data-x="1">uma padaria</brachidium>`)); ok {
 		t.Fatal("atributo desconhecido não pede molde")
 	}
 }

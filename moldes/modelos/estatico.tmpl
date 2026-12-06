@@ -1,10 +1,10 @@
 ⟦template "aviso" .⟧
-<nep-config nome="⟦h .Nome⟧" lang="pt-BR"
+<brach-config nome="⟦h .Nome⟧" lang="pt-BR"
   lowii="Você atende o site de ⟦h .Nome⟧⟦if .Cidade⟧, em ⟦h .Cidade⟧⟦end⟧. Responda com base nos textos do site e convide para entrar em contato.">
 
-<nep>
-⟦template "nep-comum" .⟧
-</nep>
+<brach>
+⟦template "brach-comum" .⟧
+</brach>
 
 <html lang="pt-BR">
 <head>
@@ -19,12 +19,12 @@
     .call-to-action { background: linear-gradient(135deg, color-mix(in srgb, ⟦.Cor⟧ 80%, #000), ⟦.Cor⟧) !important; }
     .call-to-action:before { display: none; }
     .call-to-action .form-control, .call-to-action .form-floating > label { color: #212529; }
-    .call-to-action .nep-ok { color: #135c2f; }
+    .call-to-action .brach-ok { color: #135c2f; }
     .call-to-action .btn-primary { --bs-btn-bg: #fff; --bs-btn-color: ⟦.Cor⟧; --bs-btn-border-color: #fff; --bs-btn-hover-bg: #f1f3f5; --bs-btn-hover-color: ⟦.Cor⟧; --bs-btn-hover-border-color: #f1f3f5; }
     .contatos-cta { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem 1.5rem; padding: 0; margin: 2rem 0 0; list-style: none; }
     .contatos-cta a { color: #fff; }
     footer.footer a { text-decoration: none; }
-    .footer .ico, .footer .fs-3 svg { color: var(--nep-cor); }
+    .footer .ico, .footer .fs-3 svg { color: var(--brach-cor); }
   </style>
 </head>
 <body>
@@ -142,7 +142,7 @@
             <li class="list-inline-item">⋅</li>
             <li class="list-inline-item"><a href="{{ url('/_admin') }}">Painel</a></li>
           </ul>
-          <p class="text-muted small mb-4 mb-lg-0">© ⟦h .Nome⟧ ⟦.Ano⟧. Feito com Nepenthes · tema Landing Page (Start Bootstrap, MIT).</p>
+          <p class="text-muted small mb-4 mb-lg-0">© ⟦h .Nome⟧ ⟦.Ano⟧. Feito com Brachidium · tema Landing Page (Start Bootstrap, MIT).</p>
         </div>
         <div class="col-lg-6 h-100 text-center text-lg-end my-auto">
           <ul class="list-inline mb-0">

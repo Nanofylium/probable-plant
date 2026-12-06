@@ -1,8 +1,8 @@
 package web
 
-// Brachidium DB: a linguagem de consulta do banco próprio do Nepenthes.
+// Brachidium DB: a linguagem de consulta do banco próprio do Brachidium.
 //
-// O banco é o mesmo arquivo data/nep.db que os sites já usam (Store). Aqui ele
+// O banco é o mesmo arquivo data/brach.db que os sites já usam (Store). Aqui ele
 // ganha uma linguagem de consulta que aceita português e o SQL mais comum,
 // índices por igualdade, agrupamentos e escrita com trava de segurança (apagar
 // e atualizar sempre pedem "onde"). Nada aqui vem de outro banco: é código
@@ -1114,7 +1114,7 @@ func (s *Store) Consultar(q string, op OpcoesConsulta) (*Resultado, error) {
 	}
 	escreve := c.tipo == "inserir" || c.tipo == "atualizar" || c.tipo == "apagar" || c.tipo == "criar-indice" || c.tipo == "apagar-indice"
 	if escreve && !op.Escrever {
-		return nil, errors.New("esta consulta muda dados e o banco foi aberto só para leitura (no nep db use --escrever; na Central, marque \"pode escrever\"; no servidor, a chave de escrita)")
+		return nil, errors.New("esta consulta muda dados e o banco foi aberto só para leitura (no brach db use --escrever; na Central, marque \"pode escrever\"; no servidor, a chave de escrita)")
 	}
 	m := motorDe(s)
 	m.mu.Lock()
@@ -1222,7 +1222,7 @@ func (m *bdbMotor) rodar(s *Store, c *consulta) (*Resultado, error) {
 	// leitura
 	bdbOrdenar(sel, c.ordem)
 	if c.ordem == nil {
-		// sem ordem pedida: mais novos primeiro, como o resto do Nepenthes
+		// sem ordem pedida: mais novos primeiro, como o resto do Brachidium
 		for i, j := 0, len(sel)-1; i < j; i, j = i+1, j-1 {
 			sel[i], sel[j] = sel[j], sel[i]
 		}
@@ -1560,8 +1560,8 @@ func tabelaDe(d map[string]any, ordem []string) (*lang.Table, error) {
 }
 
 // Copia grava uma cópia de segurança do banco (com a trava, então nenhuma
-// escrita fica pela metade). A cópia é um nep.db comum: para voltar, basta pôr
-// o arquivo no lugar do data/nep.db.
+// escrita fica pela metade). A cópia é um brach.db comum: para voltar, basta pôr
+// o arquivo no lugar do data/brach.db.
 func (s *Store) Copia(destino string) (int64, error) {
 	unlock, err := s.lock()
 	if err != nil {

@@ -35,9 +35,9 @@ const siteZap = `<!doctype html>
 </body></html>`
 
 func newTCZap(t *testing.T) *tc {
-	t.Setenv("NEP_IA_LOCAL", t.TempDir()) // sem a IA do computador nos testes
+	t.Setenv("BRACH_IA_LOCAL", t.TempDir()) // sem a IA do computador nos testes
 	dir := t.TempDir()
-	file := filepath.Join(dir, "site.nep.html")
+	file := filepath.Join(dir, "site.brach.html")
 	os.WriteFile(file, []byte(siteZap), 0o644)
 	s, err := New(Options{SiteFile: file, Log: io.Discard})
 	if err != nil {
@@ -86,7 +86,7 @@ func (c *tc) zap(tok, texto string, foto []byte) string {
 	if foto != nil {
 		f["foto"] = foto
 	}
-	code, body, _ := c.multipart("/_admin/whatsapp/enviar", map[string]string{"_nep_csrf": tok, "texto": texto}, f)
+	code, body, _ := c.multipart("/_admin/whatsapp/enviar", map[string]string{"_brach_csrf": tok, "texto": texto}, f)
 	if code != 200 {
 		c.t.Fatalf("simulador: %d %s", code, body)
 	}
@@ -116,7 +116,7 @@ func TestZapSimulador(t *testing.T) {
 		t.Fatalf("site: %s", home)
 	}
 	_, item, _ := anon(c).get("/cardapio/bolo-de-cenoura")
-	if !strings.Contains(item, `<img src="/_nep/arquivo/p-`) {
+	if !strings.Contains(item, `<img src="/_brach/arquivo/p-`) {
 		t.Fatalf("foto: %s", item)
 	}
 	if r = c.zap(tok, "bolo de cenoura agora R$ 14,50", nil); !strings.Contains(r, "R$ 14,50") {
@@ -144,11 +144,11 @@ func TestZapSimulador(t *testing.T) {
 		t.Fatalf("aviso: %s", r)
 	}
 	_, home, _ = anon(c).get("/")
-	if !strings.Contains(home, `<body class="x"><div class="nep-aviso"`) || !strings.Contains(home, "Amanhã fecho às 14h") {
+	if !strings.Contains(home, `<body class="x"><div class="brach-aviso"`) || !strings.Contains(home, "Amanhã fecho às 14h") {
 		t.Fatalf("aviso no site: %s", home)
 	}
 	c.zap(tok, "tirar aviso", nil)
-	if _, home, _ = anon(c).get("/"); strings.Contains(home, "nep-aviso") {
+	if _, home, _ = anon(c).get("/"); strings.Contains(home, "brach-aviso") {
 		t.Fatal("aviso não saiu")
 	}
 	if r = c.zap(tok, "horário: seg a sáb, 7h às 19h", nil); !strings.Contains(r, "Horário atualizado") {
@@ -200,7 +200,7 @@ func TestZapWebhook(t *testing.T) {
 	graphURL, clienteZap = meta.URL, meta.Client()
 	defer func() { graphURL, clienteZap = antes, antesC }()
 
-	code, _, _ := c.post("/_admin/whatsapp", url.Values{"_nep_csrf": {tok}, "acao": {"config"}, "phone_id": {"123"}, "token": {"tok-secreto"},
+	code, _, _ := c.post("/_admin/whatsapp", url.Values{"_brach_csrf": {tok}, "acao": {"config"}, "phone_id": {"123"}, "token": {"tok-secreto"},
 		"app_secret": {"segredo"}, "donos": {"+55 (71) 98888-1234"}})
 	if code != 200 {
 		t.Fatalf("config: %d", code)
@@ -211,16 +211,16 @@ func TestZapWebhook(t *testing.T) {
 	}
 	verify := regexp.MustCompile(`Token de verificação: <code>([0-9a-f]+)</code>`).FindStringSubmatch(painel)[1]
 	// verificação da Meta
-	if code, body, _ := anon(c).get("/_nep/whatsapp?hub.mode=subscribe&hub.verify_token=" + verify + "&hub.challenge=42"); code != 200 || body != "42" {
+	if code, body, _ := anon(c).get("/_brach/whatsapp?hub.mode=subscribe&hub.verify_token=" + verify + "&hub.challenge=42"); code != 200 || body != "42" {
 		t.Fatalf("verify: %d %s", code, body)
 	}
-	if code, _, _ := anon(c).get("/_nep/whatsapp?hub.mode=subscribe&hub.verify_token=errado&hub.challenge=42"); code != 403 {
+	if code, _, _ := anon(c).get("/_brach/whatsapp?hub.mode=subscribe&hub.verify_token=errado&hub.challenge=42"); code != 403 {
 		t.Fatalf("verify errado: %d", code)
 	}
 	manda := func(corpo string, segredo string) int {
 		m := hmac.New(sha256.New, []byte(segredo))
 		m.Write([]byte(corpo))
-		rq, _ := http.NewRequest("POST", c.srv.URL+"/_nep/whatsapp", bytes.NewReader([]byte(corpo)))
+		rq, _ := http.NewRequest("POST", c.srv.URL+"/_brach/whatsapp", bytes.NewReader([]byte(corpo)))
 		rq.Header.Set("X-Hub-Signature-256", "sha256="+hex.EncodeToString(m.Sum(nil)))
 		rq.Header.Set("Content-Type", "application/json")
 		r, err := http.DefaultClient.Do(rq)
@@ -254,7 +254,7 @@ func TestZapWebhook(t *testing.T) {
 	}
 	c.zap(tok, "categoria: Bolos", nil)
 	_, item, _ := anon(c).get("/cardapio/pudim")
-	if !strings.Contains(item, "<h1>Pudim</h1>") || !strings.Contains(item, "/_nep/arquivo/p-") {
+	if !strings.Contains(item, "<h1>Pudim</h1>") || !strings.Contains(item, "/_brach/arquivo/p-") {
 		t.Fatalf("pudim com foto: %s", item)
 	}
 }

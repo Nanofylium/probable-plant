@@ -57,7 +57,7 @@ const (
 	OpEndTry                     //
 	OpImport                     // k (nome/caminho), 1 byte isPath
 
-	// usados pelo Lua (e, alguns, pelo Nepenthes)
+	// usados pelo Lua (e, alguns, pelo Brachidium)
 	OpPow      //
 	OpConcat   //
 	OpLen      //
@@ -656,7 +656,7 @@ func (c *compiler) function(f *FnExpr) {
 	}
 }
 
-// Disassemble mostra o bytecode de uma função (nep disasm).
+// Disassemble mostra o bytecode de uma função (brach disasm).
 func Disassemble(p *Proto) string {
 	var b strings.Builder
 	var dis func(p *Proto, depth int)

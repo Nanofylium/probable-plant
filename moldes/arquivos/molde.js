@@ -1,5 +1,5 @@
 /*!
- * Scripts dos moldes do Nepenthes. Baseado nos scripts.js do Start Bootstrap
+ * Scripts dos moldes do Brachidium. Baseado nos scripts.js do Start Bootstrap
  * Clean Blog e Simple Sidebar (Copyright 2013-2023 Start Bootstrap, MIT).
  */
 window.addEventListener('DOMContentLoaded', function () {

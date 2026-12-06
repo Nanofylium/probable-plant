@@ -3,7 +3,7 @@ package web
 // Tipos de conteúdo desenhados por uma frase (como as "collections" do
 // Payload, mas sem escrever configuração): "imóveis com preço, bairro,
 // quartos, fotos e corretor". A IA (do servidor ou o Granite local) ou as
-// regras do Nepenthes viram um <conteudo> com página de lista e página de
+// regras do Brachidium viram um <conteudo> com página de lista e página de
 // item, guardado nos dados do site e somado ao arquivo quando ele é lido.
 
 import (
@@ -539,25 +539,25 @@ func rotaItem(site *Site, col string) string {
 }
 
 const cssTipo = `<style>
-.nep-tipo{max-width:1120px;margin:0 auto;padding:clamp(28px,5vw,64px) 20px}
-.nep-tipo h1{font-size:clamp(1.8rem,4vw,2.6rem);margin:.1em 0 .5em;line-height:1.15}
-.nep-tipo .nep-volta{display:inline-block;margin-bottom:.6em;text-decoration:none;opacity:.75}
-.nep-tipo-grade{display:grid;gap:20px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
-.nep-tipo-cartao{display:flex;flex-direction:column;border:1px solid rgba(127,127,127,.22);border-radius:14px;overflow:hidden;text-decoration:none;color:inherit;background:rgba(127,127,127,.04);transition:transform .15s,box-shadow .15s}
-.nep-tipo-cartao:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(0,0,0,.10)}
-.nep-tipo-cartao img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
-.nep-tipo-cartao div{padding:14px 16px 16px}
-.nep-tipo-cartao h3{margin:0 0 6px;font-size:1.1rem}
-.nep-tipo-meta{margin:0;opacity:.75;font-size:.95rem}
-.nep-tipo-item{display:grid;gap:32px;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);align-items:start}
-.nep-tipo-item>img,.nep-tipo-capa{width:100%;border-radius:14px;display:block;object-fit:cover;max-height:520px}
-.nep-tipo-dados{margin:0;display:grid;grid-template-columns:auto 1fr;gap:10px 18px;border-top:1px solid rgba(127,127,127,.22);padding-top:16px}
-.nep-tipo-dados dt{font-weight:600;opacity:.8}
-.nep-tipo-dados dd{margin:0}
-.nep-tipo-dados dd img{max-width:100%;border-radius:10px}
-.nep-tipo-texto{margin-top:28px;line-height:1.7;max-width:72ch}
-.nep-tipo-vazio{opacity:.7}
-@media (max-width:760px){.nep-tipo-item{grid-template-columns:1fr} }
+.brach-tipo{max-width:1120px;margin:0 auto;padding:clamp(28px,5vw,64px) 20px}
+.brach-tipo h1{font-size:clamp(1.8rem,4vw,2.6rem);margin:.1em 0 .5em;line-height:1.15}
+.brach-tipo .brach-volta{display:inline-block;margin-bottom:.6em;text-decoration:none;opacity:.75}
+.brach-tipo-grade{display:grid;gap:20px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+.brach-tipo-cartao{display:flex;flex-direction:column;border:1px solid rgba(127,127,127,.22);border-radius:14px;overflow:hidden;text-decoration:none;color:inherit;background:rgba(127,127,127,.04);transition:transform .15s,box-shadow .15s}
+.brach-tipo-cartao:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(0,0,0,.10)}
+.brach-tipo-cartao img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
+.brach-tipo-cartao div{padding:14px 16px 16px}
+.brach-tipo-cartao h3{margin:0 0 6px;font-size:1.1rem}
+.brach-tipo-meta{margin:0;opacity:.75;font-size:.95rem}
+.brach-tipo-item{display:grid;gap:32px;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);align-items:start}
+.brach-tipo-item>img,.brach-tipo-capa{width:100%;border-radius:14px;display:block;object-fit:cover;max-height:520px}
+.brach-tipo-dados{margin:0;display:grid;grid-template-columns:auto 1fr;gap:10px 18px;border-top:1px solid rgba(127,127,127,.22);padding-top:16px}
+.brach-tipo-dados dt{font-weight:600;opacity:.8}
+.brach-tipo-dados dd{margin:0}
+.brach-tipo-dados dd img{max-width:100%;border-radius:10px}
+.brach-tipo-texto{margin-top:28px;line-height:1.7;max-width:72ch}
+.brach-tipo-vazio{opacity:.7}
+@media (max-width:760px){.brach-tipo-item{grid-template-columns:1fr} }
 </style>`
 
 // fonteTipo escreve o <conteudo> e as duas páginas do tipo.
@@ -594,9 +594,9 @@ func fonteTipo(sp tipoSpec, site *Site) string {
 	rota := "/" + sp.Nome
 	// lista
 	b.WriteString(`<page route="` + rota + `" title="` + e(sp.Titulo) + `">` + "\n" + cssTipo + "\n")
-	b.WriteString(`<section class="nep-tipo">` + "\n  <h1>" + e(sp.Titulo) + "</h1>\n" + `  <div class="nep-tipo-grade">` + "\n")
+	b.WriteString(`<section class="brach-tipo">` + "\n  <h1>" + e(sp.Titulo) + "</h1>\n" + `  <div class="brach-tipo-grade">` + "\n")
 	b.WriteString(`    <each x in="db.all('` + sp.Nome + `')">` + "\n")
-	b.WriteString(`      <a class="nep-tipo-cartao" href="{{ url('` + rota + `/' + x.slug) }}">` + "\n")
+	b.WriteString(`      <a class="brach-tipo-cartao" href="{{ url('` + rota + `/' + x.slug) }}">` + "\n")
 	if capa != "" {
 		b.WriteString(`        <if test="x.` + capa + `"><img src="{{ x.` + capa + `.url }}" alt="" loading="lazy"></if>` + "\n")
 	}
@@ -606,24 +606,24 @@ func fonteTipo(sp tipoSpec, site *Site) string {
 		if c.Tipo == "numero" || c.Tipo == "texto" {
 			rot = e(c.Rotulo) + ": "
 		}
-		b.WriteString(`<if test="x.` + c.Nome + `"><p class="nep-tipo-meta">` + rot + valorHTML(c, "x."+c.Nome, site) + `</p></if>`)
+		b.WriteString(`<if test="x.` + c.Nome + `"><p class="brach-tipo-meta">` + rot + valorHTML(c, "x."+c.Nome, site) + `</p></if>`)
 	}
 	b.WriteString("</div>\n      </a>\n    <else>\n")
-	b.WriteString(`      <p class="nep-tipo-vazio">Nada publicado ainda.</p>` + "\n    </each>\n  </div>\n</section>\n</page>\n")
+	b.WriteString(`      <p class="brach-tipo-vazio">Nada publicado ainda.</p>` + "\n    </each>\n  </div>\n</section>\n</page>\n")
 	// item
 	b.WriteString(`<page route="` + rota + `/:slug" conteudo="` + sp.Nome + `">` + "\n" + cssTipo + "\n")
-	b.WriteString(`<article class="nep-tipo">` + "\n" + `  <a class="nep-volta" href="{{ url('` + rota + `') }}">← ` + e(sp.Titulo) + "</a>\n")
-	b.WriteString("  <h1>{{ item." + tit + " }}</h1>\n" + `  <div class="nep-tipo-item">` + "\n")
+	b.WriteString(`<article class="brach-tipo">` + "\n" + `  <a class="brach-volta" href="{{ url('` + rota + `') }}">← ` + e(sp.Titulo) + "</a>\n")
+	b.WriteString("  <h1>{{ item." + tit + " }}</h1>\n" + `  <div class="brach-tipo-item">` + "\n")
 	if capa != "" {
-		b.WriteString(`    <div><if test="item.` + capa + `"><img class="nep-tipo-capa" src="{{ item.` + capa + `.url }}" alt=""></if></div>` + "\n")
+		b.WriteString(`    <div><if test="item.` + capa + `"><img class="brach-tipo-capa" src="{{ item.` + capa + `.url }}" alt=""></if></div>` + "\n")
 	}
-	b.WriteString(`    <dl class="nep-tipo-dados">` + "\n")
+	b.WriteString(`    <dl class="brach-tipo-dados">` + "\n")
 	for _, c := range outros {
 		b.WriteString(`      <if test="item.` + c.Nome + `"><dt>` + e(c.Rotulo) + `</dt><dd>` + valorHTML(c, "item."+c.Nome, site) + `</dd></if>` + "\n")
 	}
 	b.WriteString("    </dl>\n  </div>\n")
 	for _, c := range longos {
-		b.WriteString(`  <if test="item.` + c.Nome + `"><div class="nep-tipo-texto">` + valorHTML(c, "item."+c.Nome, site) + `</div></if>` + "\n")
+		b.WriteString(`  <if test="item.` + c.Nome + `"><div class="brach-tipo-texto">` + valorHTML(c, "item."+c.Nome, site) + `</div></if>` + "\n")
 	}
 	b.WriteString("</article>\n</page>\n")
 	return b.String()
@@ -750,11 +750,11 @@ func (a *adminPage) tiposPage(post bool) error {
 	if r.URL.Query().Get("removido") != "" {
 		b.WriteString(`<p class="ok">Tipo tirado do site. Os itens continuam guardados: criando o tipo de novo com o mesmo nome, eles voltam.</p>`)
 	}
-	b.WriteString(`<p>Descreva o que o site precisa guardar e o Nepenthes cria o tipo de conteúdo inteiro: o formulário do painel, a página com a lista, a página de cada item e a API (<code>/api/nome</code>).</p>`)
+	b.WriteString(`<p>Descreva o que o site precisa guardar e o Brachidium cria o tipo de conteúdo inteiro: o formulário do painel, a página com a lista, a página de cada item e a API (<code>/api/nome</code>).</p>`)
 	b.WriteString(`<form class="cms card" method="post" action="` + a.base + `/tipos">` + a.tok() + `<input type="hidden" name="acao" value="desenhar">` +
 		`<label>O que você quer guardar? <textarea name="desc" rows="3" maxlength="600" placeholder="Ex.: imóveis com preço, bairro, quartos, foto, situação (à venda, alugado, vendido), descrição e corretor">` + esc(desc) + `</textarea></label>` +
 		`<label>Quem desenha <select name="motor">`)
-	for _, o := range [][2]string{{"regras", "Regras do Nepenthes (na hora)"}, {"servidor", "IA do servidor (configurada em IA)"}, {"local", "IA do Nepenthes neste computador (Granite, leva 1 a 3 min)"}} {
+	for _, o := range [][2]string{{"regras", "Regras do Brachidium (na hora)"}, {"servidor", "IA do servidor (configurada em IA)"}, {"local", "IA do Brachidium neste computador (Granite, leva 1 a 3 min)"}} {
 		sel := ""
 		if o[0] == motor {
 			sel = " selected"
@@ -789,7 +789,7 @@ func (a *adminPage) tiposPage(post bool) error {
 			b.WriteString(`<tr><td>` + esc(c.Rotulo) + ` <code>` + esc(c.Nome) + `</code></td><td>` + esc(nomes[c.Tipo]) + `</td><td>` + esc(det) + `</td></tr>`)
 		}
 		b.WriteString(`</table></div>`)
-		b.WriteString(`<details><summary>Ver o código Nepenthes que será somado ao site</summary><pre style="white-space:pre-wrap;font-size:12.5px;max-height:420px;overflow:auto">` + esc(fonteTipo(*previa, site)) + `</pre></details>`)
+		b.WriteString(`<details><summary>Ver o código Brachidium que será somado ao site</summary><pre style="white-space:pre-wrap;font-size:12.5px;max-height:420px;overflow:auto">` + esc(fonteTipo(*previa, site)) + `</pre></details>`)
 		b.WriteString(`<form method="post" action="` + a.base + `/tipos" class="row">` + a.tok() + `<input type="hidden" name="acao" value="criar">` +
 			`<input type="hidden" name="desc" value="` + esc(desc) + `"><input type="hidden" name="usado" value="` + esc(usado) + `">` +
 			`<input type="hidden" name="spec" value="` + esc(string(spec)) + `"><button>Criar no site</button><span class="muted">Desenhado por: ` + esc(map[string]string{"regras": "regras", "servidor": "IA do servidor", "local": "IA local (Granite)"}[usado]) + `</span></form></div>`)

@@ -1,6 +1,6 @@
 package lang
 
-// Leitura de código Lua (5.4). Os tokens são os mesmos do Nepenthes; muda o
+// Leitura de código Lua (5.4). Os tokens são os mesmos do Brachidium; muda o
 // conjunto de palavras-chave, os operadores, os comentários e os textos longos.
 //
 // O suporte a Lua segue a linguagem Lua 5.4 (https://www.lua.org), de Roberto

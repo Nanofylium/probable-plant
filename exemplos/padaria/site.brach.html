@@ -1,0 +1,281 @@
+<!doctype html>
+<!--
+  Site completo em um único arquivo, escrito em Brachidium Web.
+  Tudo que está fora de <page> é o layout comum (cabeçalho, rodapé).
+  Cada <page route="..."> é uma página do site.
+-->
+<!-- Só aparece se alguém abrir este arquivo direto (sem o brach): esconde o código e explica. O brach tira os trechos brach-fonte. -->
+<style brach-fonte>
+  html, body { background: #10231d !important; margin: 0 !important; }
+  body > :not([brach-fonte]) { display: none !important; }
+  aside[brach-fonte] { display: block !important; box-sizing: border-box; max-width: 600px; margin: 9vh auto; padding: 36px 34px; border-radius: 22px;
+    background: #fff; color: #172033; font: 17px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; box-shadow: 0 30px 70px rgba(0,0,0,.35); }
+  aside[brach-fonte] small { font-weight: 800; letter-spacing: .14em; font-size: .72rem; color: #1d4ed8; }
+  aside[brach-fonte] h1 { font-size: 1.9rem; line-height: 1.15; margin: 8px 0 12px; }
+  aside[brach-fonte] ol { padding-left: 1.2em; } aside[brach-fonte] li { margin: .5em 0; }
+  aside[brach-fonte] code { background: #eef2ee; padding: 2px 6px; border-radius: 6px; font-size: .9em; }
+  aside[brach-fonte] a { color: #1d4ed8; font-weight: 700; }
+</style>
+<aside brach-fonte>
+  <small>BRACHIDIUM · CÓDIGO DO SITE</small>
+  <h1>Padaria Pão de Mel</h1>
+  <p>Este arquivo é o código do site, como um arquivo .php: quem monta as páginas, guarda os dados e manda os e-mails é o programa <b>brach</b>. Aberto direto, ele não mostra o site.</p>
+  <ol>
+    <li><b>Ver como ficou:</b> abra a <a href="site-previa.html">prévia (site-previa.html)</a>. Para criar ou atualizar a prévia: <code>brach previa site.brach.html</code></li>
+    <li><b>No computador:</b> <code>brach dev site.brach.html</code> e abra <code>http://localhost:8000</code></li>
+    <li><b>No ar:</b> envie para a hospedagem com o <code>brach.cgi</code> e o <code>.htaccess</code>.</li>
+  </ol>
+</aside>
+
+<brach-config timezone="America/Sao_Paulo" movimento="true" progresso tema="brachidium" cor="#9a5317" fonte="titulo-serifa">
+
+<data name="produtos">
+[
+  {"slug": "pao-de-mel", "nome": "Pão de mel", "preco": 6.5, "categoria": "Doces", "desc": "Massa de especiarias com cobertura de chocolate meio amargo.", "emoji": "🍯"},
+  {"slug": "sonho", "nome": "Sonho de creme", "preco": 7.9, "categoria": "Doces", "desc": "Recheado com creme de baunilha feito na casa.", "emoji": "🍩"},
+  {"slug": "pao-italiano", "nome": "Pão italiano", "preco": 18.0, "categoria": "Pães", "desc": "Fermentação natural de 24 horas, casca crocante.", "emoji": "🍞"},
+  {"slug": "baguete", "nome": "Baguete", "preco": 9.5, "categoria": "Pães", "desc": "Assada três vezes ao dia.", "emoji": "🥖"},
+  {"slug": "bolo-cenoura", "nome": "Bolo de cenoura", "preco": 32.0, "categoria": "Bolos", "desc": "Com calda de brigadeiro. Serve 10 pessoas.", "emoji": "🍰"}
+]
+</data>
+
+<brach>
+  # Código global: roda em todas as páginas
+  let site = {nome: "Padaria Pão de Mel", fone: "(11) 4002-8922", cidade: "São Paulo"}
+  let categorias = produtos |> pluck("categoria") |> unique
+  fn ativo(rota) do
+    if page.route == rota do return "ativo" end
+    return ""
+  end
+</brach>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ page.title }} · {{ site.nome }}</title>
+  <style>
+    /* O tema Brachidium (tema="brachidium") faz o grosso; aqui só o que é da padaria. */
+    :root { --brach-fundo: #fffaf3; --brach-alt: #f8efe2; --brach-linha: #eedfcb; --brach-texto: #2e2117; --brach-suave: #6e5a49; --brach-escuro: #2a1c12; }
+    .marca span { font-size: 1.5rem; }
+    .capa:not(.cor) { background: radial-gradient(800px 400px at 90% 10%, #f6dcb8, transparent 70%), var(--brach-fundo); }
+    .forno { aspect-ratio: 1; max-width: 420px; justify-self: center; width: 100%; border-radius: 50%; display: grid; place-items: center; font-size: clamp(6rem, 16vw, 10rem);
+             background: radial-gradient(circle at 50% 60%, #ffd18a, #e99a3e 55%, #9a5317 100%); box-shadow: 0 40px 80px rgba(154,83,23,.35), inset 0 -20px 40px rgba(0,0,0,.2); }
+    .produto .foto { aspect-ratio: 16/10; display: grid; place-items: center; font-size: 3.4rem; background: linear-gradient(135deg, #fbe7cc, #f1cf9f); }
+    .preco { color: var(--brach-cor); font-weight: 800; font-size: 1.1rem; }
+    .filtros { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 28px; }
+    .filtros a { text-decoration: none; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--brach-linha); color: var(--brach-texto); background: #fff; font-weight: 600; font-size: .92rem; }
+    .filtros a[aria-current=page] { background: var(--brach-cor); color: #fff; border-color: var(--brach-cor); }
+    .detalhe { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; }
+    .detalhe .foto { aspect-ratio: 1; border-radius: 28px; display: grid; place-items: center; font-size: 9rem; background: linear-gradient(135deg, #fbe7cc, #f1cf9f); }
+    .lado-a-lado { display: grid; grid-template-columns: .8fr 1.2fr; gap: 48px; align-items: start; }
+    footer form { display: flex; gap: 8px; max-width: 420px; }
+    footer form input { flex: 1; }
+    footer .brach-ok, footer .brach-erros { flex-basis: 100%; }
+    footer form { flex-wrap: wrap; }
+    @media (max-width: 820px) { .detalhe, .lado-a-lado { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <a class="marca" href="{{ url('/') }}"><span>🥐</span> {{ site.nome }}</a>
+    <nav>
+      <a href="{{ url('/') }}" class="{{ ativo('/') }}">Início</a>
+      <a href="{{ url('/produtos') }}" class="{{ ativo('/produtos') }}">Produtos</a>
+      <a href="{{ url('/encomenda') }}" class="{{ ativo('/encomenda') }}">Encomendas</a>
+      <a href="{{ url('/contato') }}" class="{{ ativo('/contato') }}">Contato</a>
+    </nav>
+  </header>
+
+  <main>
+    <page route="/" title="Início">
+      <section class="capa">
+        <div class="lado">
+          <div>
+            <span class="chapeu">Padaria artesanal · {{ site.cidade }}</span>
+            <h1 brach-digitar="Pão quentinho desde 1998.|Fermentação natural de verdade.|Entrega no seu bairro.">Pão quentinho desde 1998.</h1>
+            <p>Fermentação natural, receitas de família e entrega no bairro. Hoje é {{ date(nil, "d/m/Y") }}.</p>
+            <div class="acoes">
+              <a class="botao" brach-magnetico href="{{ url('/encomenda') }}">Fazer uma encomenda</a>
+              <a class="botao secundario" href="{{ url('/produtos') }}">Ver produtos</a>
+            </div>
+          </div>
+          <div class="forno" brach-inclinar="10" aria-hidden="true">🥐</div>
+        </div>
+      </section>
+
+      <section class="secao alt">
+        <div class="numeros">
+          <div><strong brach-contar>27</strong><span>anos de forno</span></div>
+          <div><strong brach-contar>1.200+</strong><span>pães por dia</span></div>
+          <div><strong brach-contar>4,9</strong><span>nota dos clientes</span></div>
+        </div>
+      </section>
+
+      <section class="secao">
+        <span class="chapeu">Do forno</span>
+        <h2>Mais pedidos</h2>
+        <div class="grade">
+          <each p in="produtos |> sort_by('preco') |> take(3)">
+            <a class="cartao produto" brach-inclinar="6" href="{{ url('/produto/' + p.slug) }}">
+              <div class="foto">{{ p.emoji }}</div>
+              <span class="selo">{{ p.categoria }}</span>
+              <h3>{{ p.nome }}</h3>
+              <p>{{ p.desc }}</p>
+              <span class="preco">{{ p.preco |> money }}</span>
+            </a>
+          </each>
+        </div>
+      </section>
+
+      <section class="capa cor centro">
+        <h2 style="margin-top:0">Encomende para o café da manhã de amanhã</h2>
+        <p style="margin-left:auto;margin-right:auto">Peça até as 18h e receba quentinho no seu bairro.</p>
+        <div class="acoes" style="justify-content:center"><a class="botao" href="{{ url('/encomenda') }}">Fazer encomenda</a></div>
+      </section>
+    </page>
+
+    <page route="/produtos" title="Produtos">
+      <brach>
+        let filtro = request.query.categoria
+        let lista = produtos
+        if filtro do
+          lista = produtos |> where("categoria", filtro)
+        end
+      </brach>
+      <section class="secao">
+      <span class="chapeu">Cardápio</span>
+      <h1>Produtos</h1>
+      <nav class="filtros">
+        <a href="{{ url('/produtos') }}" aria-current="{{ filtro and 'false' or 'page' }}">Todos</a>
+        <each c in="categorias"><a href="{{ url('/produtos?categoria=' + c) }}" aria-current="{{ filtro == c and 'page' or 'false' }}">{{ c }}</a></each>
+      </nav>
+      <if test="len(lista) == 0">
+        <p>Nenhum produto nessa categoria.</p>
+      <else>
+        <div class="grade">
+          <each p in="lista">
+            <a class="cartao produto" href="{{ url('/produto/' + p.slug) }}">
+              <div class="foto">{{ p.emoji }}</div>
+              <span class="selo">{{ p.categoria }}</span>
+              <h3>{{ p.nome }}</h3>
+              <p>{{ p.desc |> truncate(60) }}</p>
+              <span class="preco">{{ p.preco |> money }}</span>
+            </a>
+          </each>
+        </div>
+      </if>
+      </section>
+    </page>
+
+    <page route="/produto/:slug" title="Produto">
+      <brach>
+        let p = produtos |> find(fn(x) do x.slug == params.slug end)
+        if not p do not_found() end
+        page.title = p.nome
+      </brach>
+      <section class="secao">
+        <div class="detalhe">
+          <div class="foto" brach-inclinar="8">{{ p.emoji }}</div>
+          <div>
+            <a class="chapeu" href="{{ url('/produtos') }}">← Todos os produtos</a>
+            <h1>{{ p.nome }}</h1>
+            <p><span class="selo">{{ p.categoria }}</span></p>
+            <p class="intro">{{ p.desc }}</p>
+            <p class="preco" style="font-size:1.8rem">{{ p.preco |> money }}</p>
+            <a class="botao" href="{{ url('/encomenda') }}">Encomendar</a>
+          </div>
+        </div>
+      </section>
+    </page>
+
+    <page route="/encomenda" title="Encomendas">
+      <section class="secao"><div class="lado-a-lado"><div>
+      <span class="chapeu">Encomendas</span>
+      <h1>Peça o seu</h1>
+      <p class="intro">Peça com 24 horas de antecedência. Confirmamos pelo WhatsApp.</p>
+      </div>
+      <form class="cartao" save="encomendas" success="Encomenda recebida! Vamos confirmar pelo WhatsApp em breve.">
+        <label>Seu nome <input name="nome" required maxlength="80"></label>
+        <label>WhatsApp <input name="whatsapp" type="tel" required></label>
+        <label>Produto
+          <select name="produto" required>
+            <option value="">Escolha…</option>
+            <option>Pão de mel</option>
+            <option>Sonho de creme</option>
+            <option>Pão italiano</option>
+            <option>Baguete</option>
+            <option>Bolo de cenoura</option>
+          </select>
+        </label>
+        <label>Quantidade <input name="quantidade" type="number" min="1" max="50" value="1" required></label>
+        <label>Para quando? <input name="data" type="date" required></label>
+        <label>Observações <textarea name="obs" rows="3" maxlength="500"></textarea></label>
+        <button>Enviar encomenda</button>
+      </form>
+      </div></section>
+    </page>
+
+    <page route="/contato" title="Contato">
+      <section class="secao"><div class="lado-a-lado"><div>
+      <span class="chapeu">Contato</span>
+      <h1>Fale com a gente</h1>
+      <p class="intro">Ou ligue: {{ site.fone }}</p>
+      </div>
+      <form class="cartao" save="contatos" success="Mensagem enviada! Respondemos em até 1 dia útil.">
+        <label>Nome <input name="nome" required maxlength="80"></label>
+        <label>E-mail <input name="email" type="email" required></label>
+        <label>Mensagem <textarea name="mensagem" rows="5" required maxlength="2000"></textarea></label>
+        <label style="display:flex;gap:8px;font-weight:400"><input type="checkbox" name="aceite" required data-label="Autorização de contato"> Autorizo o uso dos meus dados para responder este contato.</label>
+        <button>Enviar</button>
+      </form>
+      </div></section>
+    </page>
+
+    <page route="/painel" title="Painel" auth>
+      <brach>
+        let enc = db.all("encomendas")
+        let por_produto = enc |> group_by("produto")
+      </brach>
+      <h1>Resumo da padaria</h1>
+      <p>{{ db.count("contatos") }} contato(s) e {{ len(enc) }} encomenda(s). <a href="{{ url('/_admin') }}">Abrir painel completo</a></p>
+      <h2>Encomendas por produto</h2>
+      <ul>
+        <each nome, itens in="por_produto">
+          <li>{{ nome }}: {{ itens |> pluck("quantidade") |> sum }} unidade(s)</li>
+        </each>
+      </ul>
+    </page>
+
+    <page route="404" title="Não encontrado">
+      <section class="secao centro">
+        <div style="font-size:4rem">🥖</div>
+        <h1>Ops, essa página saiu do forno antes da hora.</h1>
+        <p class="intro">O endereço pode ter mudado.</p>
+        <a class="botao" href="{{ url('/') }}">Voltar ao início</a>
+      </section>
+    </page>
+  </main>
+
+  <footer>
+    <div class="colunas-rodape">
+      <div>
+        <h4>🥐 {{ site.nome }}</h4>
+        <p>Pães de fermentação natural, doces e bolos feitos todo dia. {{ site.cidade }} · {{ site.fone }}</p>
+      </div>
+      <div>
+        <h4>Navegue</h4>
+        <nav><a href="{{ url('/produtos') }}">Produtos</a><a href="{{ url('/encomenda') }}">Encomendas</a><a href="{{ url('/contato') }}">Contato</a></nav>
+      </div>
+      <div>
+        <h4>Fornadas especiais</h4>
+        <p>Receba as novidades por e-mail:</p>
+        <form save="newsletter" success="Inscrição feita!" limit="3">
+          <input name="email" type="email" required placeholder="seu@email.com" data-label="E-mail">
+          <button>Quero</button>
+        </form>
+      </div>
+    </div>
+    <div class="base"><span>© {{ site.nome }}</span><span>Feito com Brachidium</span></div>
+  </footer>
+</body>
+</html>

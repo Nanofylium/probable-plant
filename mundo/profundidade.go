@@ -32,9 +32,9 @@ var modeloProfURLs = []string{
 	"https://huggingface.co/onnx-community/depth-anything-v2-small/resolve/main/onnx/model.onnx",
 }
 
-// CaminhoModeloProf é onde o modelo fica guardado (NEP_PROFUNDIDADE troca).
+// CaminhoModeloProf é onde o modelo fica guardado (BRACH_PROFUNDIDADE troca).
 func CaminhoModeloProf() string {
-	if c := os.Getenv("NEP_PROFUNDIDADE"); c != "" {
+	if c := os.Getenv("BRACH_PROFUNDIDADE"); c != "" {
 		return c
 	}
 	return filepath.Join(filepath.Dir(ialocal.Pasta()), "profundidade", "depth-anything-v2-small.onnx")

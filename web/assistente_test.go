@@ -51,39 +51,39 @@ func pedir(s *Server, metodo, alvo, corpo, ip string) *httptest.ResponseRecorder
 	return w
 }
 
-func TestAssistenteNepenthes(t *testing.T) {
-	s, f := assistenteSrv(t, "<!doctype html>\n<nepenthes>uma padaria em Olinda</nepenthes>\n")
+func TestAssistenteBrachidium(t *testing.T) {
+	s, f := assistenteSrv(t, "<!doctype html>\n<brachidium>uma padaria em Olinda</brachidium>\n")
 
 	// visitante de fora: só "em construção"; não pode criar
 	if w := pedir(s, "GET", "/", "", "203.0.113.9"); w.Code != 503 || strings.Contains(w.Body.String(), "Como você quer") {
 		t.Fatalf("visitante viu o assistente: %d", w.Code)
 	}
-	if w := pedir(s, "POST", "/_nep/assistente/criar", `{"descricao":"x","motor":"regras"}`, "203.0.113.9"); w.Code != 503 {
+	if w := pedir(s, "POST", "/_brach/assistente/criar", `{"descricao":"x","motor":"regras"}`, "203.0.113.9"); w.Code != 503 {
 		t.Fatalf("visitante criou: %d", w.Code)
 	}
 	// no próprio computador: a tela
 	if w := pedir(s, "GET", "/qualquer/pagina", "", "127.0.0.1"); w.Code != 200 || !strings.Contains(w.Body.String(), "Como você quer o seu site?") {
 		t.Fatalf("assistente: %d %.200s", w.Code, w.Body.String())
 	}
-	w := pedir(s, "GET", "/_nep/assistente/estado", "", "127.0.0.1")
+	w := pedir(s, "GET", "/_brach/assistente/estado", "", "127.0.0.1")
 	var est map[string]any
 	json.Unmarshal(w.Body.Bytes(), &est)
 	if est["ideia"] != "uma padaria em Olinda" || est["servidor"] != "" || !strings.Contains(est["prompt_site"].(string), "JSON") {
 		t.Fatalf("estado: %v", est)
 	}
-	// a IA do Nepenthes (ialocal) aparece no estado; visitante não vê nem baixa
+	// a IA do Brachidium (ialocal) aparece no estado; visitante não vê nem baixa
 	if loc, _ := est["local"].(map[string]any); loc == nil || loc["modelo"] != "Granite 3.3 2B" {
 		t.Fatalf("estado da IA local: %v", est["local"])
 	}
-	if w := pedir(s, "POST", "/_nep/assistente/local", "", "203.0.113.9"); w.Code != 503 {
+	if w := pedir(s, "POST", "/_brach/assistente/local", "", "203.0.113.9"); w.Code != 503 {
 		t.Fatalf("visitante mandou baixar a IA: %d", w.Code)
 	}
-	w = pedir(s, "POST", "/_nep/assistente/perguntas", `{"descricao":"uma padaria em Olinda","motor":"regras"}`, "127.0.0.1")
+	w = pedir(s, "POST", "/_brach/assistente/perguntas", `{"descricao":"uma padaria em Olinda","motor":"regras"}`, "127.0.0.1")
 	if !strings.Contains(w.Body.String(), "nome") {
 		t.Fatalf("perguntas: %s", w.Body.String())
 	}
 	// outro site tentando mandar o navegador de quem está criando
-	r := httptest.NewRequest("POST", "http://localhost:8000/_nep/assistente/criar", strings.NewReader(`{"descricao":"x"}`))
+	r := httptest.NewRequest("POST", "http://localhost:8000/_brach/assistente/criar", strings.NewReader(`{"descricao":"x"}`))
 	r.RemoteAddr, _ = "127.0.0.1:1", r.Header
 	r.Header.Set("Origin", "https://malvado.example")
 	rec := httptest.NewRecorder()
@@ -95,7 +95,7 @@ func TestAssistenteNepenthes(t *testing.T) {
 	// cria com o texto que o Qwen do navegador escreveu
 	corpo, _ := json.Marshal(map[string]any{"descricao": "uma padaria em Olinda", "motor": "navegador",
 		"respostas": [][2]string{{"Qual é o nome?", "Pão de Mel"}}, "conteudo": "```json\n" + conteudoNavegador + "\n```"})
-	w = pedir(s, "POST", "/_nep/assistente/criar", string(corpo), "127.0.0.1")
+	w = pedir(s, "POST", "/_brach/assistente/criar", string(corpo), "127.0.0.1")
 	var out map[string]any
 	json.Unmarshal(w.Body.Bytes(), &out)
 	if w.Code != 200 || out["ok"] != true || out["motor"] != "navegador" || out["nome"] != "Pão de Mel" {
@@ -104,11 +104,11 @@ func TestAssistenteNepenthes(t *testing.T) {
 	if arq := out["arquivos"].([]any); len(arq) != 2 {
 		t.Errorf("arquivos: %v", arq)
 	}
-	if b, _ := os.ReadFile(out["copia"].(string)); !strings.Contains(string(b), "<nepenthes>") {
+	if b, _ := os.ReadFile(out["copia"].(string)); !strings.Contains(string(b), "<brachidium>") {
 		t.Error("não guardou o arquivo anterior")
 	}
 	novo, _ := os.ReadFile(f)
-	if strings.Contains(string(novo), "<nepenthes>") {
+	if strings.Contains(string(novo), "<brachidium>") {
 		t.Fatal("a tag continuou no site")
 	}
 	// agora o site abre para todo mundo, com o texto da IA
@@ -134,20 +134,20 @@ func TestAssistenteComQwenNoServidor(t *testing.T) {
 		w.Write(b)
 	}))
 	defer fake.Close()
-	t.Setenv("NEP_IA_URL", fake.URL+"/v1")
-	t.Setenv("NEP_IA_CHAVE", "teste")
-	t.Setenv("NEP_IA_MODELO", "qwen-plus")
+	t.Setenv("BRACH_IA_URL", fake.URL+"/v1")
+	t.Setenv("BRACH_IA_CHAVE", "teste")
+	t.Setenv("BRACH_IA_MODELO", "qwen-plus")
 
-	s, f := assistenteSrv(t, "<nepenthes></nepenthes>")
-	w := pedir(s, "GET", "/_nep/assistente/estado", "", "[::1]")
+	s, f := assistenteSrv(t, "<brachidium></brachidium>")
+	w := pedir(s, "GET", "/_brach/assistente/estado", "", "[::1]")
 	if !strings.Contains(w.Body.String(), `"servidor":"qwen-plus"`) {
 		t.Fatalf("estado: %s", w.Body.String())
 	}
-	w = pedir(s, "POST", "/_nep/assistente/perguntas", `{"descricao":"padaria","motor":"servidor"}`, "[::1]")
+	w = pedir(s, "POST", "/_brach/assistente/perguntas", `{"descricao":"padaria","motor":"servidor"}`, "[::1]")
 	if !strings.Contains(w.Body.String(), "horário de funcionamento") {
 		t.Fatalf("perguntas do Qwen: %s", w.Body.String())
 	}
-	w = pedir(s, "POST", "/_nep/assistente/criar", `{"descricao":"padaria","motor":"servidor","respostas":[["Qual o horário?","6h às 20h"]]}`, "[::1]")
+	w = pedir(s, "POST", "/_brach/assistente/criar", `{"descricao":"padaria","motor":"servidor","respostas":[["Qual o horário?","6h às 20h"]]}`, "[::1]")
 	if !strings.Contains(w.Body.String(), `"motor":"servidor"`) {
 		t.Fatalf("criar: %s", w.Body.String())
 	}

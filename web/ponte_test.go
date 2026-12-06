@@ -14,14 +14,14 @@ import (
 )
 
 const sitePonte = `<!doctype html><html><body>
-<nepenthes tipo="ponte" nome="Baía Azul Autopeças" nome-zh="蓝湾汽车零部件" cidade="Camaçari" whatsapp="(71) 99999-0000">Vagas na fábrica.</nepenthes>
+<brachidium tipo="ponte" nome="Baía Azul Autopeças" nome-zh="蓝湾汽车零部件" cidade="Camaçari" whatsapp="(71) 99999-0000">Vagas na fábrica.</brachidium>
 </body></html>`
 
 func newTCPonte(t *testing.T) *tc {
 	dir := t.TempDir()
 	file := filepath.Join(dir, "index.html")
 	os.WriteFile(file, []byte(sitePonte), 0o644)
-	t.Setenv("NEP_IA_LOCAL", t.TempDir()) // sem IA de verdade nos testes
+	t.Setenv("BRACH_IA_LOCAL", t.TempDir()) // sem IA de verdade nos testes
 	s, err := New(Options{SiteFile: file, Log: io.Discard})
 	if err != nil {
 		t.Fatal(err)
@@ -34,7 +34,7 @@ func newTCPonte(t *testing.T) *tc {
 
 var (
 	reForm   = regexp.MustCompile(`(?s)<form[^>]*>.*?</form>`)
-	reFormID = regexp.MustCompile(`name="_nep_form" value="(\d+)"`)
+	reFormID = regexp.MustCompile(`name="_brach_form" value="(\d+)"`)
 	reCod    = regexp.MustCompile(`/candidatura/([A-Za-z0-9]+)`)
 )
 
@@ -64,7 +64,7 @@ func TestPonteRecrutamento(t *testing.T) {
 	must(t, vaga, "电气维修技术员", "NR-10", "Enviar candidatura")
 	tok := csrfRe.FindStringSubmatch(vaga)[1]
 	fid := formCom(t, vaga, `name="experiencia"`)
-	dados := url.Values{"_nep_form": {fid}, "_nep_csrf": {tok}, "vaga": {"tecnico-de-manutencao-eletrica"},
+	dados := url.Values{"_brach_form": {fid}, "_brach_csrf": {tok}, "vaga": {"tecnico-de-manutencao-eletrica"},
 		"nome": {"Marina Souza"}, "telefone": {"(71) 98888-7777"}, "cidade": {"Camaçari"}, "turno": {"Qualquer turno"},
 		"escolaridade": {"Técnico"}, "experiencia": {"Manutenção industrial de painéis elétricos e CLP Siemens."}, "cursos": {"NR-10"}, "aceite": {"on"}}
 	code, _, h := c.post("/vagas/tecnico-de-manutencao-eletrica", dados)
@@ -107,7 +107,7 @@ func TestPonteRecrutamento(t *testing.T) {
 	}
 	tok = csrfRe.FindStringSubmatch(quadro)[1]
 	fid = formCom(t, quadro, `name="id" value="`+id+`"`, `value="Triagem"`)
-	if code, _, h := c.post("/recrutador", url.Values{"_nep_form": {fid}, "_nep_csrf": {tok}, "id": {id}, "para": {"Triagem"}, "lang": {"zh"}, "filtro": {""}}); code != 303 || !strings.Contains(h.Get("Location"), "#c"+id) {
+	if code, _, h := c.post("/recrutador", url.Values{"_brach_form": {fid}, "_brach_csrf": {tok}, "id": {id}, "para": {"Triagem"}, "lang": {"zh"}, "filtro": {""}}); code != 303 || !strings.Contains(h.Get("Location"), "#c"+id) {
 		t.Fatalf("mover: %d %s", code, h.Get("Location"))
 	}
 	_, area, _ = anon(c).get("/candidatura/" + m[1])
@@ -118,7 +118,7 @@ func TestPonteRecrutamento(t *testing.T) {
 	// sem IA: o resumo explica em chinês
 	_, quadro, _ = c.get("/recrutador")
 	fid = formCom(t, quadro, `name="id" value="`+id+`"`, `AI 摘要`)
-	_, body, _ := c.post("/recrutador", url.Values{"_nep_form": {fid}, "_nep_csrf": {tok}, "id": {id}, "lang": {"zh"}, "filtro": {""}})
+	_, body, _ := c.post("/recrutador", url.Values{"_brach_form": {fid}, "_brach_csrf": {tok}, "id": {id}, "lang": {"zh"}, "filtro": {""}})
 	must(t, body, "AI 未启用")
 
 	// LGPD: a pessoa apaga os próprios dados
@@ -126,7 +126,7 @@ func TestPonteRecrutamento(t *testing.T) {
 	_, area, _ = a.get("/candidatura/" + m[1])
 	fid = formCom(t, area, `name="codigo"`)
 	tok = csrfRe.FindStringSubmatch(area)[1]
-	if code, _, _ := a.post("/candidatura/"+m[1], url.Values{"_nep_form": {fid}, "_nep_csrf": {tok}, "codigo": {m[1]}}); code != 303 {
+	if code, _, _ := a.post("/candidatura/"+m[1], url.Values{"_brach_form": {fid}, "_brach_csrf": {tok}, "codigo": {m[1]}}); code != 303 {
 		t.Fatalf("apagar: %d", code)
 	}
 	if code, _, _ := a.get("/candidatura/" + m[1]); code != 404 {

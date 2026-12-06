@@ -60,8 +60,8 @@ func zipInstagram(t *testing.T) []byte {
 }
 
 func TestAssistenteInstagramEAtendente(t *testing.T) {
-	t.Setenv("NEP_IA_LOCAL", t.TempDir()) // sem IA do Nepenthes baixada
-	s, f := assistenteSrv(t, "<!doctype html>\n<nepenthes></nepenthes>\n")
+	t.Setenv("BRACH_IA_LOCAL", t.TempDir()) // sem IA do Brachidium baixada
+	s, f := assistenteSrv(t, "<!doctype html>\n<brachidium></brachidium>\n")
 	srv := httptest.NewServer(s)
 	defer srv.Close()
 	jar, _ := cookiejar.New(nil)
@@ -73,7 +73,7 @@ func TestAssistenteInstagramEAtendente(t *testing.T) {
 	fw, _ := mw.CreateFormFile("zip", "instagram.zip")
 	fw.Write(zipInstagram(t))
 	mw.Close()
-	req, _ := http.NewRequest("POST", srv.URL+"/_nep/assistente/instagram", &corpo)
+	req, _ := http.NewRequest("POST", srv.URL+"/_brach/assistente/instagram", &corpo)
 	req.Header.Set("Content-Type", mw.FormDataContentType())
 	res, err := c.Do(req)
 	if err != nil {
@@ -99,7 +99,7 @@ func TestAssistenteInstagramEAtendente(t *testing.T) {
 	}
 
 	// cria sem IA: o ramo vem da bio, o nome do perfil, as fotos vão para capa e galeria
-	res, err = c.Post(srv.URL+"/_nep/assistente/criar", "application/json", strings.NewReader(`{"descricao":"quero um site bonito","motor":"regras"}`))
+	res, err = c.Post(srv.URL+"/_brach/assistente/criar", "application/json", strings.NewReader(`{"descricao":"quero um site bonito","motor":"regras"}`))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -115,11 +115,11 @@ func TestAssistenteInstagramEAtendente(t *testing.T) {
 		}
 	}
 	_, home := getBody(t, c, srv.URL+"/")
-	if !strings.Contains(home, "/_nep/arquivo/p-") || !strings.Contains(home, "nep-lowii") {
+	if !strings.Contains(home, "/_brach/arquivo/p-") || !strings.Contains(home, "brach-lowii") {
 		t.Fatalf("início sem a foto ou sem o atendente: %.400s", home)
 	}
-	if code, gal := getBody(t, c, srv.URL+"/galeria"); code != 200 || strings.Count(gal, `<img src="/_nep/arquivo/p-`) != 3 || strings.Contains(gal, "<script>alert") {
-		t.Fatalf("galeria: %d %d fotos", code, strings.Count(gal, `<img src="/_nep/arquivo/p-`))
+	if code, gal := getBody(t, c, srv.URL+"/galeria"); code != 200 || strings.Count(gal, `<img src="/_brach/arquivo/p-`) != 3 || strings.Contains(gal, "<script>alert") {
+		t.Fatalf("galeria: %d %d fotos", code, strings.Count(gal, `<img src="/_brach/arquivo/p-`))
 	}
 
 	// atendente sem IA: responde com o que a busca do site acha
@@ -127,8 +127,8 @@ func TestAssistenteInstagramEAtendente(t *testing.T) {
 	if csrf == nil {
 		t.Fatal("atendente sem csrf")
 	}
-	req, _ = http.NewRequest("POST", srv.URL+"/_nep/lowii", strings.NewReader(`{"pergunta":"vocês entregam?"}`))
-	req.Header.Set("X-Nep-Csrf", csrf[1])
+	req, _ = http.NewRequest("POST", srv.URL+"/_brach/lowii", strings.NewReader(`{"pergunta":"vocês entregam?"}`))
+	req.Header.Set("X-Brach-Csrf", csrf[1])
 	req.Header.Set("Content-Type", "application/json")
 	res, err = c.Do(req)
 	if err != nil {
@@ -154,7 +154,7 @@ func getBody(t *testing.T, c *http.Client, u string) (int, string) {
 
 // Entrar com Instagram: app ligado, login, volta com o código, leitura pela API.
 func TestAssistenteEntrarComInstagram(t *testing.T) {
-	t.Setenv("NEP_IA_LOCAL", t.TempDir())
+	t.Setenv("BRACH_IA_LOCAL", t.TempDir())
 	foto := jpegDe(color.RGBA{180, 100, 40, 255})
 	var api *httptest.Server
 	api = httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -202,36 +202,36 @@ func TestAssistenteEntrarComInstagram(t *testing.T) {
 		instagram.Cliente, instaHTTP = velhoCli, velhoHTTP
 	}()
 
-	s, _ := assistenteSrv(t, "<!doctype html>\n<nepenthes></nepenthes>\n")
+	s, _ := assistenteSrv(t, "<!doctype html>\n<brachidium></brachidium>\n")
 	srv := httptest.NewServer(s)
 	defer srv.Close()
 	c := &http.Client{CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
 
 	// sem app ligado, não entra
-	if r, _ := c.Get(srv.URL + "/_nep/assistente/instagram/entrar"); r.StatusCode != 400 {
+	if r, _ := c.Get(srv.URL + "/_brach/assistente/instagram/entrar"); r.StatusCode != 400 {
 		t.Fatalf("entrar sem app: %d", r.StatusCode)
 	}
-	r, _ := c.Post(srv.URL+"/_nep/assistente/instagram/app", "application/json", strings.NewReader(`{"app_id":"123","segredo":"segredo123"}`))
+	r, _ := c.Post(srv.URL+"/_brach/assistente/instagram/app", "application/json", strings.NewReader(`{"app_id":"123","segredo":"segredo123"}`))
 	b, _ := io.ReadAll(r.Body)
-	if !strings.Contains(string(b), `"ligado":true`) || strings.Contains(string(b), "segredo123") || !strings.Contains(string(b), "/_nep/assistente/instagram/volta") {
+	if !strings.Contains(string(b), `"ligado":true`) || strings.Contains(string(b), "segredo123") || !strings.Contains(string(b), "/_brach/assistente/instagram/volta") {
 		t.Fatalf("app: %s", b)
 	}
-	r, _ = c.Get(srv.URL + "/_nep/assistente/instagram/entrar")
+	r, _ = c.Get(srv.URL + "/_brach/assistente/instagram/entrar")
 	loc, _ := r.Location()
 	if r.StatusCode != 302 || loc.Host != "www.instagram.com" || loc.Query().Get("client_id") != "123" || loc.Query().Get("scope") != "instagram_business_basic" {
 		t.Fatalf("entrar: %d %v", r.StatusCode, loc)
 	}
 	estado := loc.Query().Get("state")
 	// volta com estado errado: recusa
-	r, _ = c.Get(srv.URL + "/_nep/assistente/instagram/volta?code=CODIGO&state=outro")
+	r, _ = c.Get(srv.URL + "/_brach/assistente/instagram/volta?code=CODIGO&state=outro")
 	if l, _ := r.Location(); !strings.Contains(l.RawQuery, "instagram_erro") {
 		t.Fatalf("estado errado aceito: %v", l)
 	}
 	// de novo, agora certo
-	r, _ = c.Get(srv.URL + "/_nep/assistente/instagram/entrar")
+	r, _ = c.Get(srv.URL + "/_brach/assistente/instagram/entrar")
 	loc, _ = r.Location()
 	estado = loc.Query().Get("state")
-	r, _ = c.Get(srv.URL + "/_nep/assistente/instagram/volta?code=CODIGO%23_&state=" + estado)
+	r, _ = c.Get(srv.URL + "/_brach/assistente/instagram/volta?code=CODIGO%23_&state=" + estado)
 	if l, _ := r.Location(); r.StatusCode != 302 || l.RawQuery != "instagram=ok" {
 		t.Fatalf("volta: %d %v", r.StatusCode, l)
 	}
@@ -277,8 +277,8 @@ func printDePerfil() []byte {
 }
 
 func TestAssistenteInstagramPrints(t *testing.T) {
-	t.Setenv("NEP_IA_LOCAL", t.TempDir())
-	s, _ := assistenteSrv(t, "<!doctype html>\n<nepenthes></nepenthes>\n")
+	t.Setenv("BRACH_IA_LOCAL", t.TempDir())
+	s, _ := assistenteSrv(t, "<!doctype html>\n<brachidium></brachidium>\n")
 	srv := httptest.NewServer(s)
 	defer srv.Close()
 	envia := func(arqs ...[]byte) (*http.Response, []byte) {
@@ -290,7 +290,7 @@ func TestAssistenteInstagramPrints(t *testing.T) {
 			fw.Write(a)
 		}
 		mw.Close()
-		req, _ := http.NewRequest("POST", srv.URL+"/_nep/assistente/instagram", &corpo)
+		req, _ := http.NewRequest("POST", srv.URL+"/_brach/assistente/instagram", &corpo)
 		req.Header.Set("Content-Type", mw.FormDataContentType())
 		res, err := http.DefaultClient.Do(req)
 		if err != nil {

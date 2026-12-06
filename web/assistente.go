@@ -1,19 +1,19 @@
 package web
 
-// Assistente: quando o arquivo do site tem a tag <nepenthes>, o nep não mostra
+// Assistente: quando o arquivo do site tem a tag <brachidium>, o brach não mostra
 // o site; abre uma tela que pergunta como a pessoa quer o site, conversa com a
 // IA (Qwen) e reescreve o arquivo inteiro com o site pronto.
 //
-//	<nepenthes></nepenthes>                       abre a tela em branco
-//	<nepenthes>uma padaria em Olinda</nepenthes>  já começa com essa ideia
+//	<brachidium></brachidium>                       abre a tela em branco
+//	<brachidium>uma padaria em Olinda</brachidium>  já começa com essa ideia
 //
 // A IA pode rodar em quatro lugares, nesta ordem de preferência na tela:
 //   - no servidor, se o painel (IA) tiver Qwen configurado (DashScope ou Ollama);
-//   - a IA do Nepenthes (pacote ialocal): llama.cpp + Granite 3.3 2B rodando no
+//   - a IA do Brachidium (pacote ialocal): llama.cpp + Granite 3.3 2B rodando no
 //     próprio computador, sem GPU e sem chave; baixa uma vez (1,5 GB);
 //   - no navegador de quem está criando, com o Qwen do WebLLM: nada para
 //     instalar, o modelo é baixado uma vez e fica guardado no navegador;
-//   - sem IA, pelas regras do gerador (o mesmo `nep criar`).
+//   - sem IA, pelas regras do gerador (o mesmo `brach criar`).
 // A IA só escreve o conteúdo (JSON); quem monta o código é o gerador, que já
 // garante visual profissional e um site que funciona.
 //
@@ -25,6 +25,7 @@ import (
 	_ "embed"
 	"encoding/json"
 	"fmt"
+	"github.com/Nanofylium/probable-plant/legado"
 	"github.com/Nanofylium/probable-plant/moldes"
 	"html"
 	"net"
@@ -41,7 +42,7 @@ import (
 //go:embed assets/assistente.html
 var assistenteHTML string
 
-var reTagNepenthes = regexp.MustCompile(`(?is)<nepenthes(?:\s[^>]*)?>(.*?)(?:</nepenthes>|$)`)
+var reTagBrachidium = regexp.MustCompile(`(?is)<brachidium(?:\s[^>]*)?>(.*?)(?:</brachidium>|$)`)
 
 // pedeAssistente diz se o arquivo do site pede o assistente e devolve a ideia
 // escrita dentro da tag (pode ser vazia).
@@ -50,7 +51,7 @@ func (s *Server) pedeAssistente() (bool, string) {
 	if err != nil {
 		return false, ""
 	}
-	m := reTagNepenthes.FindSubmatch(b)
+	m := reTagBrachidium.FindSubmatch([]byte(legado.Site(string(b))))
 	if m == nil {
 		return false, ""
 	}
@@ -87,7 +88,7 @@ func (s *Server) assistente(rq *request, ideia string) {
 	}
 	rq.saveSession()
 	switch rq.path {
-	case "/_nep/assistente/estado":
+	case "/_brach/assistente/estado":
 		c := s.iaConf()
 		modelo := ""
 		if c.ready() {
@@ -101,22 +102,22 @@ func (s *Server) assistente(rq *request, ideia string) {
 			"envios": s.fotosResposta(s.fotosGuardadas()),
 		})
 		return
-	case "/_nep/assistente/instagram":
+	case "/_brach/assistente/instagram":
 		s.assistenteInstagram(rq)
 		return
-	case "/_nep/assistente/fotos":
+	case "/_brach/assistente/fotos":
 		s.assistenteFotos(rq)
 		return
-	case "/_nep/assistente/instagram/app":
+	case "/_brach/assistente/instagram/app":
 		s.assistenteInstagramApp(rq)
 		return
-	case "/_nep/assistente/instagram/entrar":
+	case "/_brach/assistente/instagram/entrar":
 		s.assistenteInstagramEntrar(rq)
 		return
-	case "/_nep/assistente/instagram/volta":
+	case "/_brach/assistente/instagram/volta":
 		s.assistenteInstagramVolta(rq)
 		return
-	case "/_nep/assistente/local":
+	case "/_brach/assistente/local":
 		if rq.r.Method == http.MethodPost {
 			if o := rq.r.Header.Get("Origin"); o != "" && !sameOrigin(o, rq.r) {
 				http.Error(w, "use a própria tela", http.StatusBadRequest)
@@ -126,7 +127,7 @@ func (s *Server) assistente(rq *request, ideia string) {
 		}
 		writeJSON(w, ialocal.Ver())
 		return
-	case "/_nep/assistente/perguntas", "/_nep/assistente/criar":
+	case "/_brach/assistente/perguntas", "/_brach/assistente/criar":
 		if rq.r.Method != http.MethodPost || !sameOrigin(rq.r.Header.Get("Origin"), rq.r) && rq.r.Header.Get("Origin") != "" {
 			http.Error(w, "use POST pela própria tela", http.StatusBadRequest)
 			return
@@ -148,14 +149,14 @@ func (s *Server) assistente(rq *request, ideia string) {
 			http.Error(w, "conte como quer o site", http.StatusBadRequest)
 			return
 		}
-		if rq.path == "/_nep/assistente/perguntas" {
+		if rq.path == "/_brach/assistente/perguntas" {
 			s.assistentePerguntas(rq, in.Descricao, in.Motor, in.Dados)
 			return
 		}
 		s.assistenteCriar(rq, in.Descricao, in.Respostas, in.Conteudo, in.Motor, in.Visual, in.Dados)
 		return
 	}
-	if strings.HasPrefix(rq.path, "/_nep/") || strings.Contains(rq.path, ".") {
+	if strings.HasPrefix(rq.path, "/_brach/") || strings.Contains(rq.path, ".") {
 		http.NotFound(w, rq.r)
 		return
 	}
@@ -178,7 +179,7 @@ func writeJSON(w http.ResponseWriter, v any) {
 var schemaPerguntas = map[string]any{"type": "object", "required": []string{"perguntas"}, "properties": map[string]any{
 	"perguntas": map[string]any{"type": "array", "minItems": 2, "maxItems": 4, "items": map[string]any{"type": "string"}}}}
 
-// askLocal pergunta à IA do Nepenthes (llama.cpp + Granite), ligando-a se
+// askLocal pergunta à IA do Brachidium (llama.cpp + Granite), ligando-a se
 // preciso. Sem GPU leva de 30 segundos a uns minutos.
 func (s *Server) askLocal(rq *request, schema map[string]any, system, user string, maxTokens int, temp float64) (string, error) {
 	ctx, cancel := context.WithTimeout(rq.r.Context(), 4*time.Minute)
@@ -187,7 +188,7 @@ func (s *Server) askLocal(rq *request, schema map[string]any, system, user strin
 	if err != nil {
 		return "", err
 	}
-	return s.chatCom(iaConf{URL: u, Modelo: "granite"}, 15*time.Minute, schema, "assistente (IA do Nepenthes)",
+	return s.chatCom(iaConf{URL: u, Modelo: "granite"}, 15*time.Minute, schema, "assistente (IA do Brachidium)",
 		[]iaMsg{{"system", system}, {"user", user}}, maxTokens, temp)
 }
 

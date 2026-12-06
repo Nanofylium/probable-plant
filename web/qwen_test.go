@@ -77,7 +77,7 @@ func newFakeQwen(t *testing.T) *fakeQwen {
 func (f *fakeQwen) n() int { f.mu.Lock(); defer f.mu.Unlock(); return len(f.calls) }
 
 const siteQwen = `<!doctype html><html><head><title>Viagens</title></head><body>
-<nep-config nome="Ed Viagens" lowii="Fale como agente de viagens.">
+<brach-config nome="Ed Viagens" lowii="Fale como agente de viagens.">
 <conteudo nome="pacotes" titulo="Pacotes" item="pacote">
   <label>Título <input name="titulo" required></label>
   <label>Preço <input name="preco"></label>
@@ -106,7 +106,7 @@ func TestFrameworksQwen(t *testing.T) {
 
 	srv.Store.SetMeta(iaMeta, `{"url":"`+q.srv.URL+`/v1","chave":"sk-teste","modelo":"qwen-plus"}`)
 	_, body, _ = c.get("/")
-	must(t, body, "[Olá do Qwen!]", "[Resumo curto.]", "[Orçamento]", "[Ana]", "[Good morning|Good morning]", "[spam]", "nep-lowii", "Fale com a gente")
+	must(t, body, "[Olá do Qwen!]", "[Resumo curto.]", "[Orçamento]", "[Ana]", "[Good morning|Good morning]", "[spam]", "brach-lowii", "Fale com a gente")
 	if strings.Contains(body, "pensando") {
 		t.Error("o <think> do Qwen vazou")
 	}
@@ -128,8 +128,8 @@ func TestFrameworksQwen(t *testing.T) {
 		t.Fatalf("widget sem csrf: %v", tok)
 	}
 	ask := func(csrf, p string) map[string]any {
-		req, _ := http.NewRequest("POST", c.srv.URL+"/_nep/lowii", strings.NewReader(`{"pergunta":"`+p+`"}`))
-		req.Header.Set("X-Nep-Csrf", csrf)
+		req, _ := http.NewRequest("POST", c.srv.URL+"/_brach/lowii", strings.NewReader(`{"pergunta":"`+p+`"}`))
+		req.Header.Set("X-Brach-Csrf", csrf)
 		req.Header.Set("Content-Type", "application/json")
 		res, err := c.c.Do(req)
 		if err != nil {
@@ -159,7 +159,7 @@ func TestFrameworksQwen(t *testing.T) {
 	vt := csrfRe.FindStringSubmatch(body)[1]
 	id := strconv.FormatInt(srv.Store.All("pacotes", 0)[0].ID, 10)
 	logs := len(srv.emailLogs())
-	c.post("/_nep/comentar", url.Values{"_nep_csrf": {vt}, "col": {"pacotes"}, "item": {id}, "volta": {"/pacotes/chapada"}, "nome": {"Bot"}, "texto": {"compre já viagra barato"}})
+	c.post("/_brach/comentar", url.Values{"_brach_csrf": {vt}, "col": {"pacotes"}, "item": {id}, "volta": {"/pacotes/chapada"}, "nome": {"Bot"}, "texto": {"compre já viagra barato"}})
 	cm := srv.Store.All(colComments, 0)[0].ToValue()
 	if getS(cm, "status") != "suspeito" || getS(cm, "motivo") != "spam" {
 		t.Errorf("moderação: %v", cm)
@@ -176,19 +176,19 @@ func TestFrameworksQwen(t *testing.T) {
 	if strings.Contains(body, "sk-teste") {
 		t.Error("a chave apareceu no painel")
 	}
-	if code, _, h := c.post("/_admin/ia", url.Values{"_nep_csrf": {ptok}, "acao": {"testar"}}); code != 303 || !strings.Contains(h.Get("Location"), "Funcionou") {
+	if code, _, h := c.post("/_admin/ia", url.Values{"_brach_csrf": {ptok}, "acao": {"testar"}}); code != 303 || !strings.Contains(h.Get("Location"), "Funcionou") {
 		t.Errorf("testar: %d %s", code, h.Get("Location"))
 	}
-	if _, b, _ := c.post("/_admin/ia/rascunho", url.Values{"_nep_csrf": {ptok}, "tipo": {"resumo"}, "texto": {"abc"}}); !strings.Contains(b, "Resumo curto.") {
+	if _, b, _ := c.post("/_admin/ia/rascunho", url.Values{"_brach_csrf": {ptok}, "tipo": {"resumo"}, "texto": {"abc"}}); !strings.Contains(b, "Resumo curto.") {
 		t.Errorf("rascunho: %s", b)
 	}
 	_, body, _ = c.get("/_admin/conteudo/editar?c=pacotes")
 	must(t, body, "rajah")
 	// chave errada: erro claro no painel
-	c.post("/_admin/ia", url.Values{"_nep_csrf": {ptok}, "acao": {"salvar"}, "url": {q.srv.URL + "/v1"}, "modelo": {"qwen-plus"}, "chave": {"errada"}})
-	_, body, _ = c.post("/_admin/ia", url.Values{"_nep_csrf": {ptok}, "acao": {"testar"}})
+	c.post("/_admin/ia", url.Values{"_brach_csrf": {ptok}, "acao": {"salvar"}, "url": {q.srv.URL + "/v1"}, "modelo": {"qwen-plus"}, "chave": {"errada"}})
+	_, body, _ = c.post("/_admin/ia", url.Values{"_brach_csrf": {ptok}, "acao": {"testar"}})
 	must(t, body, "chave recusada")
-	if _, body, _ := c.post("/_admin/ia", url.Values{"_nep_csrf": {ptok}, "acao": {"salvar"}, "url": {"http://exemplo.com/v1"}}); !strings.Contains(body, "https://") {
+	if _, body, _ := c.post("/_admin/ia", url.Values{"_brach_csrf": {ptok}, "acao": {"salvar"}, "url": {"http://exemplo.com/v1"}}); !strings.Contains(body, "https://") {
 		t.Error("deveria exigir https")
 	}
 }

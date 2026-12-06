@@ -1,6 +1,6 @@
 package web
 
-// O lado "CMS" do Nepenthes: o programador escreve o tema (o .nep.html) e
+// O lado "CMS" do Brachidium: o programador escreve o tema (o .brach.html) e
 // quem cuida do site troca textos, imagens e publica conteúdo pelo painel,
 // sem mexer no código e sem construtor de arrastar e soltar.
 //

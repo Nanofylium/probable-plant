@@ -29,8 +29,8 @@ func pngGrande(w, h int) []byte {
 }
 
 func TestAssistenteLogoFotosERedes(t *testing.T) {
-	t.Setenv("NEP_IA_LOCAL", t.TempDir())
-	s, f := assistenteSrv(t, "<!doctype html>\n<nepenthes></nepenthes>\n")
+	t.Setenv("BRACH_IA_LOCAL", t.TempDir())
+	s, f := assistenteSrv(t, "<!doctype html>\n<brachidium></brachidium>\n")
 	srv := httptest.NewServer(s)
 	defer srv.Close()
 	jar, _ := cookiejar.New(nil)
@@ -46,7 +46,7 @@ func TestAssistenteLogoFotosERedes(t *testing.T) {
 			}
 		}
 		mw.Close()
-		req, _ := http.NewRequest("POST", srv.URL+"/_nep/assistente/fotos", &corpo)
+		req, _ := http.NewRequest("POST", srv.URL+"/_brach/assistente/fotos", &corpo)
 		req.Header.Set("Content-Type", mw.FormDataContentType())
 		res, err := c.Do(req)
 		if err != nil {
@@ -86,7 +86,7 @@ func TestAssistenteLogoFotosERedes(t *testing.T) {
 	}
 	// tira uma foto
 	id := fotos[2].(map[string]any)["id"].(string)
-	req, _ := http.NewRequest("DELETE", srv.URL+"/_nep/assistente/fotos?id="+id, nil)
+	req, _ := http.NewRequest("DELETE", srv.URL+"/_brach/assistente/fotos?id="+id, nil)
 	res, _ := c.Do(req)
 	var dep map[string]any
 	json.NewDecoder(res.Body).Decode(&dep)
@@ -101,7 +101,7 @@ func TestAssistenteLogoFotosERedes(t *testing.T) {
 	enviar(map[string][][]byte{"fotos": {jpegDe(color.RGBA{10, 10, 200, 255})}}) // 3 fotos: galeria
 	corpo := `{"descricao":"uma oficina de bicicletas","motor":"regras","dados":{"nome":"Pedal Certo","instagram":"@pedalcerto",
 		"facebook":"facebook.com/pedalcerto","tiktok":"@pedal.certo","youtube":"https://youtube.com/@pedalcerto","linkedin":"https://evil.example/x","x":"pedalcerto"}}`
-	res, err = c.Post(srv.URL+"/_nep/assistente/criar", "application/json", strings.NewReader(corpo))
+	res, err = c.Post(srv.URL+"/_brach/assistente/criar", "application/json", strings.NewReader(corpo))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -121,7 +121,7 @@ func TestAssistenteLogoFotosERedes(t *testing.T) {
 		t.Error("link de outro site não pode virar rede social")
 	}
 	_, home := getBody(t, c, srv.URL+"/")
-	if !strings.Contains(home, `class="logo"`) || !strings.Contains(home, "/_nep/arquivo/p-") || !strings.Contains(home, "tiktok.com/@pedal.certo") {
+	if !strings.Contains(home, `class="logo"`) || !strings.Contains(home, "/_brach/arquivo/p-") || !strings.Contains(home, "tiktok.com/@pedal.certo") {
 		t.Fatalf("início sem logo, foto ou redes: %.300s", home)
 	}
 }

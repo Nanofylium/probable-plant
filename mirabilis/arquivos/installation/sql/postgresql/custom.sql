@@ -32,7 +32,7 @@ INSERT INTO "#__languages" ("asset_id", "lang_code", "title", "title_native", "s
 UPDATE "#__template_styles" SET "home" = '0' WHERE "client_id" = 0;
 
 INSERT INTO "#__template_styles" ("template", "client_id", "home", "title", "inheritable", "parent", "params") VALUES
-('mirabilis_rajah', 0, '1', 'Mirabilis Rajah - Padrão', 0, 'cassiopeia', '{"brand":"1","logoFile":"","siteTitle":"","siteDescription":"","cor":"#2f6b4f","fonte":"sem-serifa","fluidContainer":"0","stickyHeader":"1","backTop":"1"}'),
+('mirabilis_rajah', 0, '1', 'Mirabilis Rajah - Padrão', 0, 'cassiopeia', '{"brand":"1","logoFile":"","siteTitle":"","siteDescription":"","cor":"#1d4ed8","fonte":"sem-serifa","fluidContainer":"0","stickyHeader":"1","backTop":"1"}'),
 ('mirabilis_villosa', 0, '0', 'Mirabilis Villosa - Padrão', 0, 'cassiopeia', '{"brand":"1","logoFile":"","siteTitle":"","siteDescription":"","cor":"#9b2335","fonte":"titulo-serifa","fluidContainer":"0","stickyHeader":"1","backTop":"1"}'),
 ('mirabilis_ampullaria', 0, '0', 'Mirabilis Ampullaria - Padrão', 0, 'cassiopeia', '{"brand":"1","logoFile":"","siteTitle":"","siteDescription":"","cor":"#7c3aed","fonte":"sem-serifa","fluidContainer":"0","stickyHeader":"1","backTop":"1"}'),
 ('mirabilis_lowii', 0, '0', 'Mirabilis Lowii - Padrão', 0, 'cassiopeia', '{"brand":"1","logoFile":"","siteTitle":"","siteDescription":"","cor":"#0f766e","fonte":"sem-serifa","fluidContainer":"0","stickyHeader":"1","backTop":"1"}'),

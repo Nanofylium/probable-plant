@@ -26,16 +26,16 @@ const siteDevorados = `<!doctype html><html><head><title>{{ page.title }}</title
   <label>Mensalidade <input type="number" name="valor" step="0.01"></label>
 </conteudo>
 <page route="/" title="Início"><p>oi</p></page>
-<page route="/contrato.pdf" title="Contrato"><nep>
+<page route="/contrato.pdf" title="Contrato"><brach>
   pdf({titulo: "Contrato de associação", subtitulo: "Associação Amigos do Bairro — Camaçari", qr: "https://exemplo.org/verificar/ABC",
        texto: "## Cláusula 1\nO sócio paga a mensalidade até o dia 10.\n- Direito a voto\n- Carteirinha digital\n**Assinado eletronicamente.**",
        tabela: [["Mês", "Valor"], ["Janeiro", "R$ 30,00"], ["Fevereiro", "R$ 30,00"]], rodape: "Amigos do Bairro", arquivo: "contrato ação.pdf"})
-</nep><p>não chega aqui</p></page>
+</brach><p>não chega aqui</p></page>
 </body></html>`
 
 func newTCDev(t *testing.T) *tc {
 	dir := t.TempDir()
-	file := filepath.Join(dir, "site.nep.html")
+	file := filepath.Join(dir, "site.brach.html")
 	os.WriteFile(file, []byte(siteDevorados), 0o644)
 	s, err := New(Options{SiteFile: file, Log: io.Discard})
 	if err != nil {
@@ -124,31 +124,31 @@ func TestLoginDuasEtapas(t *testing.T) {
 		t.Fatalf("sem QR/chave: %.400s", pag)
 	}
 	tok = csrfRe.FindStringSubmatch(pag)[1]
-	_, body, _ := c.post("/_admin/seguranca", url.Values{"_nep_csrf": {tok}, "acao": {"ativar"}, "codigo": {"000000"}})
+	_, body, _ := c.post("/_admin/seguranca", url.Values{"_brach_csrf": {tok}, "acao": {"ativar"}, "codigo": {"000000"}})
 	if !strings.Contains(body, "Código errado") {
 		t.Fatal("código errado aceito")
 	}
 	cod, _ := totp.GenerateCode(m[1], time.Now())
-	_, body, _ = c.post("/_admin/seguranca", url.Values{"_nep_csrf": {tok}, "acao": {"ativar"}, "codigo": {cod}})
+	_, body, _ = c.post("/_admin/seguranca", url.Values{"_brach_csrf": {tok}, "acao": {"ativar"}, "codigo": {cod}})
 	if !strings.Contains(body, "está ligado") {
 		t.Fatalf("não ligou: %.300s", body)
 	}
 	// novo login: senha certa sem código falha; com código (novo) entra
 	a := anon(c)
 	tk := a.csrf("/_admin/login")
-	_, body, _ = a.post("/_admin/login", url.Values{"_nep_csrf": {tk}, "senha": {"senha-muito-boa"}})
+	_, body, _ = a.post("/_admin/login", url.Values{"_brach_csrf": {tk}, "senha": {"senha-muito-boa"}})
 	if !strings.Contains(body, "código de 6 dígitos") {
 		t.Fatalf("entrou sem código: %.300s", body)
 	}
 	// o mesmo código não vale duas vezes
-	_, body, _ = a.post("/_admin/login", url.Values{"_nep_csrf": {tk}, "senha": {"senha-muito-boa"}, "codigo": {cod}})
+	_, body, _ = a.post("/_admin/login", url.Values{"_brach_csrf": {tk}, "senha": {"senha-muito-boa"}, "codigo": {cod}})
 	if !strings.Contains(body, "código de 6 dígitos") {
 		t.Fatal("código reaproveitado")
 	}
 	b := anon(c)
 	tk = b.csrf("/_admin/login")
 	cod2, _ := totp.GenerateCode(m[1], time.Now().Add(30*time.Second))
-	if code, _, _ := b.post("/_admin/login", url.Values{"_nep_csrf": {tk}, "senha": {"senha-muito-boa"}, "codigo": {cod2}}); code != 303 {
+	if code, _, _ := b.post("/_admin/login", url.Values{"_brach_csrf": {tk}, "senha": {"senha-muito-boa"}, "codigo": {cod2}}); code != 303 {
 		t.Fatalf("com código novo deveria entrar: %d", code)
 	}
 }

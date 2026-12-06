@@ -7,9 +7,9 @@ package web
 //   - confirmar="Recebemos sua mensagem…" responde para o e-mail que a pessoa digitou;
 //   - enviar_email({para:, assunto:, texto:, html:, responder_para:}) no código.
 //
-// Como sai: pelo servidor SMTP configurado no painel (ou nas variáveis NEP_SMTP_*);
+// Como sai: pelo servidor SMTP configurado no painel (ou nas variáveis BRACH_SMTP_*);
 // sem SMTP, pelo sendmail da hospedagem (cPanel/VPS); sem nenhum dos dois
-// (no computador, com nep dev), o e-mail fica guardado em data/emails/ e aparece no painel.
+// (no computador, com brach dev), o e-mail fica guardado em data/emails/ e aparece no painel.
 
 import (
 	"bytes"
@@ -57,16 +57,16 @@ type emailConf struct {
 	Senha   string `json:"senha,omitempty"`
 }
 
-// emailConf lê o painel; as variáveis de ambiente NEP_SMTP_* (VPS) valem por cima.
+// emailConf lê o painel; as variáveis de ambiente BRACH_SMTP_* (VPS) valem por cima.
 func (s *Server) emailConf() emailConf {
 	var c emailConf
 	_ = json.Unmarshal([]byte(s.Store.Meta(emailMeta)), &c)
-	for k, p := range map[string]*string{"NEP_SMTP_HOST": &c.Host, "NEP_SMTP_USUARIO": &c.Usuario, "NEP_SMTP_SENHA": &c.Senha, "NEP_EMAIL_DE": &c.De} {
+	for k, p := range map[string]*string{"BRACH_SMTP_HOST": &c.Host, "BRACH_SMTP_USUARIO": &c.Usuario, "BRACH_SMTP_SENHA": &c.Senha, "BRACH_EMAIL_DE": &c.De} {
 		if v := os.Getenv(k); v != "" {
 			*p = v
 		}
 	}
-	if v, err := strconv.Atoi(os.Getenv("NEP_SMTP_PORTA")); err == nil && v > 0 {
+	if v, err := strconv.Atoi(os.Getenv("BRACH_SMTP_PORTA")); err == nil && v > 0 {
 		c.Porta = v
 	}
 	if c.Porta == 0 {
@@ -164,7 +164,7 @@ func hostOnly(h string) string {
 	}
 	h = strings.Trim(strings.ToLower(h), "[]")
 	if h == "" || net.ParseIP(h) != nil || !strings.Contains(h, ".") {
-		return "nepenthes.local" // computador local: o e-mail fica guardado ou sai pelo SMTP configurado
+		return "brachidium.local" // computador local: o e-mail fica guardado ou sai pelo SMTP configurado
 	}
 	return strings.TrimPrefix(h, "www.")
 }
@@ -186,7 +186,7 @@ func buildMail(from, fromName string, m mailMsg, domain string) ([]byte, error) 
 	h("Date", time.Now().Format(time.RFC1123Z))
 	h("Message-ID", "<"+randHex(12)+"@"+domain+">")
 	h("MIME-Version", "1.0")
-	h("X-Mailer", "Nepenthes")
+	h("X-Mailer", "Brachidium")
 	text := m.Text
 	if text == "" && m.HTML != "" {
 		text = htmlToText(m.HTML)
@@ -630,7 +630,7 @@ func (a *adminPage) emailPage(post bool) error {
 		case "teste":
 			to := strings.TrimSpace(r.PostForm.Get("para"))
 			via, err := a.s.sendMail(mailMsg{To: []string{to}, Subject: "Teste de e-mail do site",
-				Text: "Se você recebeu esta mensagem, o envio de e-mail do site está funcionando.\n\nEnviado pelo painel do Nepenthes."}, r.Host)
+				Text: "Se você recebeu esta mensagem, o envio de e-mail do site está funcionando.\n\nEnviado pelo painel do Brachidium."}, r.Host)
 			if err != nil {
 				msg = "Não foi: " + err.Error()
 			} else {

@@ -10,7 +10,7 @@ import (
 // valem mais que o que a IA ou as regras acharam na descrição.
 type Dados struct {
 	Nome      string `json:"nome"`
-	Tipo      string `json:"tipo"` // um ID de setor (ver Tipos); vazio = o Nepenthes descobre
+	Tipo      string `json:"tipo"` // um ID de setor (ver Tipos); vazio = o Brachidium descobre
 	Cidade    string `json:"cidade"`
 	WhatsApp  string `json:"whatsapp"`
 	Email     string `json:"email"`
@@ -73,7 +73,7 @@ func LinkRede(nome, v string) string {
 	return ""
 }
 
-// Tipos são os ramos que a tela oferece para escolher (vazio = o Nepenthes
+// Tipos são os ramos que a tela oferece para escolher (vazio = o Brachidium
 // descobre pela descrição).
 func Tipos() [][2]string {
 	out := [][2]string{{generico.ID, generico.Rotulo}}

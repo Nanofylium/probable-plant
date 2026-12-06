@@ -17,11 +17,11 @@ import (
 	"github.com/Nanofylium/probable-plant/lang"
 )
 
-const cmsCSS = `<style>.cms label{display:grid;gap:4px;margin:12px 0;font-weight:600}.cms input:not([type=checkbox]):not([type=radio]),.cms textarea,.cms select{font:inherit;font-weight:400;padding:8px 10px;border:1px solid #c9cfc5;border-radius:8px;width:100%;box-sizing:border-box}` +
+const cmsCSS = `<style>.cms label{display:grid;gap:4px;margin:12px 0;font-weight:600}.cms input:not([type=checkbox]):not([type=radio]),.cms textarea,.cms select{font:inherit;font-weight:400;padding:8px 10px;border:1px solid #c7d0de;border-radius:8px;width:100%;box-sizing:border-box}` +
 	`.cms textarea{min-height:90px}.cms textarea[data-editor]{min-height:260px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px}.cms .check{display:flex;gap:8px;align-items:center;font-weight:600}` +
-	`.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:99px;background:#e9f5ec;color:#2b6b45}.tag.off{background:#f3eee2;color:#7a5b12}` +
-	`.card{border:1px solid #e5e8e2;border-radius:10px;padding:12px 14px;margin:12px 0}.card h2{font-size:1rem;margin:0 0 6px}.card img{max-height:120px;border-radius:8px;display:block;margin:6px 0}` +
-	`a.btn{display:inline-block;background:#2b6b45;color:#fff;padding:8px 12px;border-radius:8px;text-decoration:none}</style>`
+	`.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:99px;background:#e8effc;color:#1d4ed8}.tag.off{background:#f3eee2;color:#7a5b12}` +
+	`.card{border:1px solid #e3e8f0;border-radius:10px;padding:12px 14px;margin:12px 0}.card h2{font-size:1rem;margin:0 0 6px}.card img{max-height:120px;border-radius:8px;display:block;margin:6px 0}` +
+	`a.btn{display:inline-block;background:#1d4ed8;color:#fff;padding:8px 12px;border-radius:8px;text-decoration:none}</style>`
 
 const mdHint = `<p class="muted">Nos textos longos você pode usar: <code>**negrito**</code>, <code>*itálico*</code>, <code># Título</code>, <code>- item de lista</code>, <code>[link](https://...)</code> e <code>&gt; citação</code>. Uma linha em branco separa parágrafos.</p>`
 
@@ -411,7 +411,7 @@ var imgField = &Field{Name: "imagem", Type: "file", Label: "Imagem", Accept: "im
 func (a *adminPage) texts(post bool) error {
 	site := a.site()
 	if site == nil {
-		a.s.simple(a.rq, 500, "Erro no site", "<p>O arquivo do site tem um erro. Rode nep check.</p>")
+		a.s.simple(a.rq, 500, "Erro no site", "<p>O arquivo do site tem um erro. Rode brach check.</p>")
 		return nil
 	}
 	r := a.rq.r
@@ -622,11 +622,11 @@ func dynMenu(e *Editable) bool {
 
 // builderAssets carrega o construtor visual (GrapesJS) na tela do painel.
 func (a *adminPage) builderAssets() string {
-	p := esc(a.s.opt.Base) + "/_nep/construtor/"
-	return `<style>.nep-box{max-width:1320px}.nep-gjs{border:1px solid #c9cfc5;border-radius:8px;overflow:hidden;margin:6px 0 12px}</style>` +
+	p := esc(a.s.opt.Base) + "/_brach/construtor/"
+	return `<style>.brach-box{max-width:1320px}.brach-gjs{border:1px solid #c7d0de;border-radius:8px;overflow:hidden;margin:6px 0 12px}</style>` +
 		`<link rel="stylesheet" href="` + p + `grapes.min.css">` +
 		`<script src="` + p + `grapes.min.js"></script><script src="` + p + `blocks-basic.js"></script><script src="` + p + `pt.js"></script>` +
-		`<script src="` + p + `nep.js" data-base="` + esc(a.s.opt.Base) + `" data-csrf="` + esc(a.rq.sess.CSRF) + `" data-midia="` + esc(mediaJSON(a.s.mediaURLs())) + `"></script>` +
+		`<script src="` + p + `brach.js" data-base="` + esc(a.s.opt.Base) + `" data-csrf="` + esc(a.rq.sess.CSRF) + `" data-midia="` + esc(mediaJSON(a.s.mediaURLs())) + `"></script>` +
 		`<p class="muted">Construtor visual: arraste os blocos da direita para a página, clique para editar o texto e use a aba de estilos para cores e espaços. Ele é de código aberto (GrapesJS, licença BSD).</p>`
 }
 

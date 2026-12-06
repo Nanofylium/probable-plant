@@ -1,4 +1,4 @@
-Construtor visual do painel do Nepenthes
+Construtor visual do painel do Brachidium
 
 Este diretório inclui (sem modificações, exceto pt.js, só embrulhado para uso direto no navegador):
 - GrapesJS 0.23.8 (grapes.min.js, grapes.min.css, locale/pt.js) - https://github.com/GrapesJS/grapesjs

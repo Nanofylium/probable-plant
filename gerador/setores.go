@@ -55,7 +55,7 @@ type Setor struct {
 }
 
 var generico = Setor{
-	ID: "generico", Rotulo: "empresa / negócio", Nome: "Sua Empresa", Emoji: "✦", Cor: "#2f6b4f", Fonte: "titulo-serifa",
+	ID: "generico", Rotulo: "empresa / negócio", Nome: "Sua Empresa", Emoji: "✦", Cor: "#1d4ed8", Fonte: "titulo-serifa",
 	Modulos: []string{"servicos", "blog", "depoimentos", "faq"},
 	Chapeu:  "Bem-vindo", Titulo: "Um texto curto que diz o que fazemos de melhor",
 	Texto:      "Uma ou duas frases para quem chegou agora entender por que vale a pena falar com a gente.",

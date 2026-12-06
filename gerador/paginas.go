@@ -168,7 +168,7 @@ func (g *ger) inicio() string {
         <div class="numeros">
 `)
 	for i, n := range s.Numeros {
-		fmt.Fprintf(&b, "          <div><strong nep-contar editavel=\"num%d\">%s</strong><span editavel=\"num%d.txt\">%s</span></div>\n", i+1, esc(n[0]), i+1, esc(n[1]))
+		fmt.Fprintf(&b, "          <div><strong brach-contar editavel=\"num%d\">%s</strong><span editavel=\"num%d.txt\">%s</span></div>\n", i+1, esc(n[0]), i+1, esc(n[1]))
 	}
 	w("        </div>\n      </section>\n")
 
@@ -409,9 +409,9 @@ func quatro(n int) string {
 // capaImagem: a primeira foto de verdade (Instagram) ou a ilustração do ramo.
 func (g *ger) capaImagem() string {
 	if len(g.p.Fotos) > 0 {
-		return `<div class="ilustracao foto" nep-inclinar="8"><img src="{{ url(` + lit(g.p.Fotos[0].URL) + `) }}" alt="` + esc(g.p.Fotos[0].Legenda) + `"></div>`
+		return `<div class="ilustracao foto" brach-inclinar="8"><img src="{{ url(` + lit(g.p.Fotos[0].URL) + `) }}" alt="` + esc(g.p.Fotos[0].Legenda) + `"></div>`
 	}
-	return `<div class="ilustracao" nep-inclinar="8" aria-hidden="true"><span>«emoji»</span></div>`
+	return `<div class="ilustracao" brach-inclinar="8" aria-hidden="true"><span>«emoji»</span></div>`
 }
 
 func (g *ger) tirou(m string) bool {

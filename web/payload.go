@@ -1,11 +1,11 @@
 package web
 
-// O Nepenthes com as ideias do Payload CMS (MIT), escritas de novo em Go e na
-// linguagem Nepenthes:
+// O Brachidium com as ideias do Payload CMS (MIT), escritas de novo em Go e na
+// linguagem Brachidium:
 //
 //   - cada <conteudo> ganha uma API REST em /api/<colecao> (listar com
 //     filtros, ordem e páginas; ler; criar; editar; apagar para a lixeira);
-//   - chaves de API (Authorization: Bearer nep_...) feitas em /_admin/api;
+//   - chaves de API (Authorization: Bearer brach_...) feitas em /_admin/api;
 //   - relações: <select name="autor" data-relacao="autores"> guarda o número
 //     de um item de outro tipo, e a API/página trazem o item inteiro;
 //   - ganchos: <conteudo antes="fn" depois="fn"> chamam funções do site;
@@ -48,7 +48,7 @@ type chaveAPI struct {
 }
 
 func hashChave(k string) string {
-	h := sha256.Sum256([]byte("nep-api:" + k))
+	h := sha256.Sum256([]byte("brach-api:" + k))
 	return hex.EncodeToString(h[:])
 }
 
@@ -1104,7 +1104,7 @@ func (a *adminPage) apiPage(post bool) error {
 			if len([]rune(nome)) > 60 {
 				nome = string([]rune(nome)[:60])
 			}
-			nova = "nep_" + randHex(24)
+			nova = "brach_" + randHex(24)
 			ks = append(ks, chaveAPI{ID: randHex(6), Nome: nome, Hash: hashChave(nova), Prefixo: nova[:10], Escrita: r.PostForm.Get("escrita") != "", Em: stamp(), Por: a.who()})
 			if err := a.s.salvarChaves(ks); err != nil {
 				return err
@@ -1129,7 +1129,7 @@ func (a *adminPage) apiPage(post bool) error {
 		b.WriteString(`<p class="ok">` + esc(msg) + `</p>`)
 	}
 	if nova != "" {
-		b.WriteString(`<div class="card" style="border-color:#2b6b45"><h2>Sua chave nova</h2><p>Copie agora: ela não aparece de novo.</p><p><code style="font-size:15px;user-select:all">` + esc(nova) + `</code></p></div>`)
+		b.WriteString(`<div class="card" style="border-color:#1d4ed8"><h2>Sua chave nova</h2><p>Copie agora: ela não aparece de novo.</p><p><code style="font-size:15px;user-select:all">` + esc(nova) + `</code></p></div>`)
 	}
 	b.WriteString(`<p>Cada tipo de conteúdo do site tem uma API, como no Payload CMS. Ler o que está publicado é livre; rascunhos, arquivos privados e mudanças pedem uma chave.</p>`)
 	if len(ks) > 0 {

@@ -22,7 +22,7 @@ func TestCriarSiteNaHospedagem(t *testing.T) {
 	mural := filepath.Join(raiz, "mural")
 	os.Mkdir(mural, 0o755)
 	f := filepath.Join(mural, "index.html")
-	os.WriteFile(f, []byte(`<nepenthes tipo="blog" nome="Mural">x</nepenthes>`), 0o644)
+	os.WriteFile(f, []byte(`<brachidium tipo="blog" nome="Mural">x</brachidium>`), 0o644)
 	s, err := New(Options{SiteFile: f, DataDir: filepath.Join(mural, "data")})
 	if s == nil {
 		t.Fatal(err)
@@ -33,11 +33,11 @@ func TestCriarSiteNaHospedagem(t *testing.T) {
 	if err := s.criarSiteNaPasta(dest, func(k string) string { return dados[k] }); err != nil {
 		t.Fatal(err)
 	}
-	st, err := os.Stat(filepath.Join(dest, "nep.cgi"))
+	st, err := os.Stat(filepath.Join(dest, "brach.cgi"))
 	if err != nil || st.Mode().Perm() != 0o755 {
-		t.Fatalf("nep.cgi: %v %v", st, err)
+		t.Fatalf("brach.cgi: %v %v", st, err)
 	}
-	if ht, _ := os.ReadFile(filepath.Join(dest, ".htaccess")); !strings.Contains(string(ht), "nep.cgi") {
+	if ht, _ := os.ReadFile(filepath.Join(dest, ".htaccess")); !strings.Contains(string(ht), "brach.cgi") {
 		t.Fatal(".htaccess")
 	}
 	novo, err := New(Options{SiteFile: filepath.Join(dest, "index.html"), DataDir: filepath.Join(dest, "data")})

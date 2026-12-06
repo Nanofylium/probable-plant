@@ -9,24 +9,24 @@ import (
 	"github.com/Nanofylium/probable-plant/lang"
 )
 
-// Um index.html só com a tag <nepenthes tipo=...> vira o site inteiro, sem
+// Um index.html só com a tag <brachidium tipo=...> vira o site inteiro, sem
 // tela e sem reescrever o arquivo; vale também no CGI (hospedagem).
 func TestTagComMoldeMontaOSite(t *testing.T) {
 	casos := []struct {
 		tag     string
 		paginas map[string]string // rota -> texto que tem de aparecer
 	}{
-		{`<nepenthes tipo="portal" nome="Folha do Vale" cidade="Aveiro" whatsapp="(93) 99123-4567" email="redacao@folha.com.br">Portal de notícias com agenda.</nepenthes>`,
+		{`<brachidium tipo="portal" nome="Folha do Vale" cidade="Aveiro" whatsapp="(93) 99123-4567" email="redacao@folha.com.br">Portal de notícias com agenda.</brachidium>`,
 			map[string]string{"/": "Folha do Vale", "/noticias": "Notícias", "/agenda": "Agenda", "/sobre": "Redação", "/contato": "wa.me/5593991234567", "/perguntas": "pauta"}},
-		{`<nepenthes tipo="blog" nome="Caderno da Vó">Blog de receitas de família.</nepenthes>`,
+		{`<brachidium tipo="blog" nome="Caderno da Vó">Blog de receitas de família.</brachidium>`,
 			map[string]string{"/": "Caderno da Vó", "/sobre": "Sobre", "/contato": "Mensagem", "/busca": "Buscar"}},
-		{`<nepenthes tipo="wiki" nome="Wiki da Horta">Base de conhecimento da horta.</nepenthes>`,
+		{`<brachidium tipo="wiki" nome="Wiki da Horta">Base de conhecimento da horta.</brachidium>`,
 			map[string]string{"/": "Wiki da Horta", "/indice": "Glossário", "/wiki/como-contribuir": "Sugerir edição", "/wiki/nao-existe": "ainda não existe", "/recentes": "Mudanças recentes"}},
-		{`<nepenthes tipo="estatico" nome="Studio Bela" instagram="@bela">Salão de beleza com cortes.</nepenthes>`,
+		{`<brachidium tipo="estatico" nome="Studio Bela" instagram="@bela">Salão de beleza com cortes.</brachidium>`,
 			map[string]string{"/": "Studio Bela"}},
-		{`<nepenthes tipo="associacao" nome="Amigos do Bairro" pix="tesouraria@exemplo.org" mensalidade="25,50">Associação de moradores.</nepenthes>`,
+		{`<brachidium tipo="associacao" nome="Amigos do Bairro" pix="tesouraria@exemplo.org" mensalidade="25,50">Associação de moradores.</brachidium>`,
 			map[string]string{"/": "R$ 25,50", "/associe-se": "Enviar minha ficha", "/assembleias": "Assembleia geral", "/avisos": "Pix", "/transparencia": "Mensalidades recebidas", "/entrar": "Enviar link", "/verificar/NAOEXISTE": "não está ativa"}},
-		{`<nepenthes tipo="auto" nome="Docs do Projeto">Documentação e manual do projeto.</nepenthes>`,
+		{`<brachidium tipo="auto" nome="Docs do Projeto">Documentação e manual do projeto.</brachidium>`,
 			map[string]string{"/indice": "Índice A–Z"}},
 	}
 	for _, c := range casos {
@@ -48,13 +48,13 @@ func TestTagComMoldeMontaOSite(t *testing.T) {
 			}
 		}
 	}
-	s, _ := assistenteSrv(t, `<nepenthes tipo="blog">x</nepenthes>`)
-	for _, a := range []string{"/_nep/molde/blog.css", "/_nep/molde/bootstrap.bundle.min.js", "/_nep/molde/img/mesa.jpg"} {
+	s, _ := assistenteSrv(t, `<brachidium tipo="blog">x</brachidium>`)
+	for _, a := range []string{"/_brach/molde/blog.css", "/_brach/molde/bootstrap.bundle.min.js", "/_brach/molde/img/mesa.jpg"} {
 		if w := pedir(s, "GET", a, "", "127.0.0.1"); w.Code != 200 {
 			t.Fatalf("%s: %d", a, w.Code)
 		}
 	}
-	for _, a := range []string{"/_nep/molde/../moldes.go", "/_nep/molde/img/../../modelos/blog.tmpl"} {
+	for _, a := range []string{"/_brach/molde/../moldes.go", "/_brach/molde/img/../../modelos/blog.tmpl"} {
 		if w := pedir(s, "GET", a, "", "127.0.0.1"); w.Code == 200 {
 			t.Fatalf("%s não deveria sair", a)
 		}
@@ -62,14 +62,14 @@ func TestTagComMoldeMontaOSite(t *testing.T) {
 }
 
 func TestTagSemAtributosAindaAbreOAssistente(t *testing.T) {
-	s, _ := assistenteSrv(t, `<nepenthes>uma padaria</nepenthes>`)
+	s, _ := assistenteSrv(t, `<brachidium>uma padaria</brachidium>`)
 	if w := pedir(s, "GET", "/", "", "127.0.0.1"); !strings.Contains(w.Body.String(), "assistente") {
 		t.Fatalf("sem atributos a tag continua chamando o assistente: %.300s", w.Body.String())
 	}
 }
 
 func TestTagComTipoErradoExplica(t *testing.T) {
-	s, _ := assistenteSrv(t, `<nepenthes tipo="loja-virtual">x</nepenthes>`)
+	s, _ := assistenteSrv(t, `<brachidium tipo="loja-virtual">x</brachidium>`)
 	s.opt.Dev = true
 	w := pedir(s, "GET", "/", "", "127.0.0.1")
 	if !strings.Contains(w.Body.String(), "blog, portal, wiki, associacao, ponte, estatico") {
@@ -79,7 +79,7 @@ func TestTagComTipoErradoExplica(t *testing.T) {
 
 // Caminho inteiro da associação: ficha, aprovação, Pix, "já paguei", baixa.
 func TestAssociacaoFichaPixEBaixa(t *testing.T) {
-	s, _ := assistenteSrv(t, `<nepenthes tipo="associacao" nome="Amigos do Bairro" cidade="Aveiro" pix="tesouraria@exemplo.org" mensalidade="25">Associação.</nepenthes>`)
+	s, _ := assistenteSrv(t, `<brachidium tipo="associacao" nome="Amigos do Bairro" cidade="Aveiro" pix="tesouraria@exemplo.org" mensalidade="25">Associação.</brachidium>`)
 	if w := pedir(s, "GET", "/", "", "203.0.113.7"); w.Code != 200 {
 		t.Fatal(w.Code)
 	}
@@ -94,7 +94,7 @@ func TestAssociacaoFichaPixEBaixa(t *testing.T) {
 	}
 	w := pedir(s, "GET", "/socio/ABCDEF1234", "", "203.0.113.7")
 	body := w.Body.String()
-	if w.Code != 200 || !strings.Contains(body, "br.gov.bcb.pix") || !strings.Contains(body, "540525.00") || !strings.Contains(body, "<svg class=\"nep-qr\"") {
+	if w.Code != 200 || !strings.Contains(body, "br.gov.bcb.pix") || !strings.Contains(body, "540525.00") || !strings.Contains(body, "<svg class=\"brach-qr\"") {
 		t.Fatalf("área do sócio sem Pix: %d %.500s", w.Code, body)
 	}
 	if n := s.Store.Count("mensalidades"); n != 3 {

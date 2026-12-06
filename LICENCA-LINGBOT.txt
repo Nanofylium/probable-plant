@@ -1,8 +1,8 @@
-LingBot-World (Robbyant), usado pelo passeio vivo: `nep mundo` e {{ mundo() }}.
+LingBot-World (Robbyant), usado pelo passeio vivo: `brach mundo` e {{ mundo() }}.
 https://github.com/Robbyant/lingbot-world
 Modelos: https://huggingface.co/robbyant/lingbot-world-fast-diffusers (Apache 2.0)
 
-O Nepenthes não traz código nem pesos do LingBot-World. O pacote mundo/ fala
+O Brachidium não traz código nem pesos do LingBot-World. O pacote mundo/ fala
 com um servidor SGLang (https://github.com/sgl-project/sglang, Apache 2.0) que
 a pessoa roda numa máquina com GPU, pelo protocolo público
 /v1/realtime_video/generate. Os quadros gerados ficam na pasta do site.

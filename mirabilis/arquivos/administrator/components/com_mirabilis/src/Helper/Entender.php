@@ -6,8 +6,8 @@
  *
  * Lê a descrição do site em português e decide o ramo, o nome, a cidade, a cor,
  * a fonte, as seções e o template. As regras (ramos, palavras, cores, estilos)
- * vêm do regras.json, exportado pela linguagem Nepenthes com
- * "nep criar --regras": o CMS e o nep decidem igual.
+ * vêm do regras.json, exportado pela linguagem Brachidium com
+ * "brach criar --regras": o CMS e o brach decidem igual.
  *
  * @copyright   (C) 2026 Mirabilis
  * @license     GNU General Public License version 2 or later; see LICENSE.txt
@@ -37,7 +37,7 @@ final class Entender
     ];
 
     public const TEMPLATES = [
-        'rajah'       => ['Rajah', 'empresas, escritórios, consultorias e tecnologia', '#2f6b4f'],
+        'rajah'       => ['Rajah', 'empresas, escritórios, consultorias e tecnologia', '#1d4ed8'],
         'villosa'     => ['Villosa', 'blogs, revistas e portais de notícia', '#9b2335'],
         'ampullaria'  => ['Ampullaria', 'lojas e catálogos', '#7c3aed'],
         'lowii'       => ['Lowii', 'saúde, bem-estar, beleza e pets', '#0f766e'],
@@ -353,7 +353,7 @@ final class Entender
 
         foreach ($p['modulos'] as $mod) {
             if (!\in_array($mod, self::NATIVOS, true) && \in_array($mod, $p['pedidos'], true)) {
-                $p['avisos'][] = ucfirst($r['nomesModulo'][$mod] ?? $mod) . ': o Mirabilis não faz isso sozinho; instale uma extensão ou use um site Nepenthes (.nep.html), que já tem.';
+                $p['avisos'][] = ucfirst($r['nomesModulo'][$mod] ?? $mod) . ': o Mirabilis não faz isso sozinho; instale uma extensão ou use um site Brachidium (.brach.html), que já tem.';
             }
         }
 
@@ -362,7 +362,7 @@ final class Entender
 
     /**
      * Nome próprio no meio da frase: "Escritório de advocacia Duarte & Lemos em
-     * Belo Horizonte" -> "Duarte & Lemos". Igual a nomeNoMeio do Nepenthes.
+     * Belo Horizonte" -> "Duarte & Lemos". Igual a nomeNoMeio do Brachidium.
      */
     private static function nomeNoMeio(string $desc): string
     {

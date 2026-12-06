@@ -3,6 +3,7 @@ package lang
 import (
 	"bufio"
 	"fmt"
+	"github.com/Nanofylium/probable-plant/legado"
 	"io"
 	"math"
 	"math/rand"
@@ -506,15 +507,15 @@ func newLuaState(vm *VM) *luaState {
 	}
 	L.loaded.SetStr("_G", G)
 
-	// ponte com o Nepenthes: nep.upper("x"), nep.import("json")
-	nep := NewTable()
+	// ponte com o Brachidium: brach.upper("x"), brach.import("json")
+	brach := NewTable()
 	for name, f := range vm.Builtins {
 		if !strings.HasPrefix(name, "__") {
-			nep.SetStr(name, f)
+			brach.SetStr(name, f)
 		}
 	}
-	def(nep, "import", func(vm *VM, a []Value) (Value, error) {
-		name, err := luaCheckStr("nep.import", a, 0)
+	def(brach, "import", func(vm *VM, a []Value) (Value, error) {
+		name, err := luaCheckStr("brach.import", a, 0)
 		if err != nil {
 			return nil, err
 		}
@@ -522,10 +523,11 @@ func newLuaState(vm *VM) *luaState {
 		if len(vm.frames) > 0 {
 			file = vm.frames[len(vm.frames)-1].cl.Proto.File
 		}
-		isPath := strings.ContainsAny(name, "/\\") || strings.HasSuffix(name, ".nep")
+		isPath := strings.ContainsAny(name, "/\\") || strings.HasSuffix(name, ".brach")
 		return vm.importAny(name, isPath, file)
 	})
-	G.SetStr("nep", nep)
+	G.SetStr("brach", brach)
+	G.SetStr(legado.NomeCurto(), brach)
 	return L
 }
 
@@ -2351,7 +2353,7 @@ func luaUTF8Lib() *Table {
 	return t
 }
 
-// addLuaBuiltins dá ao Nepenthes o que veio do Lua: metatabelas, corrotinas e
+// addLuaBuiltins dá ao Brachidium o que veio do Lua: metatabelas, corrotinas e
 // padrões de texto (match, gmatch, gsub).
 func addLuaBuiltins(b map[string]Value) {
 	def := func(name string, f nativeFn) { b[name] = nat(name, f) }
@@ -2394,7 +2396,7 @@ func addLuaBuiltins(b map[string]Value) {
 		if err != nil || st < 0 {
 			return nil, err
 		}
-		return nepValues(ms.captures(st, e, true)), ms.err
+		return brachValues(ms.captures(st, e, true)), ms.err
 	})
 	def("gmatch", func(vm *VM, a []Value) (Value, error) {
 		s, p, err := pat("gmatch", a)
@@ -2410,7 +2412,7 @@ func addLuaBuiltins(b map[string]Value) {
 				return nil, ms.err
 			}
 			if e != -1 && e != lastmatch {
-				out.Items = append(out.Items, nepValues(ms.captures(pos, e, true)))
+				out.Items = append(out.Items, brachValues(ms.captures(pos, e, true)))
 				pos, lastmatch = e, e
 				continue
 			}

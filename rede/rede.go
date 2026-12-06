@@ -1,5 +1,5 @@
 // Pacote rede roda redes neurais no formato ONNX, em Go puro e no processador
-// (sem GPU, sem Python). Implementa as operações que o Nepenthes usa, como as
+// (sem GPU, sem Python). Implementa as operações que o Brachidium usa, como as
 // do Depth Anything V2 (transformer de visão + cabeça DPT).
 package rede
 

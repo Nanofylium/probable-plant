@@ -1,4 +1,4 @@
-// Package lang implementa a linguagem Nepenthes: lexer, parser,
+// Package lang implementa a linguagem Brachidium: lexer, parser,
 // compilador para bytecode e a máquina virtual.
 package lang
 

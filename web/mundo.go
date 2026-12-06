@@ -1,6 +1,6 @@
 package web
 
-// Passeio vivo: {{ mundo("loja") }} mostra o passeio que `nep mundo` gerou em
+// Passeio vivo: {{ mundo("loja") }} mostra o passeio que `brach mundo` gerou em
 // mundos/loja/ (quadros do LingBot-World ou simulados). O visitante anda
 // segurando ↑ (ou o botão, ou rolando a página) e escolhe o caminho com ← e →.
 // Sem JavaScript, fica a foto inicial.
@@ -32,7 +32,7 @@ func (s *Server) mundoBuiltin(a []lang.Value) (lang.Value, error) {
 	}
 	m, err := mundo.Abrir(filepath.Join(s.dir, "mundos"), nome)
 	if err != nil {
-		return nil, fmt.Errorf("mundo(%q): não achei mundos/%s/mundo.json; gere com: nep mundo foto.jpg \"descrição\" --nome %s", nome, nome, nome)
+		return nil, fmt.Errorf("mundo(%q): não achei mundos/%s/mundo.json; gere com: brach mundo foto.jpg \"descrição\" --nome %s", nome, nome, nome)
 	}
 	if m.Tipo != "3d" && len(m.Caminhos) == 0 {
 		return nil, fmt.Errorf("mundo(%q): o passeio não tem caminhos", nome)
@@ -49,7 +49,7 @@ func (s *Server) mundoBuiltin(a []lang.Value) (lang.Value, error) {
 }
 
 // FiguraMundo monta o HTML do passeio: base é o endereço da pasta do mundo e
-// scriptBase o prefixo de /_nep/mundo.js.
+// scriptBase o prefixo de /_brach/mundo.js.
 func FiguraMundo(base, scriptBase string, m *mundo.Mundo, titulo, texto string, rolar bool) string {
 	dados := map[string]any{"base": base, "fps": m.FPS, "largura": m.Largura, "altura": m.Altura, "fonte": m.Fonte, "caminhos": m.Caminhos, "rolar": rolar}
 	primeira := ""
@@ -62,7 +62,7 @@ func FiguraMundo(base, scriptBase string, m *mundo.Mundo, titulo, texto string, 
 	}
 	j, _ := json.Marshal(dados)
 	var b strings.Builder
-	b.WriteString(`<figure class="nep-mundo" data-mundo="` + html.EscapeString(string(j)) + `">`)
+	b.WriteString(`<figure class="brach-mundo" data-mundo="` + html.EscapeString(string(j)) + `">`)
 	b.WriteString(fmt.Sprintf(`<img src="%s" width="%d" height="%d" alt="%s" loading="lazy">`,
 		html.EscapeString(primeira), m.Largura, m.Altura, html.EscapeString(titulo)))
 	if titulo != "" || texto != "" {
@@ -75,6 +75,6 @@ func FiguraMundo(base, scriptBase string, m *mundo.Mundo, titulo, texto string, 
 		}
 		b.WriteString(`</figcaption>`)
 	}
-	b.WriteString(`</figure><script src="` + html.EscapeString(scriptBase) + `/_nep/mundo.js" defer></script>`)
+	b.WriteString(`</figure><script src="` + html.EscapeString(scriptBase) + `/_brach/mundo.js" defer></script>`)
 	return b.String()
 }

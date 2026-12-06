@@ -1,5 +1,5 @@
 ⟦template "aviso" .⟧
-<nep-config nome="⟦h .Nome⟧" lang="pt-BR"
+<brach-config nome="⟦h .Nome⟧" lang="pt-BR"
   lowii="Você atende o portal ⟦h .Nome⟧⟦if .Cidade⟧, de ⟦h .Cidade⟧⟦end⟧. Responda com base nas notícias, na agenda e nas páginas do site.">
 
 <!-- ================= o que se edita no painel ================= -->
@@ -32,8 +32,8 @@
   <label>Posição no menu (0 = fora do menu) <input type="number" name="ordem" min="0" max="99" value="10"></label>
 </conteudo>
 
-<nep>
-⟦template "nep-comum" .⟧
+<brach>
+⟦template "brach-comum" .⟧
   # Conteúdo de exemplo na primeira vez (depois, tudo pelo painel).
   if db.count("noticias") == 0 do
 ⟦range .Posts⟧    db.insert("noticias", {titulo: ⟦s .Titulo⟧, slug: slug(⟦s .Titulo⟧), categoria: ⟦s .Cat⟧, resumo: ⟦s .Resumo⟧, tags: ⟦s .Tags⟧, autor: ⟦s .Autor⟧, publicar_em: ⟦s .Data⟧, fixado: ⟦.Fixado⟧, publicado: true, corpo: ⟦s .Corpo⟧})
@@ -68,7 +68,7 @@
 
   # o que as listas de notícias preenchem (a lista é desenhada uma vez, no layout)
   let lista = nil
-</nep>
+</brach>
 
 <api route="/api/noticias">
   return noticias |> map(fn(p) do {titulo: p.titulo, editoria: p.categoria, data: p.data.chave, url: link_noticia(p)} end)
@@ -80,10 +80,10 @@
   <style>
     body { font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
     .navbar-brand { font-weight: 800; letter-spacing: -.01em; }
-    .navbar-brand .marca { display: inline-grid; place-items: center; width: 2rem; height: 2rem; border-radius: .5rem; background: var(--nep-cor); margin-right: .5rem; font-size: 1rem; }
+    .navbar-brand .marca { display: inline-grid; place-items: center; width: 2rem; height: 2rem; border-radius: .5rem; background: var(--brach-cor); margin-right: .5rem; font-size: 1rem; }
     .hero-img { aspect-ratio: 3/2; width: 100%; object-fit: cover; }
     .card-img-top.capa { aspect-ratio: 16/9; object-fit: cover; }
-    .data-box { min-width: 4.25rem; border-radius: .75rem; background: rgba(⟦.Rgb⟧, .1); color: var(--nep-cor); text-align: center; padding: .5rem .25rem; line-height: 1.1; }
+    .data-box { min-width: 4.25rem; border-radius: .75rem; background: rgba(⟦.Rgb⟧, .1); color: var(--brach-cor); text-align: center; padding: .5rem .25rem; line-height: 1.1; }
     .data-box b { display: block; font-size: 1.6rem; }
     .data-box small { text-transform: uppercase; font-weight: 700; font-size: .72rem; letter-spacing: .08em; }
     .faixa-topo { background: #0b0d10; color: #adb5bd; font-size: .82rem; }
@@ -245,10 +245,10 @@
 
   <!-- ================= Listas de notícias ================= -->
   <page route="/noticias" title="Notícias" description="Todas as notícias de ⟦h .Nome⟧.">
-    <nep>lista = {titulo: "Notícias", texto: "Tudo o que publicamos, do mais novo para o mais antigo.", itens: noticias}</nep>
+    <brach>lista = {titulo: "Notícias", texto: "Tudo o que publicamos, do mais novo para o mais antigo.", itens: noticias}</brach>
   </page>
   <page route="/noticias/editoria/:cat" title="Editoria">
-    <nep>
+    <brach>
       let nome = find(keys(por_categoria), fn(c) do slug(c) == params.cat end)
       let itens = []
       if nome do
@@ -258,19 +258,19 @@
       end
       page.title = nome
       lista = {titulo: nome, texto: "Notícias da editoria " + nome + ".", itens: itens}
-    </nep>
+    </brach>
   </page>
   <page route="/busca" title="Busca" noindex>
-    <nep>
+    <brach>
       let q = trim(default(request.query.q, ""))
       let achados = []
       if q != "" do achados = buscar(q, "noticias") |> map(fn(r) do preparar(r.item) end) end
       lista = {titulo: (q == "" and "Buscar") or "Resultados para “" + q + "”", texto: (q == "" and "Digite uma palavra na caixa de busca.") or str(len(achados)) + " encontrados", itens: achados}
-    </nep>
+    </brach>
   </page>
 
   <if test="lista">
-    <nep>
+    <brach>
       let total = len(lista.itens)
       let paginas = max(1, ceil(total / por_pagina))
       let itens = lista.itens |> skip((pagina_atual - 1) * por_pagina) |> take(por_pagina)
@@ -279,7 +279,7 @@
         primeiro = itens[0]
         itens = itens |> skip(1)
       end
-    </nep>
+    </brach>
     <section class="py-5">
       <div class="container px-5">
         <div class="row gx-5">
@@ -331,10 +331,10 @@
 
   <!-- ================= Notícia ================= -->
   <page route="/noticias/:slug" conteudo="noticias">
-    <nep>
+    <brach>
       let p = preparar(item)
       let relacionadas = noticias |> filter(fn(x) do x.id != p.id and x.categoria == p.categoria end) |> take(2)
-    </nep>
+    </brach>
     <section class="py-5">
       <div class="container px-5 my-3">
         <div class="row gx-5">
@@ -397,11 +397,11 @@
   </page>
 
   <page route="/agenda/:slug" conteudo="eventos">
-    <nep>
+    <brach>
       let e = preparar_evento(item)
       let inscritos = len(db.where("inscricoes", "evento", e.slug))
       let vagas = default(e.vagas, 0)
-    </nep>
+    </brach>
     <section class="py-5">
       <div class="container px-5 my-3">
         <div class="row gx-5 justify-content-center">
@@ -563,7 +563,7 @@
         <span class="text-white mx-1">&middot;</span>
         <a class="link-light small" href="{{ url('/_admin') }}">Painel</a>
         <span class="text-white mx-1">&middot;</span>
-        <span class="text-white-50">Feito com Nepenthes · tema Modern Business (Start Bootstrap, MIT)</span>
+        <span class="text-white-50">Feito com Brachidium · tema Modern Business (Start Bootstrap, MIT)</span>
       </div>
     </div>
   </div>

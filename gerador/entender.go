@@ -1,4 +1,4 @@
-// Package gerador monta um site .nep.html completo a partir de uma descrição
+// Package gerador monta um site .brach.html completo a partir de uma descrição
 // em português: "uma escola de música chamada Sol Maior em Salvador, com blog,
 // eventos e wiki, azul e elegante".
 //
@@ -38,7 +38,7 @@ type Plano struct {
 	Fotos     []Foto // fotos de verdade (enviadas ou do Instagram): capa e galeria
 	Instagram string // @ do Instagram, sem o @
 	WhatsApp  string // link do WhatsApp (da bio do Instagram), se houver
-	Logo      string // /_nep/arquivo/p-....png enviado na tela (vazio = ícone do ramo)
+	Logo      string // /_brach/arquivo/p-....png enviado na tela (vazio = ícone do ramo)
 	Redes     []Rede // Facebook, TikTok, YouTube, LinkedIn, X (além do Instagram)
 
 	// dados de contato que a pessoa digitou na tela (vazio = texto de exemplo)
@@ -47,7 +47,7 @@ type Plano struct {
 
 // Foto é uma imagem já gravada nos arquivos do site (data/arquivos).
 type Foto struct {
-	URL     string // /_nep/arquivo/p-....jpg (sem a base)
+	URL     string // /_brach/arquivo/p-....jpg (sem a base)
 	Nome    string
 	Tipo    string
 	Tamanho int64
@@ -101,7 +101,7 @@ var codIdioma = map[string]string{"ingles": "en", "espanhol": "es", "frances": "
 var cores = []struct{ chave, hex, nome string }{
 	{"verde-agua", "#0f766e", "verde-água"}, {"verde agua", "#0f766e", "verde-água"}, {"azul-marinho", "#1e3a5f", "azul-marinho"},
 	{"azul marinho", "#1e3a5f", "azul-marinho"}, {"marinho", "#1e3a5f", "azul-marinho"}, {"turquesa", "#0e7490", "turquesa"},
-	{"verde", "#2f6b4f", "verde"}, {"azul", "#1d4ed8", "azul"}, {"vermelh", "#b91c1c", "vermelho"}, {"vinho", "#7f1d1d", "vinho"},
+	{"verde", "#15803d", "verde"}, {"azul", "#1d4ed8", "azul"}, {"vermelh", "#b91c1c", "vermelho"}, {"vinho", "#7f1d1d", "vinho"},
 	{"bordo", "#7f1d1d", "vinho"}, {"roxo", "#6d28d9", "roxo"}, {"lilas", "#8b5cf6", "lilás"}, {"violeta", "#7c3aed", "violeta"},
 	{"laranja", "#c2410c", "laranja"}, {"rosa", "#be185d", "rosa"}, {"pink", "#db2777", "rosa-choque"}, {"amarel", "#b45309", "amarelo (tom escuro, para dar leitura)"},
 	{"dourad", "#a16207", "dourado"}, {"preto", "#111827", "preto"}, {"grafite", "#374151", "grafite"}, {"cinza", "#4b5563", "cinza"},
@@ -237,7 +237,7 @@ func EntenderComSemente(desc string, semente int64) *Plano {
 	// ---- cidade ("em Salvador", "de Belo Horizonte"), sem pegar o próprio nome
 	for _, m := range reCidade.FindAllStringSubmatch(desc, -1) {
 		c := strings.TrimSpace(m[1])
-		if c == "" || strings.Contains(p.Nome, c) || semAcento(c) == "nepenthes" {
+		if c == "" || strings.Contains(p.Nome, c) || semAcento(c) == "brachidium" {
 			continue
 		}
 		p.Cidade = c

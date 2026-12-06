@@ -1,5 +1,5 @@
-O ícone do Nepenthes perto do relógio (Windows) usa o systray do projeto Fyne (Apache 2.0),
-https://github.com/fyne-io/systray . O ícone do Nepenthes.exe é gravado com o go-winres (0BSD),
+O ícone do Brachidium perto do relógio (Windows) usa o systray do projeto Fyne (Apache 2.0),
+https://github.com/fyne-io/systray . O ícone do Brachidium.exe é gravado com o go-winres (0BSD),
 https://github.com/tc-hib/go-winres .
 
 

@@ -42,7 +42,7 @@ type Mundo struct {
 	Profundidade string `json:"profundidade,omitempty"`
 }
 
-// Os caminhos que o Nepenthes sabe pedir. Ações do LingBot-World:
+// Os caminhos que o Brachidium sabe pedir. Ações do LingBot-World:
 // w a s d andam; i j k l olham (cima, esquerda, baixo, direita).
 var Caminhos = []struct{ ID, Nome string }{
 	{"frente", "Entrar"},
@@ -51,7 +51,7 @@ var Caminhos = []struct{ ID, Nome string }{
 	{"redor", "Olhar ao redor"},
 }
 
-// CaminhoValido diz se o Nepenthes conhece o caminho.
+// CaminhoValido diz se o Brachidium conhece o caminho.
 func CaminhoValido(id string) bool {
 	for _, c := range Caminhos {
 		if c.ID == id {

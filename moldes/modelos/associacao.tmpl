@@ -1,5 +1,5 @@
 ⟦template "aviso" .⟧
-<nep-config nome="⟦h .Nome⟧" lang="pt-BR"
+<brach-config nome="⟦h .Nome⟧" lang="pt-BR"
   lowii="Você atende a ⟦h .Nome⟧⟦if .Cidade⟧, de ⟦h .Cidade⟧⟦end⟧. Explique como se associar, a mensalidade, as assembleias e os avisos. Nunca peça dados de pagamento.">
 
 <!-- ================= o que a diretoria edita no painel ================= -->
@@ -50,8 +50,8 @@
   <label>Arquivo <input type="file" name="arquivo" required accept="application/pdf,image/*" data-max-mb="10" data-publico></label>
 </conteudo>
 
-<nep>
-⟦template "nep-comum" .⟧
+<brach>
+⟦template "brach-comum" .⟧
   let MENSALIDADE = ⟦.Valor⟧
   let CHAVE_PIX = ⟦s .Pix⟧
   let RECEBEDOR = ⟦s .Nome⟧
@@ -187,7 +187,7 @@
     if r == "/" do return (request.path == "/" and " active") or "" end
     return (starts_with(request.path, r) and " active") or ""
   end
-</nep>
+</brach>
 
 <html lang="pt-BR" class="h-100">
 <head>
@@ -201,10 +201,10 @@
     @media (max-width: 575.98px) { .carteirinha { aspect-ratio: auto; min-height: 15rem; } }
     .carteirinha > :not(.qr) { padding-right: 6rem; }
     .carteirinha .rotulo:first-child { padding-right: 0; }
-    .navbar-brand .marca { display: inline-grid; place-items: center; width: 2rem; height: 2rem; border-radius: .5rem; background: var(--nep-cor); margin-right: .5rem; }
+    .navbar-brand .marca { display: inline-grid; place-items: center; width: 2rem; height: 2rem; border-radius: .5rem; background: var(--brach-cor); margin-right: .5rem; }
     .hero { background: linear-gradient(120deg, rgba(10, 20, 18, .88), rgba(⟦.Rgb⟧, .72)), url('⟦img "mapa.jpg"⟧') center/cover; }
     .min-w-0 { min-width: 0; }
-    .data-box { min-width: 4.25rem; border-radius: .75rem; background: rgba(⟦.Rgb⟧, .1); color: var(--nep-cor); text-align: center; padding: .5rem .25rem; line-height: 1.1; }
+    .data-box { min-width: 4.25rem; border-radius: .75rem; background: rgba(⟦.Rgb⟧, .1); color: var(--brach-cor); text-align: center; padding: .5rem .25rem; line-height: 1.1; }
     .data-box b { display: block; font-size: 1.6rem; }
     .data-box small { text-transform: uppercase; font-weight: 700; font-size: .72rem; letter-spacing: .08em; }
     .carteirinha { position: relative; width: 100%; max-width: 26rem; aspect-ratio: 1.586; border-radius: 1.1rem; padding: 1.4rem 1.5rem; color: #fff; overflow: hidden;
@@ -219,10 +219,10 @@
     .selo.Aberta { background: #fff3cd; color: #7a5b00; } .selo.Informada { background: #cfe2ff; color: #0a3d91; }
     .selo.Paga, .selo.Ativo { background: #d1e7dd; color: #0f5132; } .selo.Isenta { background: #e2e3e5; color: #41464b; }
     .selo.Pendente { background: #fff3cd; color: #7a5b00; } .selo.Suspenso, .selo.Desligado { background: #f8d7da; color: #842029; }
-    details.pix > summary { cursor: pointer; font-weight: 700; color: var(--nep-cor); }
+    details.pix > summary { cursor: pointer; font-weight: 700; color: var(--brach-cor); }
     footer a { color: #dee2e6; }
     .barra { height: .6rem; border-radius: 999px; background: #e9ecef; overflow: hidden; }
-    .barra > span { display: block; height: 100%; background: var(--nep-cor); }
+    .barra > span { display: block; height: 100%; background: var(--brach-cor); }
   </style>
 </head>
 <body class="d-flex flex-column h-100">
@@ -353,17 +353,17 @@
 
   <!-- ================= Área do sócio ================= -->
   <page route="/socio/:codigo" title="Área do sócio" noindex>
-    <nep>
+    <brach>
       let s = socio_por_codigo(params.codigo)
       if not s do not_found() end
       gerar_mensalidades(s)
       let ms = mensalidades_de(s)
       let abertas = ms |> filter(fn(m) do m.status == "Aberta" end)
       let verificar = default(request.site, "") + "/verificar/" + s.codigo
-    </nep>
+    </brach>
     <section class="py-5"><div class="container px-4 px-lg-5">
-      <if test="request.query.novo"><div class="nep-ok">Ficha recebida! <b>Guarde este link</b>: é a sua área de sócio. Quando a diretoria aprovar, a carteirinha e o Pix aparecem aqui.</div></if>
-      <if test="request.query.informado"><div class="nep-ok">Obrigado! A tesouraria vai conferir o Pix e dar baixa.</div></if>
+      <if test="request.query.novo"><div class="brach-ok">Ficha recebida! <b>Guarde este link</b>: é a sua área de sócio. Quando a diretoria aprovar, a carteirinha e o Pix aparecem aqui.</div></if>
+      <if test="request.query.informado"><div class="brach-ok">Obrigado! A tesouraria vai conferir o Pix e dar baixa.</div></if>
       <div class="row gx-5">
         <div class="col-lg-5 mb-5">
           <h1 class="fw-bolder h2 mb-1">Olá, {{ first(split(s.nome, ' ')) }}!</h1>
@@ -416,7 +416,7 @@
   </page>
 
   <page route="/verificar/:codigo" title="Verificar carteirinha" noindex>
-    <nep>let s = socio_por_codigo(params.codigo)</nep>
+    <brach>let s = socio_por_codigo(params.codigo)</brach>
     <section class="py-5"><div class="container px-4 px-lg-5 my-4 text-center">
       <if test="s and s.status == 'Ativo'">
         <div class="display-1 text-success">⟦icone "shield-check"⟧</div>
@@ -459,10 +459,10 @@
   </page>
 
   <page route="/assembleias/:slug" conteudo="assembleias">
-    <nep>
+    <brach>
       let a = preparar_assembleia(item)
       let confirmados = len(db.where("presencas", "assembleia", a.slug))
-    </nep>
+    </brach>
     <section class="py-5"><div class="container px-4 px-lg-5 my-3"><div class="row justify-content-center"><div class="col-lg-8">
       <a class="small text-decoration-none" href="{{ url('/assembleias') }}">← Assembleias</a>
       <h1 class="fw-bolder mt-2">{{ a.titulo }}</h1>
@@ -496,7 +496,7 @@
     </div></div></div></section>
   </page>
   <page route="/avisos/:slug" conteudo="avisos">
-    <nep>let p = preparar(item)</nep>
+    <brach>let p = preparar(item)</brach>
     <section class="py-5"><div class="container px-4 px-lg-5 my-3"><div class="row justify-content-center"><div class="col-lg-8">
       <a class="small text-decoration-none" href="{{ url('/avisos') }}">← Avisos</a>
       <h1 class="fw-bolder mt-2">{{ p.titulo }}</h1>
@@ -507,7 +507,7 @@
 
   <!-- ================= Transparência ================= -->
   <page route="/transparencia" title="Transparência">
-    <nep>
+    <brach>
       let meses = []
       let ano = int(date(now(), "Y"))
       let mes = int(date(now(), "m"))
@@ -523,7 +523,7 @@
       let maior = 1
       for m in meses do maior = max(maior, m.total) end
       let docs = db.all("documentos")
-    </nep>
+    </brach>
     <section class="py-5"><div class="container px-4 px-lg-5 my-3">
       <h1 class="fw-bolder">Transparência</h1>
       <p class="lead text-muted" editavel="transparencia.texto">O que a associação arrecada com as mensalidades, mês a mês, e os documentos oficiais.</p>
@@ -551,18 +551,18 @@
 
   <!-- ================= Tesouraria (só diretoria) ================= -->
   <page route="/tesouraria" title="Tesouraria" noindex>
-    <nep>
+    <brach>
       if not admin do redirect(url("/_admin/login")) end
       let socios = db.all("socios") |> sort_by("nome")
       let informadas = db.where("mensalidades", "status", "Informada")
       let pendentes = db.where("socios", "status", "Pendente")
       for s in socios do gerar_mensalidades(s) end
       let em_aberto = db.where("mensalidades", "status", "Aberta")
-    </nep>
+    </brach>
     <section class="py-5"><div class="container px-4 px-lg-5">
       <h1 class="fw-bolder">Tesouraria</h1>
       <p class="text-muted">Só quem está logado no painel vê esta página. Para aprovar sócios e editar valores, use o <a href="{{ url('/_admin') }}">painel</a>.</p>
-      <if test="request.query.ok"><div class="nep-ok">Pagamento confirmado.</div></if>
+      <if test="request.query.ok"><div class="brach-ok">Pagamento confirmado.</div></if>
       <div class="row g-4 my-2 text-center">
         <div class="col-6 col-md-3"><div class="bg-light rounded-3 p-3"><div class="h3 fw-bolder mb-0">{{ ativos }}</div><small class="text-muted">ativos</small></div></div>
         <div class="col-6 col-md-3"><div class="bg-light rounded-3 p-3"><div class="h3 fw-bolder mb-0">{{ len(pendentes) }}</div><small class="text-muted">fichas para aprovar</small></div></div>
@@ -613,7 +613,7 @@
     </div>
     <div class="d-flex flex-wrap justify-content-between gap-2 border-top border-secondary pt-4 small">
       <span class="text-white">© ⟦h .Nome⟧ ⟦.Ano⟧</span>
-      <span class="text-white-50"><a href="{{ url('/_admin') }}">Painel</a> · Feito com Nepenthes · tema Modern Business (Start Bootstrap, MIT)</span>
+      <span class="text-white-50"><a href="{{ url('/_admin') }}">Painel</a> · Feito com Brachidium · tema Modern Business (Start Bootstrap, MIT)</span>
     </div>
   </div>
 </footer>

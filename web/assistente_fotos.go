@@ -192,7 +192,7 @@ func (s *Server) gravarImagem(img image.Image, logo bool, nomeOriginal string) (
 		legenda = "" // nomes de câmera não viram legenda
 	}
 	legenda = strings.NewReplacer("-", " ", "_", " ").Replace(legenda)
-	return gerador.Foto{URL: "/_nep/arquivo/" + nome, Nome: nome, Tipo: tipo, Tamanho: int64(out.Len()), Legenda: legenda, Album: "Fotos"}, nil
+	return gerador.Foto{URL: "/_brach/arquivo/" + nome, Nome: nome, Tipo: tipo, Tamanho: int64(out.Len()), Legenda: legenda, Album: "Fotos"}, nil
 }
 
 // assistenteFotos: POST multipart com "logo" e/ou "fotos"; DELETE ?id=…

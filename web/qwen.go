@@ -2,7 +2,7 @@ package web
 
 // IA com Qwen: um cliente para a API de chat compatível com a da OpenAI
 // (Qwen na nuvem da Alibaba, DashScope, ou Qwen rodando no seu servidor com
-// Ollama/vLLM) e os frameworks com nomes de espécies de Nepenthes:
+// Ollama/vLLM) e os frameworks com nomes de espécies de Brachidium:
 //
 //   rajah          (a maior jarra)        escreve: rascunhos, resumos, descrições para buscadores
 //   lowii          (a "privada" dos musaranhos, que conversa com eles) atendente do site: responde visitantes com o conteúdo do site
@@ -10,8 +10,8 @@ package web
 //   villosa        (do monte Kinabalu, entre dois mundos) traduz
 //   truncata       (boca larga, filtra tudo) modera comentários e textos
 //
-// A chave fica no painel (IA) ou nas variáveis NEP_IA_URL, NEP_IA_CHAVE e
-// NEP_IA_MODELO. Sem IA configurada, as funções devolvem nil e o site segue.
+// A chave fica no painel (IA) ou nas variáveis BRACH_IA_URL, BRACH_IA_CHAVE e
+// BRACH_IA_MODELO. Sem IA configurada, as funções devolvem nil e o site segue.
 
 import (
 	"bytes"
@@ -52,7 +52,7 @@ type iaConf struct {
 func (s *Server) iaConf() iaConf {
 	var c iaConf
 	_ = json.Unmarshal([]byte(s.Store.Meta(iaMeta)), &c)
-	for k, p := range map[string]*string{"NEP_IA_URL": &c.URL, "NEP_IA_CHAVE": &c.Chave, "NEP_IA_MODELO": &c.Modelo} {
+	for k, p := range map[string]*string{"BRACH_IA_URL": &c.URL, "BRACH_IA_CHAVE": &c.Chave, "BRACH_IA_MODELO": &c.Modelo} {
 		if v := os.Getenv(k); v != "" {
 			*p = v
 		}
@@ -103,7 +103,7 @@ var thinkRe = regexp.MustCompile(`(?s)<think>.*?</think>`)
 var errNoIA = errors.New("a IA não está configurada (painel > IA)")
 
 // chat manda as mensagens para o Qwen e devolve a resposta em texto.
-// Sem IA no painel, usa a IA do Nepenthes (Granite) se estiver baixada neste
+// Sem IA no painel, usa a IA do Brachidium (Granite) se estiver baixada neste
 // computador/VPS; no CGI não, porque o modelo não cabe na hospedagem.
 func (s *Server) chat(who string, msgs []iaMsg, maxTokens int, temp float64) (string, error) {
 	c := s.iaConf()
@@ -117,12 +117,12 @@ func (s *Server) chat(who string, msgs []iaMsg, maxTokens int, temp float64) (st
 		if err != nil {
 			return "", err
 		}
-		return s.chatCom(iaConf{URL: u, Modelo: "granite"}, 3*time.Minute, nil, who+" (IA do Nepenthes)", msgs, maxTokens, temp)
+		return s.chatCom(iaConf{URL: u, Modelo: "granite"}, 3*time.Minute, nil, who+" (IA do Brachidium)", msgs, maxTokens, temp)
 	}
 	return s.chatCom(c, iaTimeout, nil, who, msgs, maxTokens, temp)
 }
 
-// iaPronta: há IA para ia(), rajah, villosa...: a do painel ou a do Nepenthes.
+// iaPronta: há IA para ia(), rajah, villosa...: a do painel ou a do Brachidium.
 func (s *Server) iaPronta() bool {
 	return s.iaConf().ready() || (!s.opt.CGI && localPronta())
 }
@@ -377,7 +377,7 @@ func (s *Server) iaModules(rq *request, def func(string, func([]lang.Value) (lan
 		if title == "" {
 			title = "Tire suas dúvidas"
 		}
-		return lang.HTML(lowiiWidget(s.url("/_nep/lowii"), rq.sess.CSRF, title)), nil
+		return lang.HTML(lowiiWidget(s.url("/_brach/lowii"), rq.sess.CSRF, title)), nil
 	})
 }
 
@@ -404,26 +404,26 @@ func (s *Server) moderate(text string) (bool, string, error) {
 
 func lowiiWidget(endpoint, csrf, title string) string {
 	e := html.EscapeString
-	return `<div class="nep-lowii" data-url="` + e(endpoint) + `" data-csrf="` + e(csrf) + `">` +
-		`<button type="button" class="nep-lowii-abrir" aria-expanded="false">💬 ` + e(title) + `</button>` +
-		`<div class="nep-lowii-janela" hidden><div class="nep-lowii-topo">` + e(title) + `<button type="button" class="nep-lowii-fechar" aria-label="Fechar">×</button></div>` +
-		`<div class="nep-lowii-msgs" aria-live="polite"></div>` +
-		`<form class="nep-lowii-form"><input name="p" maxlength="500" placeholder="Escreva sua pergunta" autocomplete="off" required><button>Enviar</button></form></div></div>` +
-		`<style>.nep-lowii{position:fixed;right:16px;bottom:16px;z-index:60;font:15px/1.45 system-ui,sans-serif}.nep-lowii-abrir{background:#1f2a2e;color:#fff;border:0;border-radius:999px;padding:12px 18px;font:inherit;font-weight:600;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.2)}` +
-		`.nep-lowii-janela{position:absolute;right:0;bottom:56px;width:min(360px,calc(100vw - 32px));background:#fff;color:#1f2a2e;border-radius:16px;box-shadow:0 18px 50px rgba(0,0,0,.25);overflow:hidden;display:flex;flex-direction:column;max-height:min(520px,70vh)}` +
-		`.nep-lowii-janela[hidden]{display:none}.nep-lowii-topo{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;background:#1f2a2e;color:#fff;font-weight:600}.nep-lowii-fechar{background:none;border:0;color:#fff;font-size:22px;cursor:pointer}` +
-		`.nep-lowii-msgs{padding:12px;overflow:auto;display:grid;gap:8px;flex:1}.nep-lowii-msgs p{margin:0;padding:8px 11px;border-radius:12px;background:#f1f4f3;white-space:pre-wrap}.nep-lowii-msgs p.eu{background:#1f2a2e;color:#fff;justify-self:end}.nep-lowii-msgs a{color:inherit}` +
-		`.nep-lowii-form{display:flex;gap:6px;padding:10px;border-top:1px solid #e3e8e6}.nep-lowii-form input{flex:1;font:inherit;padding:9px 10px;border:1px solid #d3dad7;border-radius:10px}.nep-lowii-form button{font:inherit;border:0;border-radius:10px;background:#1f2a2e;color:#fff;padding:0 14px}</style>` +
-		`<script>(function(){var w=document.currentScript.previousElementSibling.previousElementSibling,h=[],j=w.querySelector('.nep-lowii-janela'),m=w.querySelector('.nep-lowii-msgs'),f=w.querySelector('form'),ab=w.querySelector('.nep-lowii-abrir');` +
+	return `<div class="brach-lowii" data-url="` + e(endpoint) + `" data-csrf="` + e(csrf) + `">` +
+		`<button type="button" class="brach-lowii-abrir" aria-expanded="false">💬 ` + e(title) + `</button>` +
+		`<div class="brach-lowii-janela" hidden><div class="brach-lowii-topo">` + e(title) + `<button type="button" class="brach-lowii-fechar" aria-label="Fechar">×</button></div>` +
+		`<div class="brach-lowii-msgs" aria-live="polite"></div>` +
+		`<form class="brach-lowii-form"><input name="p" maxlength="500" placeholder="Escreva sua pergunta" autocomplete="off" required><button>Enviar</button></form></div></div>` +
+		`<style>.brach-lowii{position:fixed;right:16px;bottom:16px;z-index:60;font:15px/1.45 system-ui,sans-serif}.brach-lowii-abrir{background:#1f2a2e;color:#fff;border:0;border-radius:999px;padding:12px 18px;font:inherit;font-weight:600;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.2)}` +
+		`.brach-lowii-janela{position:absolute;right:0;bottom:56px;width:min(360px,calc(100vw - 32px));background:#fff;color:#1f2a2e;border-radius:16px;box-shadow:0 18px 50px rgba(0,0,0,.25);overflow:hidden;display:flex;flex-direction:column;max-height:min(520px,70vh)}` +
+		`.brach-lowii-janela[hidden]{display:none}.brach-lowii-topo{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;background:#1f2a2e;color:#fff;font-weight:600}.brach-lowii-fechar{background:none;border:0;color:#fff;font-size:22px;cursor:pointer}` +
+		`.brach-lowii-msgs{padding:12px;overflow:auto;display:grid;gap:8px;flex:1}.brach-lowii-msgs p{margin:0;padding:8px 11px;border-radius:12px;background:#f1f4f9;white-space:pre-wrap}.brach-lowii-msgs p.eu{background:#1f2a2e;color:#fff;justify-self:end}.brach-lowii-msgs a{color:inherit}` +
+		`.brach-lowii-form{display:flex;gap:6px;padding:10px;border-top:1px solid #e3e8e6}.brach-lowii-form input{flex:1;font:inherit;padding:9px 10px;border:1px solid #d3dad7;border-radius:10px}.brach-lowii-form button{font:inherit;border:0;border-radius:10px;background:#1f2a2e;color:#fff;padding:0 14px}</style>` +
+		`<script>(function(){var w=document.currentScript.previousElementSibling.previousElementSibling,h=[],j=w.querySelector('.brach-lowii-janela'),m=w.querySelector('.brach-lowii-msgs'),f=w.querySelector('form'),ab=w.querySelector('.brach-lowii-abrir');` +
 		`function say(t,eu,links){var p=document.createElement('p');p.textContent=t;if(eu)p.className='eu';(links||[]).forEach(function(l){var a=document.createElement('a');a.href=l.url;a.textContent='→ '+l.titulo;p.appendChild(document.createElement('br'));p.appendChild(a)});m.appendChild(p);m.scrollTop=m.scrollHeight}` +
-		`function tog(o){j.hidden=!o;ab.setAttribute('aria-expanded',o);if(o)f.p.focus()}ab.onclick=function(){tog(j.hidden)};w.querySelector('.nep-lowii-fechar').onclick=function(){tog(false)};` +
+		`function tog(o){j.hidden=!o;ab.setAttribute('aria-expanded',o);if(o)f.p.focus()}ab.onclick=function(){tog(j.hidden)};w.querySelector('.brach-lowii-fechar').onclick=function(){tog(false)};` +
 		`f.onsubmit=function(e){e.preventDefault();var q=f.p.value.trim();if(!q)return;say(q,true);f.p.value='';f.querySelector('button').disabled=true;` +
-		`fetch(w.dataset.url,{method:'POST',headers:{'Content-Type':'application/json','X-Nep-Csrf':w.dataset.csrf},credentials:'same-origin',body:JSON.stringify({pergunta:q,historico:h.slice(-6)})})` +
+		`fetch(w.dataset.url,{method:'POST',headers:{'Content-Type':'application/json','X-Brach-Csrf':w.dataset.csrf},credentials:'same-origin',body:JSON.stringify({pergunta:q,historico:h.slice(-6)})})` +
 		`.then(function(r){return r.json()}).then(function(d){say(d.resposta||d.erro||'Não consegui responder agora.',false,d.links);h.push({p:q,r:d.resposta||''})})` +
 		`.catch(function(){say('Não consegui responder agora.')}).finally(function(){f.querySelector('button').disabled=false})}})();</script>`
 }
 
-// lowii é POST /_nep/lowii: responde com base no conteúdo do site.
+// lowii é POST /_brach/lowii: responde com base no conteúdo do site.
 func (s *Server) lowii(rq *request) {
 	w, r := rq.w, rq.r
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
@@ -433,7 +433,7 @@ func (s *Server) lowii(rq *request) {
 		w.WriteHeader(code)
 		_ = json.NewEncoder(w).Encode(v)
 	}
-	if r.Method != http.MethodPost || !rq.sess.csrfOK(r.Header.Get("X-Nep-Csrf")) {
+	if r.Method != http.MethodPost || !rq.sess.csrfOK(r.Header.Get("X-Brach-Csrf")) {
 		reply(403, map[string]any{"erro": "Recarregue a página e tente de novo."})
 		return
 	}
@@ -521,7 +521,7 @@ func (s *Server) lowii(rq *request) {
 		msgs = append(msgs, iaMsg{"user", clip(h.P, 500)}, iaMsg{"assistant", clip(h.R, 1500)})
 	}
 	msgs = append(msgs, iaMsg{"user", q})
-	// quem responde: a IA do painel; senão a IA do Nepenthes (llama.cpp +
+	// quem responde: a IA do painel; senão a IA do Brachidium (llama.cpp +
 	// Granite) se estiver baixada neste computador/VPS; senão, sem IA, o que a
 	// busca do site achou. Assim todo site tem atendente, até em CGI.
 	var ans string
@@ -534,7 +534,7 @@ func (s *Server) lowii(rq *request) {
 		ctx, cancel := context.WithTimeout(r.Context(), 3*time.Minute)
 		var u string
 		if u, err = ialocal.URL(ctx); err == nil {
-			ans, err = s.chatCom(iaConf{URL: u, Modelo: "granite"}, 3*time.Minute, nil, "lowii (IA do Nepenthes)", msgs, 400, 0.3)
+			ans, err = s.chatCom(iaConf{URL: u, Modelo: "granite"}, 3*time.Minute, nil, "lowii (IA do Brachidium)", msgs, 400, 0.3)
 		}
 		cancel()
 	default:
@@ -673,8 +673,8 @@ func (a *adminPage) iaEditorJS() string {
 	if !a.s.iaConf().ready() {
 		return ""
 	}
-	return `<script>(function(){var tok=document.querySelector('input[name=_nep_csrf]').value,url=` + strconv.Quote(a.base+"/ia/rascunho") + `;
-function go(tipo,src,dst,btn){btn.disabled=true;btn.textContent='Escrevendo…';var fd=new URLSearchParams();fd.set('_nep_csrf',tok);fd.set('tipo',tipo);fd.set('texto',src);
+	return `<script>(function(){var tok=document.querySelector('input[name=_brach_csrf]').value,url=` + strconv.Quote(a.base+"/ia/rascunho") + `;
+function go(tipo,src,dst,btn){btn.disabled=true;btn.textContent='Escrevendo…';var fd=new URLSearchParams();fd.set('_brach_csrf',tok);fd.set('tipo',tipo);fd.set('texto',src);
 fetch(url,{method:'POST',body:fd,credentials:'same-origin'}).then(function(r){return r.json()}).then(function(d){if(d.texto){dst.value=d.texto}else{alert(d.erro||'Não deu.')}}).finally(function(){btn.disabled=false;btn.textContent=btn.dataset.l})}
 var tit=document.querySelector('form.cms input[name=titulo],form.cms input[name=nome]');
 document.querySelectorAll('form.cms textarea:not([data-construtor])').forEach(function(ta){var b=document.createElement('button');b.type='button';b.className='ghost';

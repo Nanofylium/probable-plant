@@ -1,10 +1,10 @@
 package web
 
-// Instagram na tela da tag <nepenthes>: a pessoa manda o zip que o próprio
-// Instagram entrega ("Baixar suas informações", formato JSON) e o Nepenthes
+// Instagram na tela da tag <brachidium>: a pessoa manda o zip que o próprio
+// Instagram entrega ("Baixar suas informações", formato JSON) e o Brachidium
 // usa o perfil, a bio, as legendas e as fotos para montar o site (pacote
 // instagram). Também dá para informar só o @, que vira o link do rodapé, ou
-// mandar prints (capturas de tela) do perfil ou de posts: o Nepenthes acha as
+// mandar prints (capturas de tela) do perfil ou de posts: o Brachidium acha as
 // fotos dentro de cada print e recorta (instagram.Recortar).
 
 import (
@@ -136,7 +136,7 @@ func (s *Server) assistenteInstagram(rq *request) {
 				semFoto++
 			}
 		case "zip":
-			f, err := os.CreateTemp("", "nep-instagram-*.zip")
+			f, err := os.CreateTemp("", "brach-instagram-*.zip")
 			if err != nil {
 				http.Error(w, err.Error(), http.StatusInternalServerError)
 				return
@@ -233,7 +233,7 @@ recortes:
 		if err := os.WriteFile(filepath.Join(dir, nome), out.Bytes(), 0o640); err != nil {
 			return n, err
 		}
-		d.Fotos = append(d.Fotos, gerador.Foto{URL: "/_nep/arquivo/" + nome, Nome: fmt.Sprintf("print-%d.jpg", len(d.Fotos)+1),
+		d.Fotos = append(d.Fotos, gerador.Foto{URL: "/_brach/arquivo/" + nome, Nome: fmt.Sprintf("print-%d.jpg", len(d.Fotos)+1),
 			Tipo: "image/jpeg", Tamanho: int64(out.Len())})
 		n++
 	}
@@ -368,7 +368,7 @@ func (s *Server) instaCopiar(abrir func(string) (io.ReadCloser, int64, error), c
 	if i := strings.IndexAny(base, "?#"); i >= 0 {
 		base = base[:i]
 	}
-	return gerador.Foto{URL: "/_nep/arquivo/" + nome, Nome: base, Tipo: tipo, Tamanho: int64(len(b))}, nil
+	return gerador.Foto{URL: "/_brach/arquivo/" + nome, Nome: base, Tipo: tipo, Tamanho: int64(len(b))}, nil
 }
 
 // ---------- Entrar com Instagram (API oficial) ----------
@@ -383,16 +383,16 @@ type instaApp struct {
 	Segredo string `json:"segredo"`
 }
 
-// instaAppConf: o app Meta do dono do Nepenthes (painel do app > Instagram >
-// API setup with Instagram login). Vem da tela ou de NEP_INSTA_APP_ID e
-// NEP_INSTA_SEGREDO. O segredo nunca volta para o navegador.
+// instaAppConf: o app Meta do dono do Brachidium (painel do app > Instagram >
+// API setup with Instagram login). Vem da tela ou de BRACH_INSTA_APP_ID e
+// BRACH_INSTA_SEGREDO. O segredo nunca volta para o navegador.
 func (s *Server) instaAppConf() instaApp {
 	var a instaApp
 	_ = json.Unmarshal([]byte(s.Store.Meta(instaAppMeta)), &a)
-	if v := os.Getenv("NEP_INSTA_APP_ID"); v != "" {
+	if v := os.Getenv("BRACH_INSTA_APP_ID"); v != "" {
 		a.ID = v
 	}
-	if v := os.Getenv("NEP_INSTA_SEGREDO"); v != "" {
+	if v := os.Getenv("BRACH_INSTA_SEGREDO"); v != "" {
 		a.Segredo = v
 	}
 	return a
@@ -404,7 +404,7 @@ func (s *Server) instaVolta(r *http.Request) string {
 	if r.TLS != nil || strings.EqualFold(r.Header.Get("X-Forwarded-Proto"), "https") {
 		esquema = "https"
 	}
-	return esquema + "://" + r.Host + s.url("/_nep/assistente/instagram/volta")
+	return esquema + "://" + r.Host + s.url("/_brach/assistente/instagram/volta")
 }
 
 func (s *Server) instaAppEstado(r *http.Request) map[string]any {

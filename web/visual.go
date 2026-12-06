@@ -1,9 +1,9 @@
 package web
 
-// Visuais: famílias de aparência que vão por cima do tema Nepenthes e mudam a
+// Visuais: famílias de aparência que vão por cima do tema Brachidium e mudam a
 // estrutura do site (cabeçalho, capa, cartões, botões, rodapé), não só a cor.
-// <nep-config visual="noturno"> liga um deles. Cada um traz suas fontes
-// (Fontsource, SIL OFL 1.1, servidas pelo próprio nep: nada de Google Fonts).
+// <brach-config visual="noturno"> liga um deles. Cada um traz suas fontes
+// (Fontsource, SIL OFL 1.1, servidas pelo próprio brach: nada de Google Fonts).
 
 import (
 	"crypto/sha256"
@@ -54,7 +54,7 @@ func (s *Server) visualTag(cfg map[string]string) string {
 	if n == "" || !visualExiste(n) {
 		return ""
 	}
-	return `<link rel="stylesheet" href="` + html.EscapeString(s.opt.Base) + `/_nep/visual/` + n + `.css?v=` + visualVersao + `">`
+	return `<link rel="stylesheet" href="` + html.EscapeString(s.opt.Base) + `/_brach/visual/` + n + `.css?v=` + visualVersao + `">`
 }
 
 func (s *Server) serveVisual(w http.ResponseWriter, r *http.Request, nome string) {
@@ -66,7 +66,7 @@ func (s *Server) serveVisual(w http.ResponseWriter, r *http.Request, nome string
 			http.NotFound(w, r)
 			return
 		}
-		css := strings.ReplaceAll(string(b), "{{fontes}}", s.opt.Base+"/_nep/fontes")
+		css := strings.ReplaceAll(string(b), "{{fontes}}", s.opt.Base+"/_brach/fontes")
 		w.Header().Set("Content-Type", "text/css; charset=utf-8")
 		w.Header().Set("Cache-Control", "public, max-age=31536000, immutable")
 		http.ServeContent(w, r, "", time.Time{}, strings.NewReader(css))

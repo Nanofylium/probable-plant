@@ -1,19 +1,19 @@
-// Package ialocal é a IA própria do Nepenthes: roda no computador (ou no
+// Package ialocal é a IA própria do Brachidium: roda no computador (ou no
 // servidor) de quem usa, sem placa de vídeo, sem navegador e sem chave.
 //
 //   - motor: llama.cpp (github.com/ggml-org/llama.cpp, licença MIT), o
-//     programa llama-server, que fala a mesma API de chat que o resto do nep;
+//     programa llama-server, que fala a mesma API de chat que o resto do brach;
 //   - modelo: IBM Granite 3.3 2B Instruct (licença Apache 2.0), 1,5 GB.
 //
-// No Windows (amd64) o motor vai dentro do próprio Nepenthes.exe: é um
+// No Windows (amd64) o motor vai dentro do próprio Brachidium.exe: é um
 // llama-server compilado com MinGW e ligado de forma estática, que não
 // depende do "Visual C++ Redistributable" (sem ele, o pacote oficial do
 // llama.cpp para Windows nem abre). Ele é posto na pasta da IA na primeira vez
-// que o Nepenthes abre (Instalar). Nos outros sistemas, na primeira vez que
-// alguém pede, o nep baixa o motor do seu sistema e o modelo dos Releases do probable-plant
+// que o Brachidium abre (Instalar). Nos outros sistemas, na primeira vez que
+// alguém pede, o brach baixa o motor do seu sistema e o modelo dos Releases do probable-plant
 // (ou, se lá não estiver, das fontes originais: GitHub do llama.cpp e Hugging
 // Face da IBM), confere o SHA-256 de cada arquivo e guarda tudo em
-// <pasta de cache>/nepenthes/ia (ou em NEP_IA_LOCAL). Depois roda sem internet.
+// <pasta de cache>/brachidium/ia (ou em BRACH_IA_LOCAL). Depois roda sem internet.
 package ialocal
 
 import (
@@ -25,6 +25,7 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
+	"github.com/Nanofylium/probable-plant/legado"
 	"io"
 	"net"
 	"net/http"
@@ -44,7 +45,7 @@ const (
 	modeloSHA     = "ac71e9e32c0bea919b409c5918f69ca74339854b0319c5065e4e9fb6d95c4852"
 	modeloTamanho = 1545303328
 
-	// Espelho: os mesmos arquivos, nos Releases do próprio Nepenthes.
+	// Espelho: os mesmos arquivos, nos Releases do próprio Brachidium.
 	Espelho    = "https://github.com/Nanofylium/probable-plant/releases/download/ia-1/"
 	origMotor  = "https://github.com/ggml-org/llama.cpp/releases/download/" + Versao + "/"
 	origModelo = "https://huggingface.co/ibm-granite/granite-3.3-2b-instruct-GGUF/resolve/main/"
@@ -105,7 +106,7 @@ func prepararMotor() error {
 	return nil
 }
 
-// Instalar deixa a IA pronta assim que o Nepenthes abre: o motor (embutido)
+// Instalar deixa a IA pronta assim que o Brachidium abre: o motor (embutido)
 // na hora e o modelo baixando em segundo plano, uma vez só.
 func Instalar() {
 	if err := prepararMotor(); err != nil {
@@ -117,14 +118,14 @@ func Instalar() {
 
 // Pasta onde motor e modelo ficam guardados.
 func Pasta() string {
-	if d := os.Getenv("NEP_IA_LOCAL"); d != "" {
+	if d := os.Getenv("BRACH_IA_LOCAL"); d != "" {
 		return d
 	}
 	d, err := os.UserCacheDir()
 	if err != nil {
 		d = os.TempDir()
 	}
-	return filepath.Join(d, "nepenthes", "ia")
+	return filepath.Join(legado.MoverPasta(d, "{}"), "ia")
 }
 
 // Estado é o que a tela mostra.
@@ -151,7 +152,7 @@ var motorEmbutido []byte
 
 func dirMotor() string {
 	if len(motorEmbutido) > 0 {
-		return filepath.Join(Pasta(), "motor-"+Versao+"-nep")
+		return filepath.Join(Pasta(), "motor-"+Versao+"-brach")
 	}
 	return filepath.Join(Pasta(), "llama-"+Versao)
 }
@@ -216,7 +217,7 @@ func Baixar() {
 	}()
 }
 
-// BaixarAgora baixa e espera (para o comando `nep ia baixar`).
+// BaixarAgora baixa e espera (para o comando `brach ia baixar`).
 func BaixarAgora(progresso func(baixado, total int64)) error {
 	m, ok := motores[runtime.GOOS+"/"+runtime.GOARCH]
 	if !ok && len(motorEmbutido) == 0 {
@@ -468,7 +469,7 @@ func URL(ctx context.Context) (string, error) {
 	}
 	if !instalado() {
 		mu.Unlock()
-		return "", errors.New("a IA do Nepenthes ainda não foi baixada")
+		return "", errors.New("a IA do Brachidium ainda não foi baixada")
 	}
 	ligando = make(chan struct{})
 	est.Fase = "ligando"
@@ -540,7 +541,7 @@ func ligar(ctx context.Context) (string, *exec.Cmd, chan struct{}, error) {
 	}
 }
 
-// Parar desliga o llama-server (o nep chama ao sair).
+// Parar desliga o llama-server (o brach chama ao sair).
 func Parar() {
 	mu.Lock()
 	defer mu.Unlock()

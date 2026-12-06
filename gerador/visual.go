@@ -5,11 +5,11 @@ import (
 	"math/rand"
 )
 
-// Visuais: as famílias de aparência que o nep serve (web/assets/visuais). Cada
+// Visuais: as famílias de aparência que o brach serve (web/assets/visuais). Cada
 // uma muda a estrutura do site (cabeçalho, capa, cartões, botões, rodapé) e
 // traz suas fontes.
 var Visuais = []struct{ ID, Nome, Descricao string }{
-	{"nepenthes", "Nepenthes", "o clássico: capa dividida, cartões arredondados"},
+	{"brachidium", "Brachidium", "o clássico: capa dividida, cartões arredondados"},
 	{"editorial", "Editorial", "jeito de revista: marca grande no centro, serifa itálica, fios"},
 	{"noturno", "Noturno", "escuro, com brilho da cor do site e cartões de vidro"},
 	{"vitrine", "Vitrine", "capa de ponta a ponta com a foto ao fundo, títulos altos"},
@@ -31,23 +31,23 @@ var chavesVisual = []struct {
 	{"minimo", []string{"minimalist", "minimo", "clean", "limpo", "sobrio", "discreto", "simples"}},
 	{"suave", []string{"divertid", "infantil", "fofo", "alegre", "colorid", "delicad", "acolhedor", "leve$"}},
 	{"vitrine", []string{"impactant", "impacto", "marcante", "chamativ", "energia", "esportiv", "forte$"}},
-	{"nepenthes", []string{"moderno", "profissional", "corporativ"}},
+	{"brachidium", []string{"moderno", "profissional", "corporativ"}},
 }
 
 // os visuais que combinam com cada ramo (o sorteio escolhe entre eles)
 var visuaisDoRamo = map[string][]string{
-	"restaurante": {"editorial", "suave", "vitrine", "luxo", "nepenthes"},
-	"hotel":       {"luxo", "editorial", "vitrine", "nepenthes"},
+	"restaurante": {"editorial", "suave", "vitrine", "luxo", "brachidium"},
+	"hotel":       {"luxo", "editorial", "vitrine", "brachidium"},
 	"beleza":      {"luxo", "suave", "editorial", "minimo"},
-	"saude":       {"nepenthes", "minimo", "suave"},
-	"veterinaria": {"suave", "nepenthes", "brutal"},
-	"escola":      {"suave", "nepenthes", "brutal", "minimo"},
+	"saude":       {"brachidium", "minimo", "suave"},
+	"veterinaria": {"suave", "brachidium", "brutal"},
+	"escola":      {"suave", "brachidium", "brutal", "minimo"},
 	"academia":    {"vitrine", "noturno", "brutal"},
-	"advocacia":   {"luxo", "editorial", "minimo", "nepenthes"},
-	"tecnologia":  {"noturno", "minimo", "brutal", "nepenthes"},
+	"advocacia":   {"luxo", "editorial", "minimo", "brachidium"},
+	"tecnologia":  {"noturno", "minimo", "brutal", "brachidium"},
 	"loja":        {"minimo", "vitrine", "brutal", "suave", "luxo"},
-	"associacao":  {"nepenthes", "editorial", "suave"},
-	"comunidade":  {"minimo", "nepenthes", "noturno"},
+	"associacao":  {"brachidium", "editorial", "suave"},
+	"comunidade":  {"minimo", "brachidium", "noturno"},
 }
 
 // VisualValido diz se o nome é de um visual conhecido.

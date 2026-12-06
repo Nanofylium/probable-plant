@@ -82,7 +82,7 @@ func (s *Server) admin(rq *request) error {
 			r.Body = http.MaxBytesReader(w, r.Body, 1<<20)
 			err = r.ParseForm()
 		}
-		if err != nil || !rq.sess.csrfOK(r.PostForm.Get("_nep_csrf")) {
+		if err != nil || !rq.sess.csrfOK(r.PostForm.Get("_brach_csrf")) {
 			s.simple(rq, 400, "Sessão expirada", `<p>Volte e tente de novo.</p>`)
 			return nil
 		}
@@ -223,7 +223,7 @@ type adminPage struct {
 func esc(s string) string { return html.EscapeString(s) }
 
 func (a *adminPage) tok() string {
-	return `<input type="hidden" name="_nep_csrf" value="` + a.rq.sess.CSRF + `">`
+	return `<input type="hidden" name="_brach_csrf" value="` + a.rq.sess.CSRF + `">`
 }
 
 func (a *adminPage) out(title, body string, nav bool) error {

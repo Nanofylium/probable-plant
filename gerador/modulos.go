@@ -884,7 +884,7 @@ func (g *ger) rodape() string {
     </div>
     <div class="base">
       <span editavel="rodape.base">© «ano» «nome»«cidade». Todos os direitos reservados.</span>
-      <span>Feito com Nepenthes</span>
+      <span>Feito com Brachidium</span>
     </div>
   </footer>
 `

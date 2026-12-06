@@ -40,7 +40,7 @@ const siteCMS = `<!doctype html>
 
 func newTCCMS(t *testing.T) *tc {
 	dir := t.TempDir()
-	file := filepath.Join(dir, "site.nep.html")
+	file := filepath.Join(dir, "site.brach.html")
 	os.WriteFile(file, []byte(siteCMS), 0o644)
 	s, err := New(Options{SiteFile: file, Log: io.Discard})
 	if err != nil {
@@ -59,7 +59,7 @@ func loginAdmin(c *tc) string {
 	if err != nil {
 		c.t.Fatal(err)
 	}
-	code, _, _ := c.post("/_admin", url.Values{"_nep_csrf": {tok}, "token": {strings.TrimSpace(string(b))}, "senha": {"senha-muito-boa"}, "senha2": {"senha-muito-boa"}})
+	code, _, _ := c.post("/_admin", url.Values{"_brach_csrf": {tok}, "token": {strings.TrimSpace(string(b))}, "senha": {"senha-muito-boa"}, "senha2": {"senha-muito-boa"}})
 	if code != 303 {
 		c.t.Fatalf("instalação do painel: %d", code)
 	}
@@ -72,7 +72,7 @@ func anon(c *tc) *tc {
 }
 
 func TestMarkdown(t *testing.T) {
-	got := Markdown("# Olá *mundo*\n\nTexto com **negrito** e [link](https://ex.com) e [ruim](javascript:alert(1)).\nOutra linha <script>x</script>\n\n- um\n- dois\n\n> citação\n\n```\n<b>código</b>\n```\n\n---\n![foto](/_nep/arquivo/p-x.png)")
+	got := Markdown("# Olá *mundo*\n\nTexto com **negrito** e [link](https://ex.com) e [ruim](javascript:alert(1)).\nOutra linha <script>x</script>\n\n- um\n- dois\n\n> citação\n\n```\n<b>código</b>\n```\n\n---\n![foto](/_brach/arquivo/p-x.png)")
 	for _, w := range []string{
 		"<h2>Olá <em>mundo</em></h2>",
 		"<strong>negrito</strong>",
@@ -83,7 +83,7 @@ func TestMarkdown(t *testing.T) {
 		"<blockquote><p>citação</p></blockquote>",
 		"<pre><code>&lt;b&gt;código&lt;/b&gt;</code></pre>",
 		"<hr>",
-		`<img src="/_nep/arquivo/p-x.png" alt="foto" loading="lazy">`,
+		`<img src="/_brach/arquivo/p-x.png" alt="foto" loading="lazy">`,
 	} {
 		if !strings.Contains(got, w) {
 			t.Errorf("markdown sem %q:\n%s", w, got)
@@ -115,16 +115,16 @@ func TestConteudoNoPainel(t *testing.T) {
 	tok := csrfRe.FindStringSubmatch(body)[1]
 
 	// validação vem das regras do próprio HTML
-	code, body, _ := c.multipart("/_admin/conteudo/editar?c=artigos", map[string]string{"_nep_csrf": tok, "titulo": "", "_publicado": "on"}, nil)
+	code, body, _ := c.multipart("/_admin/conteudo/editar?c=artigos", map[string]string{"_brach_csrf": tok, "titulo": "", "_publicado": "on"}, nil)
 	if code != 200 || !strings.Contains(body, "Preencha o campo") {
 		t.Fatalf("validação: %d", code)
 	}
-	code, _, _ = c.multipart("/_admin/conteudo/editar?c=artigos", map[string]string{"_nep_csrf": tok, "titulo": "Feira de Sábado!", "corpo": "Tem **pastel**.", "destaque": "sim", "secao": "Esporte & lazer", "_publicado": "on"}, map[string][]byte{"capa": pngBytes()})
+	code, _, _ = c.multipart("/_admin/conteudo/editar?c=artigos", map[string]string{"_brach_csrf": tok, "titulo": "Feira de Sábado!", "corpo": "Tem **pastel**.", "destaque": "sim", "secao": "Esporte & lazer", "_publicado": "on"}, map[string][]byte{"capa": pngBytes()})
 	if code != 303 {
 		t.Fatalf("criar artigo: %d", code)
 	}
 	// mesmo título: endereço não repete
-	c.multipart("/_admin/conteudo/editar?c=artigos", map[string]string{"_nep_csrf": tok, "titulo": "Feira de Sábado!", "corpo": "rascunho", "_publicado": ""}, nil)
+	c.multipart("/_admin/conteudo/editar?c=artigos", map[string]string{"_brach_csrf": tok, "titulo": "Feira de Sábado!", "corpo": "rascunho", "_publicado": ""}, nil)
 	rs := srv.Store.All("artigos", 0)
 	if len(rs) != 2 {
 		t.Fatalf("artigos: %d", len(rs))
@@ -148,7 +148,7 @@ func TestConteudoNoPainel(t *testing.T) {
 		t.Fatalf("página do item: %d", code)
 	}
 	must(t, body, "<title>Feira de Sábado!</title>", "<h2>Feira de Sábado!</h2>", "<p>Tem <strong>pastel</strong>.</p>",
-		`<meta name="description" content="Tem pastel.">`, `property="og:image" content="`+c.srv.URL+`/_nep/arquivo/p-`)
+		`<meta name="description" content="Tem pastel.">`, `property="og:image" content="`+c.srv.URL+`/_brach/arquivo/p-`)
 	if code, _, _ := visitante.get("/artigos/nao-existe"); code != 404 {
 		t.Errorf("item inexistente: %d", code)
 	}
@@ -166,7 +166,7 @@ func TestConteudoNoPainel(t *testing.T) {
 	_, body, _ = c.get("/_admin/conteudo/editar?c=artigos&id=" + id)
 	must(t, body, `value="Feira de Sábado!"`, `value="sim" checked`, `<option selected>Esporte &amp; lazer</option>`, "Tem **pastel**.", "Arquivo atual")
 	oldFile := regexp.MustCompile(`p-[0-9a-f]{32}\.png`).FindString(rs[1].Data)
-	code, _, _ = c.multipart("/_admin/conteudo/editar?c=artigos&id="+id, map[string]string{"_nep_csrf": tok, "titulo": "Feira de domingo", "_slug": "feira", "corpo": "x", "_publicado": "on"}, map[string][]byte{"capa": pngBytes()})
+	code, _, _ = c.multipart("/_admin/conteudo/editar?c=artigos&id="+id, map[string]string{"_brach_csrf": tok, "titulo": "Feira de domingo", "_slug": "feira", "corpo": "x", "_publicado": "on"}, map[string][]byte{"capa": pngBytes()})
 	if code != 303 {
 		t.Fatalf("editar: %d", code)
 	}
@@ -184,40 +184,40 @@ func TestTextosEditaveis(t *testing.T) {
 	c := newTCCMS(t)
 	visitante := anon(c)
 	_, body, _ := visitante.get("/")
-	must(t, body, `<h1 data-nep-ed="titulo" data-nep-tipo="texto">Bem-vindo</h1>`, `<div data-nep-ed="sobre" data-nep-tipo="rico"><p>Texto <strong>padrão</strong></p></div>`,
-		`<img data-nep-ed="foto" data-nep-tipo="imagem" src="/padrao.jpg" alt="">`, "sem aviso")
+	must(t, body, `<h1 data-brach-ed="titulo" data-brach-tipo="texto">Bem-vindo</h1>`, `<div data-brach-ed="sobre" data-brach-tipo="rico"><p>Texto <strong>padrão</strong></p></div>`,
+		`<img data-brach-ed="foto" data-brach-tipo="imagem" src="/padrao.jpg" alt="">`, "sem aviso")
 	if strings.Contains(body, "editar.js") {
 		t.Error("visitante não pode receber o editor")
 	}
 	tok := loginAdmin(c)
 	_, body, _ = c.get("/")
-	must(t, body, "/_nep/editar.js", `data-csrf="`)
+	must(t, body, "/_brach/editar.js", `data-csrf="`)
 
 	_, body, _ = c.get("/_admin/textos")
 	must(t, body, `id="ed-titulo"`, ">Bem-vindo</textarea>", "Texto padrão</textarea>", `src="/padrao.jpg"`)
 	tok = csrfRe.FindStringSubmatch(body)[1]
 
 	// edição direto na página (fetch do editar.js)
-	code, js, _ := c.post("/_admin/textos", url.Values{"_nep_csrf": {tok}, "chave": {"titulo"}, "valor": {"Olá <b>vizinho</b>\nsegunda linha"}, "ajax": {"1"}})
+	code, js, _ := c.post("/_admin/textos", url.Values{"_brach_csrf": {tok}, "chave": {"titulo"}, "valor": {"Olá <b>vizinho</b>\nsegunda linha"}, "ajax": {"1"}})
 	var res map[string]string
 	if code != 200 || json.Unmarshal([]byte(js), &res) != nil || res["html"] != "Olá &lt;b&gt;vizinho&lt;/b&gt;<br>\nsegunda linha" {
 		t.Fatalf("ajax: %d %s", code, js)
 	}
-	c.post("/_admin/textos", url.Values{"_nep_csrf": {tok}, "chave": {"sobre"}, "valor": {"Somos **do bairro**."}})
-	if code, _, _ := c.post("/_admin/textos", url.Values{"_nep_csrf": {"x"}, "chave": {"titulo"}, "valor": {"hack"}}); code != 400 {
+	c.post("/_admin/textos", url.Values{"_brach_csrf": {tok}, "chave": {"sobre"}, "valor": {"Somos **do bairro**."}})
+	if code, _, _ := c.post("/_admin/textos", url.Values{"_brach_csrf": {"x"}, "chave": {"titulo"}, "valor": {"hack"}}); code != 400 {
 		t.Errorf("sem csrf: %d", code)
 	}
-	code, _, _ = c.multipart("/_admin/textos", map[string]string{"_nep_csrf": tok, "chave": "foto"}, map[string][]byte{"imagem": pngBytes()})
+	code, _, _ = c.multipart("/_admin/textos", map[string]string{"_brach_csrf": tok, "chave": "foto"}, map[string][]byte{"imagem": pngBytes()})
 	if code != 303 {
 		t.Fatalf("trocar imagem: %d", code)
 	}
 	_, body, _ = visitante.get("/")
-	must(t, body, `data-nep-tipo="texto">Olá &lt;b&gt;vizinho&lt;/b&gt;<br>`, `data-nep-tipo="rico"><p>Somos <strong>do bairro</strong>.</p></div>`, `data-nep-tipo="imagem" src="/_nep/arquivo/p-`)
+	must(t, body, `data-brach-tipo="texto">Olá &lt;b&gt;vizinho&lt;/b&gt;<br>`, `data-brach-tipo="rico"><p>Somos <strong>do bairro</strong>.</p></div>`, `data-brach-tipo="imagem" src="/_brach/arquivo/p-`)
 
 	// voltar ao original
-	c.post("/_admin/textos", url.Values{"_nep_csrf": {tok}, "chave": {"titulo"}, "restaurar": {"1"}})
+	c.post("/_admin/textos", url.Values{"_brach_csrf": {tok}, "chave": {"titulo"}, "restaurar": {"1"}})
 	_, body, _ = visitante.get("/")
-	must(t, body, `data-nep-tipo="texto">Bem-vindo</h1>`)
+	must(t, body, `data-brach-tipo="texto">Bem-vindo</h1>`)
 }
 
 func TestConteudoErros(t *testing.T) {
@@ -231,13 +231,13 @@ func TestConteudoErros(t *testing.T) {
 		`<img editavel="a">`:                                                                   `precisa de src=`,
 		`<p editavel="a">sem fim`:                                                              "<p editavel> aberta na linha 1 não foi fechada",
 	} {
-		_, err := ParseSite("t.nep.html", src)
+		_, err := ParseSite("t.brach.html", src)
 		if err == nil || !strings.Contains(err.Error(), want) {
 			t.Errorf("%s\n  erro: %v\n  quero: %s", src, err, want)
 		}
 	}
 	// tags iguais aninhadas dentro do trecho editável
-	s, err := ParseSite("t.nep.html", `<div editavel="a"><div>x</div><div>y</div></div><p>fim</p>`)
+	s, err := ParseSite("t.brach.html", `<div editavel="a"><div>x</div><div>y</div></div><p>fim</p>`)
 	if err != nil || s.Editable("a") == nil || s.Editable("a").Default != "<div>x</div><div>y</div>" {
 		t.Fatalf("aninhado: %v %+v", err, s)
 	}

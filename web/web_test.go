@@ -17,16 +17,16 @@ import (
 )
 
 const testSite = `<!doctype html>
-<nep-config movimento="true">
+<brach-config movimento="true">
 <data name="itens">[{"nome": "Pão", "preco": 6.5}, {"nome": "Bolo <b>", "preco": 30}]</data>
-<nep>
+<brach>
   let titulo = "Loja"
   fn validar(d) do
     if d.nome == "proibido" do recusar("Nome não permitido.") end
     db.insert("pedidos", {nome: upper(d.nome)})
     return "/obrigado"
   end
-</nep>
+</brach>
 <api route="/api/itens">
   return itens |> map(fn(i) do i.nome end)
 </api>
@@ -43,11 +43,11 @@ const testSite = `<!doctype html>
   <p>{{ raw("<em>ok</em>") }}</p>
 </page>
 <page route="/item/:n" title="Item">
-  <nep>
+  <brach>
     let item = itens[int(params.n)]
     if not item do not_found() end
     page.title = item.nome
-  </nep>
+  </brach>
   <h1>{{ item.nome }}</h1>
 </page>
 <page route="/contato" title="Contato">
@@ -68,7 +68,7 @@ const testSite = `<!doctype html>
 <page route="/ao-vivo" title="Vivo">
   <live><b>{{ db.count("contatos") }}</b></live>
 </page>
-<page route="/laco" title="Laço"><nep>while true do end</nep></page>
+<page route="/laco" title="Laço"><brach>while true do end</brach></page>
 <page route="/erro" title="Erro">
   <p>
     {{ nada.campo }}
@@ -89,7 +89,7 @@ type tc struct {
 func newTC(t *testing.T, dev bool) *tc {
 	t.Helper()
 	dir := t.TempDir()
-	file := filepath.Join(dir, "site.nep.html")
+	file := filepath.Join(dir, "site.brach.html")
 	if err := os.WriteFile(file, []byte(testSite), 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -126,7 +126,7 @@ func (c *tc) post(path string, v url.Values) (int, string, http.Header) {
 	return r.StatusCode, string(b), r.Header
 }
 
-var csrfRe = regexp.MustCompile(`name="_nep_csrf" value="([0-9a-f]+)"`)
+var csrfRe = regexp.MustCompile(`name="_brach_csrf" value="([0-9a-f]+)"`)
 
 func (c *tc) csrf(path string) string {
 	_, body, _ := c.get(path)
@@ -152,7 +152,7 @@ func TestPaginas(t *testing.T) {
 	if code != 200 {
 		t.Fatalf("status %d", code)
 	}
-	must(t, body, "<title>Início · Loja</title>", "1:Pão:R$ 6,50", "2:Bolo &lt;b&gt;:R$ 30,00", "<p>vazio</p>", "<p>muitos</p>", "<em>ok</em>", "/_nep/movimento.js")
+	must(t, body, "<title>Início · Loja</title>", "1:Pão:R$ 6,50", "2:Bolo &lt;b&gt;:R$ 30,00", "<p>vazio</p>", "<p>muitos</p>", "<em>ok</em>", "/_brach/movimento.js")
 	if strings.Contains(body, "nunca") || strings.Contains(body, "poucos") {
 		t.Error("each/else ou if/else errado")
 	}
@@ -176,7 +176,7 @@ func TestEstaticos(t *testing.T) {
 	if code, _, _ := c.get("/estilo.css"); code != 200 {
 		t.Errorf("css: %d", code)
 	}
-	for _, p := range []string{"/site.nep.html", "/data/nep.db", "/data/.htaccess", "/../site.nep.html"} {
+	for _, p := range []string{"/site.brach.html", "/data/brach.db", "/data/.htaccess", "/../site.brach.html"} {
 		if code, body, _ := c.get(p); code == 200 && !strings.Contains(body, "404 personalizado") {
 			t.Errorf("%s deveria estar protegido", p)
 		}
@@ -186,7 +186,7 @@ func TestEstaticos(t *testing.T) {
 func TestFormulario(t *testing.T) {
 	c := newTC(t, false)
 	tok := c.csrf("/contato")
-	base := url.Values{"_nep_form": {"0"}, "nome": {"Ana"}, "email": {"ana@ex.com"}, "idade": {"30"}, "cor": {"vd"}}
+	base := url.Values{"_brach_form": {"0"}, "nome": {"Ana"}, "email": {"ana@ex.com"}, "idade": {"30"}, "cor": {"vd"}}
 
 	v := cloneV(base)
 	code, body, _ := c.post("/contato", v)
@@ -195,7 +195,7 @@ func TestFormulario(t *testing.T) {
 	}
 
 	v = cloneV(base)
-	v.Set("_nep_csrf", tok)
+	v.Set("_brach_csrf", tok)
 	v.Set("email", "nao-e-email")
 	v.Set("idade", "12")
 	v.Set("cor", "roxo")
@@ -206,20 +206,20 @@ func TestFormulario(t *testing.T) {
 	must(t, body, "e-mail válido", "no mínimo 18", "Opção inválida", `value="Ana"`)
 
 	v = cloneV(base)
-	v.Set("_nep_csrf", tok)
+	v.Set("_brach_csrf", tok)
 	v.Set("email", "")
 	_, body, _ = c.post("/contato", v)
 	must(t, body, "Preencha o campo", `<option value="vd" selected>`, `value="30"`)
 
 	v = cloneV(base)
-	v.Set("_nep_csrf", tok)
+	v.Set("_brach_csrf", tok)
 	v.Set("admin", "true") // campo que não existe no formulário: ignorado
 	code, _, h := c.post("/contato", v)
 	if code != 303 {
 		t.Fatalf("envio válido: %d", code)
 	}
 	_, body, _ = c.get(h.Get("Location"))
-	must(t, body, `class="nep-ok"`, "Valeu!")
+	must(t, body, `class="brach-ok"`, "Valeu!")
 
 	srv := c.srv.Config.Handler.(*Server)
 	rs := srv.Store.All("contatos", 0)
@@ -233,7 +233,7 @@ func TestFormulario(t *testing.T) {
 	// limite de envios (limit="3")
 	for i := 0; i < 3; i++ {
 		v = cloneV(base)
-		v.Set("_nep_csrf", tok)
+		v.Set("_brach_csrf", tok)
 		c.post("/contato", v)
 	}
 	if n := srv.Store.Count("contatos"); n != 3 {
@@ -242,11 +242,11 @@ func TestFormulario(t *testing.T) {
 
 	// armadilha anti-robô: finge sucesso e não salva
 	v = cloneV(base)
-	v.Set("_nep_csrf", tok)
-	v.Set("_nep_hp", "spam")
+	v.Set("_brach_csrf", tok)
+	v.Set("_brach_hp", "spam")
 	c2 := newTC(t, false)
 	tok2 := c2.csrf("/contato")
-	v.Set("_nep_csrf", tok2)
+	v.Set("_brach_csrf", tok2)
 	if code, _, _ := c2.post("/contato", v); code != 303 {
 		t.Errorf("honeypot: %d", code)
 	}
@@ -266,11 +266,11 @@ func cloneV(v url.Values) url.Values {
 func TestFormularioRun(t *testing.T) {
 	c := newTC(t, false)
 	tok := c.csrf("/pedido")
-	code, body, _ := c.post("/pedido", url.Values{"_nep_form": {"1"}, "_nep_csrf": {tok}, "nome": {"proibido"}})
+	code, body, _ := c.post("/pedido", url.Values{"_brach_form": {"1"}, "_brach_csrf": {tok}, "nome": {"proibido"}})
 	if code != 422 || !strings.Contains(body, "Nome não permitido.") {
 		t.Errorf("recusar(): %d", code)
 	}
-	code, _, h := c.post("/pedido", url.Values{"_nep_form": {"1"}, "_nep_csrf": {tok}, "nome": {"ana"}})
+	code, _, h := c.post("/pedido", url.Values{"_brach_form": {"1"}, "_brach_csrf": {tok}, "nome": {"ana"}})
 	if code != 303 || h.Get("Location") != "/obrigado" {
 		t.Errorf("run=: %d %s", code, h.Get("Location"))
 	}
@@ -279,7 +279,7 @@ func TestFormularioRun(t *testing.T) {
 		t.Errorf("pedido salvo pela função: %v", rs)
 	}
 	// formulário de outra página não é aceito aqui
-	code, _, _ = c.post("/pedido", url.Values{"_nep_form": {"0"}, "_nep_csrf": {tok}})
+	code, _, _ = c.post("/pedido", url.Values{"_brach_form": {"0"}, "_brach_csrf": {tok}})
 	if code != 400 {
 		t.Errorf("form de outra página: %d", code)
 	}
@@ -300,14 +300,14 @@ func TestAPI(t *testing.T) {
 func TestLive(t *testing.T) {
 	c := newTC(t, false)
 	_, body, _ := c.get("/ao-vivo")
-	must(t, body, `<div nep-live="0"><b>0</b></div>`, "/_nep/vivo.js")
-	code, frag, _ := c.get("/ao-vivo?_nep_live=0")
+	must(t, body, `<div brach-live="0"><b>0</b></div>`, "/_brach/vivo.js")
+	code, frag, _ := c.get("/ao-vivo?_brach_live=0")
 	if code != 200 || frag != "<b>0</b>" {
 		t.Errorf("fragmento: %d %q", code, frag)
 	}
-	_, v1, _ := c.get("/_nep/versao")
+	_, v1, _ := c.get("/_brach/versao")
 	c.c.Get(c.srv.URL) // nada muda
-	_, v2, _ := c.get("/_nep/versao")
+	_, v2, _ := c.get("/_brach/versao")
 	if v1 != v2 {
 		t.Error("versão mudou sem escrita")
 	}
@@ -363,11 +363,11 @@ func TestPainel(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	code, body, _ := c.post("/_admin", url.Values{"_nep_csrf": {tok}, "token": {"errado"}, "senha": {"senha-muito-boa"}, "senha2": {"senha-muito-boa"}})
+	code, body, _ := c.post("/_admin", url.Values{"_brach_csrf": {tok}, "token": {"errado"}, "senha": {"senha-muito-boa"}, "senha2": {"senha-muito-boa"}})
 	if code != 200 || !strings.Contains(body, "incorreto") {
 		t.Errorf("token errado: %d", code)
 	}
-	code, _, _ = c.post("/_admin", url.Values{"_nep_csrf": {tok}, "token": {strings.TrimSpace(string(b))}, "senha": {"senha-muito-boa"}, "senha2": {"senha-muito-boa"}})
+	code, _, _ = c.post("/_admin", url.Values{"_brach_csrf": {tok}, "token": {strings.TrimSpace(string(b))}, "senha": {"senha-muito-boa"}, "senha2": {"senha-muito-boa"}})
 	if code != 303 {
 		t.Fatalf("setup: %d", code)
 	}
@@ -387,7 +387,7 @@ func TestPainel(t *testing.T) {
 	_, body, _ = c.get("/_admin/lgpd?q=maria@ex")
 	must(t, body, "1 registro(s) encontrado(s)")
 	tok = csrfRe.FindStringSubmatch(body)[1]
-	c.post("/_admin/lgpd", url.Values{"_nep_csrf": {tok}, "q": {"maria@ex"}, "acao": {"apagar"}})
+	c.post("/_admin/lgpd", url.Values{"_brach_csrf": {tok}, "q": {"maria@ex"}, "acao": {"apagar"}})
 	if n := srv.Store.Count("contatos"); n != 0 {
 		t.Errorf("lgpd não apagou: %d", n)
 	}
@@ -397,11 +397,11 @@ func TestPainel(t *testing.T) {
 	jar, _ := cookiejar.New(nil)
 	c2.c = &http.Client{Jar: jar, CheckRedirect: c.c.CheckRedirect}
 	tok = c2.csrf("/_admin/login")
-	code, body, _ = c2.post("/_admin/login", url.Values{"_nep_csrf": {tok}, "senha": {"errada"}})
+	code, body, _ = c2.post("/_admin/login", url.Values{"_brach_csrf": {tok}, "senha": {"errada"}})
 	if !strings.Contains(body, "Usuário ou senha incorretos") {
 		t.Errorf("senha errada: %d", code)
 	}
-	code, _, _ = c2.post("/_admin/login", url.Values{"_nep_csrf": {tok}, "senha": {"senha-muito-boa"}})
+	code, _, _ = c2.post("/_admin/login", url.Values{"_brach_csrf": {tok}, "senha": {"senha-muito-boa"}})
 	if code != 303 {
 		t.Errorf("login: %d", code)
 	}
@@ -409,7 +409,7 @@ func TestPainel(t *testing.T) {
 
 func TestCheck(t *testing.T) {
 	dir := t.TempDir()
-	f := filepath.Join(dir, "s.nep.html")
+	f := filepath.Join(dir, "s.brach.html")
 	os.WriteFile(f, []byte("<p>\n<if test=\"x\">\n</p>"), 0o644)
 	if _, err := Check(f); err == nil || !strings.Contains(err.Error(), ":2:") {
 		t.Errorf("tag aberta: %v", err)

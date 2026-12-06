@@ -2,7 +2,7 @@ package web
 
 // Gráficos com o Apache ECharts (criado no Baidu, licença Apache 2.0; ver
 // LICENCA-ECHARTS.txt). Na página: {{ grafico("barras", dados, {titulo: "..."}) }}.
-// O nep serve o ECharts (/_nep/echarts.js) e um script pequeno (/_nep/grafico.js)
+// O brach serve o ECharts (/_brach/echarts.js) e um script pequeno (/_brach/grafico.js)
 // que desenha cada gráfico com a cor e a fonte do site. Sem JavaScript (ou na
 // prévia), aparece a tabela com os mesmos números.
 
@@ -22,7 +22,7 @@ import (
 //go:embed assets/echarts.min.js
 var echartsJS []byte
 
-// EChartsJS é o Apache ECharts embutido (a Central do Nepenthes também usa).
+// EChartsJS é o Apache ECharts embutido (a Central do Brachidium também usa).
 func EChartsJS() []byte { return echartsJS }
 
 //go:embed assets/grafico.js
@@ -197,11 +197,11 @@ func montarGrafico(tipo string, dados lang.Value, op *lang.Table) (*Grafico, err
 func (g *Grafico) HTML(base string) string {
 	j, _ := json.Marshal(g)
 	var b strings.Builder
-	b.WriteString(`<figure class="nep-grafico" data-grafico="` + html.EscapeString(string(j)) + `">`)
+	b.WriteString(`<figure class="brach-grafico" data-grafico="` + html.EscapeString(string(j)) + `">`)
 	if g.Titulo != "" {
 		b.WriteString(`<figcaption>` + html.EscapeString(g.Titulo) + `</figcaption>`)
 	}
-	b.WriteString(`<table class="nep-grafico-dados"><thead><tr><th></th>`)
+	b.WriteString(`<table class="brach-grafico-dados"><thead><tr><th></th>`)
 	for _, s := range g.Series {
 		b.WriteString(`<th>` + html.EscapeString(s.Nome) + `</th>`)
 	}
@@ -222,7 +222,7 @@ func (g *Grafico) HTML(base string) string {
 		b.WriteString(`</tr>`)
 	}
 	b.WriteString(`</tbody></table></figure>`)
-	b.WriteString(`<script src="` + html.EscapeString(base) + `/_nep/grafico.js" data-echarts="` + html.EscapeString(base) + `/_nep/echarts.js" defer></script>`)
+	b.WriteString(`<script src="` + html.EscapeString(base) + `/_brach/grafico.js" data-echarts="` + html.EscapeString(base) + `/_brach/echarts.js" defer></script>`)
 	return b.String()
 }
 

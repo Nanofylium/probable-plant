@@ -16,7 +16,7 @@ import (
 )
 
 const sitePayload = `<!doctype html>
-<nep>
+<brach>
   fn antes_imovel(d, info) do
     if d.titulo == "proibido" do recusar("Título não permitido.") end
     if info.operacao == "apagar" and d.titulo == "fixo" do recusar("Este não sai.") end
@@ -27,7 +27,7 @@ const sitePayload = `<!doctype html>
   fn depois_imovel(d, info) do
     db.insert("registro", {op: info.operacao, id: info.id})
   end
-</nep>
+</brach>
 <conteudo nome="corretores" titulo="Corretores" item="corretor">
   <label>Nome <input name="nome" required></label>
   <label>CRECI <input name="creci"></label>
@@ -53,7 +53,7 @@ const sitePayload = `<!doctype html>
 
 func newTCPayload(t *testing.T) *tc {
 	dir := t.TempDir()
-	file := filepath.Join(dir, "site.nep.html")
+	file := filepath.Join(dir, "site.brach.html")
 	os.WriteFile(file, []byte(sitePayload), 0o644)
 	s, err := New(Options{SiteFile: file, Log: io.Discard})
 	if err != nil {
@@ -87,10 +87,10 @@ func (c *tc) json(method, path, chave, body string) (int, map[string]any) {
 	return r.StatusCode, out
 }
 
-var reChaveNova = regexp.MustCompile(`nep_[0-9a-f]{48}`)
+var reChaveNova = regexp.MustCompile(`brach_[0-9a-f]{48}`)
 
 func novaChave(c *tc, tok string, escrita bool) string {
-	v := url.Values{"_nep_csrf": {tok}, "acao": {"criar"}, "nome": {"teste"}}
+	v := url.Values{"_brach_csrf": {tok}, "acao": {"criar"}, "nome": {"teste"}}
 	if escrita {
 		v.Set("escrita", "on")
 	}
@@ -116,7 +116,7 @@ func TestPayloadAPI(t *testing.T) {
 	if code, _ := c.json("POST", "/api/corretores", ler, `{"nome":"Ana"}`); code != 401 {
 		t.Fatalf("chave só de leitura criou: %d", code)
 	}
-	if code, _ := c.json("GET", "/api/corretores", "nep_errada", ""); code != 401 {
+	if code, _ := c.json("GET", "/api/corretores", "brach_errada", ""); code != 401 {
 		t.Fatalf("chave errada: %d", code)
 	}
 	code, out := c.json("POST", "/api/corretores", chave, `{"nome":"Ana Souza","creci":"123"}`)
@@ -227,7 +227,7 @@ func TestPayloadAPI(t *testing.T) {
 	_, body, _ = c.get("/_admin/api")
 	ids := regexp.MustCompile(`name="id" value="([0-9a-f]+)"`).FindAllStringSubmatch(body, -1)
 	for _, m := range ids {
-		c.post("/_admin/api", url.Values{"_nep_csrf": {tok}, "acao": {"revogar"}, "id": {m[1]}})
+		c.post("/_admin/api", url.Values{"_brach_csrf": {tok}, "acao": {"revogar"}, "id": {m[1]}})
 	}
 	if code, _ := c.json("POST", "/api/corretores", chave, `{"nome":"Bia"}`); code != 401 {
 		t.Fatalf("chave revogada ainda vale: %d", code)
@@ -239,7 +239,7 @@ func TestPayloadPainel(t *testing.T) {
 	loginAdmin(c)
 	tok := c.csrf("/_admin")
 	// relação no formulário do painel
-	code, _, _ := c.multipart("/_admin/conteudo/editar?c=corretores", map[string]string{"_nep_csrf": tok, "nome": "Rui Lima", "_publicado": "on"}, nil)
+	code, _, _ := c.multipart("/_admin/conteudo/editar?c=corretores", map[string]string{"_brach_csrf": tok, "nome": "Rui Lima", "_publicado": "on"}, nil)
 	if code != 303 {
 		t.Fatalf("corretor: %d", code)
 	}
@@ -247,11 +247,11 @@ func TestPayloadPainel(t *testing.T) {
 	if !strings.Contains(body, `<option value="1">Rui Lima</option>`) {
 		t.Fatalf("opções da relação: %s", body)
 	}
-	code, body, _ = c.multipart("/_admin/conteudo/editar?c=imoveis", map[string]string{"_nep_csrf": tok, "titulo": "proibido", "_publicado": "on"}, nil)
+	code, body, _ = c.multipart("/_admin/conteudo/editar?c=imoveis", map[string]string{"_brach_csrf": tok, "titulo": "proibido", "_publicado": "on"}, nil)
 	if code != 200 || !strings.Contains(body, "Título não permitido.") {
 		t.Fatalf("gancho no painel: %d", code)
 	}
-	code, _, _ = c.multipart("/_admin/conteudo/editar?c=imoveis", map[string]string{"_nep_csrf": tok, "titulo": "Loja", "bairro": "sul", "corretor": "1", "_publicado": "on"}, nil)
+	code, _, _ = c.multipart("/_admin/conteudo/editar?c=imoveis", map[string]string{"_brach_csrf": tok, "titulo": "Loja", "bairro": "sul", "corretor": "1", "_publicado": "on"}, nil)
 	if code != 303 {
 		t.Fatalf("imóvel no painel: %d", code)
 	}
@@ -260,7 +260,7 @@ func TestPayloadPainel(t *testing.T) {
 		t.Fatalf("item: %s", body)
 	}
 	// global
-	code, _, _ = c.multipart("/_admin/global?g=contato", map[string]string{"_nep_csrf": tok, "telefone": "(11) 4000-1234", "horario": "9h às 18h"}, nil)
+	code, _, _ = c.multipart("/_admin/global?g=contato", map[string]string{"_brach_csrf": tok, "telefone": "(11) 4000-1234", "horario": "9h às 18h"}, nil)
 	if code != 303 {
 		t.Fatalf("global: %d", code)
 	}
@@ -278,7 +278,7 @@ func TestPayloadPainel(t *testing.T) {
 }
 
 func TestTiposPorRegras(t *testing.T) {
-	site, err := ParseSite("t.nep.html", `<conteudo nome="corretores" item="corretor"><input name="nome"></conteudo>`)
+	site, err := ParseSite("t.brach.html", `<conteudo nome="corretores" item="corretor"><input name="nome"></conteudo>`)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -320,7 +320,7 @@ func TestTiposPorRegras(t *testing.T) {
 	if len(sp.Campos) != 1 || sp.Campos[0].Rotulo != "Título" {
 		t.Fatalf("relação inventada: %+v", sp.Campos)
 	}
-	if _, err := ParseSite("t.nep.html", `<html><body>`+fonteTipo(limparTipo(tipoPorRegras("imóveis com preço, foto, situação (a, b), descrição e corretor", site), site), site)+`</body></html>`+
+	if _, err := ParseSite("t.brach.html", `<html><body>`+fonteTipo(limparTipo(tipoPorRegras("imóveis com preço, foto, situação (a, b), descrição e corretor", site), site), site)+`</body></html>`+
 		`<conteudo nome="corretores" item="corretor"><input name="nome"></conteudo>`); err != nil {
 		t.Fatalf("fonte gerada não compila: %v", err)
 	}
@@ -330,7 +330,7 @@ func TestTiposNoPainel(t *testing.T) {
 	c := newTCPayload(t)
 	loginAdmin(c)
 	tok := c.csrf("/_admin")
-	code, body, _ := c.post("/_admin/tipos", url.Values{"_nep_csrf": {tok}, "acao": {"desenhar"}, "motor": {"regras"},
+	code, body, _ := c.post("/_admin/tipos", url.Values{"_brach_csrf": {tok}, "acao": {"desenhar"}, "motor": {"regras"},
 		"desc": {"Receitas com foto, tempo de preparo em minutos, dificuldade (fácil, média, difícil), ingredientes e preço"}})
 	if code != 200 || !strings.Contains(body, "Criar no site") {
 		t.Fatalf("desenhar: %d %s", code, body)
@@ -339,22 +339,22 @@ func TestTiposNoPainel(t *testing.T) {
 	if spec == nil {
 		t.Fatal("sem spec")
 	}
-	code, _, h := c.post("/_admin/tipos", url.Values{"_nep_csrf": {tok}, "acao": {"criar"}, "spec": {html.UnescapeString(spec[1])}})
+	code, _, h := c.post("/_admin/tipos", url.Values{"_brach_csrf": {tok}, "acao": {"criar"}, "spec": {html.UnescapeString(spec[1])}})
 	if code != 303 || !strings.Contains(h.Get("Location"), "c=receitas") {
-		_, b2, _ := c.post("/_admin/tipos", url.Values{"_nep_csrf": {tok}, "acao": {"criar"}, "spec": {html.UnescapeString(spec[1])}})
+		_, b2, _ := c.post("/_admin/tipos", url.Values{"_brach_csrf": {tok}, "acao": {"criar"}, "spec": {html.UnescapeString(spec[1])}})
 		t.Fatalf("criar: %d %v\n%s", code, h.Get("Location"), regexp.MustCompile(`(?s)<p class="err">.*?</p>`).FindString(b2))
 	}
 	_, body, _ = c.get("/_admin/conteudo/editar?c=receitas")
 	if !strings.Contains(body, `name="dificuldade"`) || !strings.Contains(body, `type="file"`) {
 		t.Fatalf("formulário do tipo novo: %s", body)
 	}
-	code, body, _ = c.multipart("/_admin/conteudo/editar?c=receitas", map[string]string{"_nep_csrf": tok, "titulo": "Bolo de fubá", "dificuldade": "Fácil",
+	code, body, _ = c.multipart("/_admin/conteudo/editar?c=receitas", map[string]string{"_brach_csrf": tok, "titulo": "Bolo de fubá", "dificuldade": "Fácil",
 		"tempo_de_preparo_em_minutos": "50", "preco": "12.5", "ingredientes": "**fubá**, ovos", "_publicado": "on"}, map[string][]byte{"foto": pngBytes()})
 	if code != 303 {
 		t.Fatalf("salvar receita: %d %s", code, body)
 	}
 	_, body, _ = anon(c).get("/receitas")
-	if !strings.Contains(body, "Bolo de fubá") || !strings.Contains(body, "nep-tipo-cartao") || !strings.Contains(body, "R$ 12,50") {
+	if !strings.Contains(body, "Bolo de fubá") || !strings.Contains(body, "brach-tipo-cartao") || !strings.Contains(body, "R$ 12,50") {
 		t.Fatalf("lista: %s", body)
 	}
 	_, body, _ = anon(c).get("/receitas/bolo-de-fuba")
@@ -365,7 +365,7 @@ func TestTiposNoPainel(t *testing.T) {
 		t.Fatalf("api do tipo novo: %v", out)
 	}
 	// tirar do site: os itens ficam guardados
-	c.post("/_admin/tipos", url.Values{"_nep_csrf": {tok}, "acao": {"remover"}, "nome": {"receitas"}})
+	c.post("/_admin/tipos", url.Values{"_brach_csrf": {tok}, "acao": {"remover"}, "nome": {"receitas"}})
 	if code, _, _ := anon(c).get("/receitas"); code != 404 {
 		t.Fatalf("tipo tirado ainda aparece: %d", code)
 	}

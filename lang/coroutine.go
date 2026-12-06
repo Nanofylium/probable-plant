@@ -6,7 +6,7 @@ import (
 	"weak"
 )
 
-// Corrotinas (Lua e Nepenthes). Cada corrotina roda numa VM própria, numa
+// Corrotinas (Lua e Brachidium). Cada corrotina roda numa VM própria, numa
 // goroutine; só uma delas anda de cada vez, passando a vez por canais.
 
 const (
@@ -138,9 +138,9 @@ func (vm *VM) coStatus(co *Coroutine) string {
 	return co.st.status
 }
 
-// nepValues entrega vários valores ao Nepenthes: nenhum vira nil, um vira ele
+// brachValues entrega vários valores ao Brachidium: nenhum vira nil, um vira ele
 // mesmo, vários viram uma lista.
-func nepValues(vals []Value) Value {
+func brachValues(vals []Value) Value {
 	switch len(vals) {
 	case 0:
 		return nil
@@ -157,8 +157,8 @@ func argCo(fn string, a []Value) (*Coroutine, error) {
 	return nil, argErr(fn, 0, "uma corrotina", arg(a, 0))
 }
 
-// coroutineLib monta a tabela coroutine (igual no Lua e no Nepenthes; no
-// Nepenthes, resume/yield devolvem um valor só e erros viram exceções).
+// coroutineLib monta a tabela coroutine (igual no Lua e no Brachidium; no
+// Brachidium, resume/yield devolvem um valor só e erros viram exceções).
 func coroutineLib() *Table {
 	t := NewTable()
 	def := func(name string, f nativeFn) { t.SetStr(name, nat("coroutine."+name, f)) }
@@ -187,7 +187,7 @@ func coroutineLib() *Table {
 		if lua {
 			return Multi(append([]Value{true}, vals...)...), nil
 		}
-		return nepValues(vals), nil
+		return brachValues(vals), nil
 	})
 	def("yield", func(vm *VM, a []Value) (Value, error) {
 		lua := vm.inLua()
@@ -198,7 +198,7 @@ func coroutineLib() *Table {
 		if lua {
 			return Multi(vals...), nil
 		}
-		return nepValues(vals), nil
+		return brachValues(vals), nil
 	})
 	def("status", func(vm *VM, a []Value) (Value, error) {
 		co, err := argCo("coroutine.status", a)
@@ -231,7 +231,7 @@ func coroutineLib() *Table {
 			if lua {
 				return Multi(vals...), nil
 			}
-			return nepValues(vals), nil
+			return brachValues(vals), nil
 		}), nil
 	})
 	def("close", func(vm *VM, a []Value) (Value, error) {

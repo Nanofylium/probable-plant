@@ -3,7 +3,7 @@ package instagram
 // Leitura pela API oficial do Instagram ("Instagram API with Instagram
 // Login"), para contas profissionais (comercial ou criador). A pessoa entra
 // com o Instagram uma vez (ou cola um token gerado no painel do app Meta) e o
-// Nepenthes lê o perfil e os posts, sem raspar o site do Instagram.
+// Brachidium lê o perfil e os posts, sem raspar o site do Instagram.
 //
 //   autorizar: https://www.instagram.com/oauth/authorize
 //   código -> token curto: POST https://api.instagram.com/oauth/access_token

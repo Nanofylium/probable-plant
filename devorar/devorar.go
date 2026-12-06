@@ -2,7 +2,7 @@
 // repositório, confere a licença, faz o inventário (linguagens, linhas,
 // dependências, pontos de entrada) e escreve a digestão — o crédito aos
 // autores, a licença original e um mapa do que dá para aproveitar no
-// 3-Brachidium (ex-Nepenthes). Com IA (Qwen pela chave, ou a IA local),
+// 3-Brachidium. Com IA (Qwen pela chave, ou a IA local),
 // o mapa é escrito por ela; sem IA, por regras.
 //
 // Regra de ouro: o código só é copiado quando a licença permite uso
@@ -235,7 +235,7 @@ var extLing = map[string]string{
 	".go": "Go", ".js": "JavaScript", ".mjs": "JavaScript", ".cjs": "JavaScript", ".jsx": "JavaScript", ".ts": "TypeScript", ".tsx": "TypeScript",
 	".py": "Python", ".lua": "Lua", ".rs": "Rust", ".c": "C", ".h": "C", ".cc": "C++", ".cpp": "C++", ".hpp": "C++", ".java": "Java",
 	".kt": "Kotlin", ".rb": "Ruby", ".php": "PHP", ".cs": "C#", ".swift": "Swift", ".css": "CSS", ".scss": "CSS", ".html": "HTML",
-	".vue": "Vue", ".svelte": "Svelte", ".sql": "SQL", ".sh": "Shell", ".nep": "Nepenthes", ".dart": "Dart", ".zig": "Zig",
+	".vue": "Vue", ".svelte": "Svelte", ".sql": "SQL", ".sh": "Shell", ".brach": "Brachidium", ".dart": "Dart", ".zig": "Zig",
 	".md": "Markdown", ".json": "JSON", ".yml": "YAML", ".yaml": "YAML", ".toml": "TOML",
 }
 
@@ -412,7 +412,7 @@ func (d *Digestao) dependencias(base, dir string, b []byte, deps map[string]bool
 	}
 }
 
-const sistemaIA = "Você é a IA do 3-Brachidium (antes chamado Nepenthes): uma plataforma brasileira em Go com linguagem própria, servidor de sites, banco, painel, IA local, API REST, WhatsApp, e que roda Lua 5.4. " +
+const sistemaIA = "Você é a IA do 3-Brachidium: uma plataforma brasileira em Go com linguagem própria, servidor de sites, banco, painel, IA local, API REST, WhatsApp, e que roda Lua 5.4. " +
 	"Você estuda projetos do GitHub para a plataforma aprender com eles. Responda em português do Brasil, em markdown, com estas seções: " +
 	"## O que o projeto faz (2 a 4 frases), ## O que aproveitar no 3-Brachidium (3 a 5 itens concretos: módulo, tag, framework, ideia de produto), " +
 	"## Como absorver (passos curtos), ## Cuidados. Use só os dados recebidos; não invente recursos que o README não cita. " +
@@ -456,15 +456,15 @@ func mapaPorRegras(d *Digestao) string {
 	case "Go":
 		b.WriteString("- Está em Go, a mesma linguagem do 3-Brachidium: pode virar um módulo nativo (como `cerebro` ou `json`) ou ser chamado pelo servidor.\n")
 	case "Lua":
-		b.WriteString("- Está em Lua: o `nep` já roda Lua 5.4. Experimente direto: `nep fonte/" + nz(first(d.arquivosLua), "arquivo.lua") + "`.\n")
+		b.WriteString("- Está em Lua: o `brach` já roda Lua 5.4. Experimente direto: `brach fonte/" + nz(first(d.arquivosLua), "arquivo.lua") + "`.\n")
 	case "JavaScript", "TypeScript", "CSS", "HTML", "Vue", "Svelte":
-		b.WriteString("- É de navegador: pode entrar como componente dos sites (como entraram o ECharts e o Hilo), servido pelo próprio nep.\n")
+		b.WriteString("- É de navegador: pode entrar como componente dos sites (como entraram o ECharts e o Hilo), servido pelo próprio brach.\n")
 	case "Python":
-		b.WriteString("- Está em Python: o 3-Brachidium não roda Python. Aproveite a ideia e reescreva a parte útil em Go ou em Nepenthes.\n")
+		b.WriteString("- Está em Python: o 3-Brachidium não roda Python. Aproveite a ideia e reescreva a parte útil em Go ou em Brachidium.\n")
 	case "":
 		b.WriteString("- Não achei código reconhecível; talvez seja documentação ou dados.\n")
 	default:
-		b.WriteString("- A linguagem principal é " + principal + ": aproveite as ideias e reescreva o que servir em Go ou em Nepenthes.\n")
+		b.WriteString("- A linguagem principal é " + principal + ": aproveite as ideias e reescreva o que servir em Go ou em Brachidium.\n")
 	}
 	if d.TemTestes {
 		b.WriteString("- Tem testes: eles mostram o comportamento esperado e podem ser portados junto.\n")
