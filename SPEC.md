@@ -730,6 +730,14 @@ A conversa (simulador e WhatsApp) aparece no painel.
 
 Ficam de fora: `node_modules`, `vendor`, `dist`, binários, arquivos acima de 1 MB, `.min.js` e links simbólicos. O download é limitado a 80 MB e o código copiado a 40 MB. `GITHUB_TOKEN`, se definido, só aumenta o limite de pedidos.
 
+### 10.26 Login em duas etapas, Excel e PDF
+
+- **Login em duas etapas** (`/_admin/seguranca`, só o dono). O painel mostra um QR Code para o aplicativo autenticador (Google Authenticator, Microsoft Authenticator, Authy, 2FAS). Com ele ligado, o login do dono pede a senha e o código de 6 dígitos. Cada código vale uma vez, e erros contam no limite de tentativas. Usa o pquerna/otp (Apache-2.0).
+- **Exportar para Excel** (`/_admin/xlsx?c=colecao`, só o dono). As colunas seguem a ordem e os nomes dos campos do painel. Números e datas viram números e datas. Telefone, CEP e textos com "=" ficam como texto, então nunca viram fórmula. A planilha tem filtro e cabeçalho congelado. Usa o excelize (BSD-3-Clause).
+- **`pdf({...})`** numa página devolve um PDF no lugar do HTML. Campos: `titulo`, `subtitulo`, `texto` (parágrafos, `## título`, `- lista`, `**linha em negrito**`), `tabela` (lista de linhas, a primeira é o cabeçalho), `qr` (texto do QR Code), `rodape`, `arquivo` (nome) e `baixar: true` (para baixar em vez de abrir). Acentos do português funcionam; caracteres chineses ainda não. Usa o go-pdf/fpdf (MIT).
+
+Créditos e licenças em `LICENCA-DEVORADOS.txt`.
+
 ## 11. Lua 5.4 na mesma máquina virtual
 
 O `nep` roda programas Lua 5.4: `nep jogo.lua [args]`. O código Lua é lido por um leitor próprio e compilado para o mesmo bytecode do Nepenthes, então os dois se misturam:

@@ -196,10 +196,12 @@ func Check(file string) (*Site, error) {
 // ---------- pedido ----------
 
 type halt struct {
-	kind   string // not_found, redirect, abort, reject
-	to     string
+	kind   string // not_found, redirect, abort, reject, arquivo
+	to     string // redirect: destino; arquivo: Content-Disposition
 	status int
 	msg    string
+	body   []byte // arquivo (pdf())
+	mime   string
 }
 
 func (h halt) String() string { return h.kind }
@@ -600,6 +602,8 @@ func (s *Server) handleHalt(rq *request, err error, status int) error {
 		return err
 	}
 	switch h.kind {
+	case "arquivo":
+		return s.mandarArquivo(rq, h)
 	case "redirect":
 		rq.saveSession()
 		s.redirect(rq, h.to, http.StatusFound)
@@ -753,6 +757,8 @@ func (s *Server) apiErr(rq *request, err error) error {
 		case "redirect":
 			s.redirect(rq, h.to, http.StatusFound)
 			return nil
+		case "arquivo":
+			return s.mandarArquivo(rq, h)
 		}
 	}
 	s.logErr(rq, err)

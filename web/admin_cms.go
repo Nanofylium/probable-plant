@@ -89,7 +89,7 @@ func (a *adminPage) contentList() error {
 		b.WriteString(`<p class="ok">Salvo.</p>`)
 	}
 	ec := url.QueryEscape(c.Name)
-	b.WriteString(`<p class="row"><a class="btn" href="` + a.base + `/conteudo/editar?c=` + ec + `">+ Novo ` + esc(c.Item) + `</a></p>`)
+	b.WriteString(`<p class="row"><a class="btn" href="` + a.base + `/conteudo/editar?c=` + ec + `">+ Novo ` + esc(c.Item) + `</a>` + excelLink(a, ec) + `</p>`)
 	recs := a.s.Store.All(c.Name, 0)
 	if len(recs) == 0 {
 		b.WriteString(`<p class="muted">Nada aqui ainda. Crie o primeiro ` + esc(c.Item) + `.</p>`)
@@ -628,4 +628,12 @@ func (a *adminPage) builderAssets() string {
 		`<script src="` + p + `grapes.min.js"></script><script src="` + p + `blocks-basic.js"></script><script src="` + p + `pt.js"></script>` +
 		`<script src="` + p + `nep.js" data-base="` + esc(a.s.opt.Base) + `" data-csrf="` + esc(a.rq.sess.CSRF) + `" data-midia="` + esc(mediaJSON(a.s.mediaURLs())) + `"></script>` +
 		`<p class="muted">Construtor visual: arraste os blocos da direita para a página, clique para editar o texto e use a aba de estilos para cores e espaços. Ele é de código aberto (GrapesJS, licença BSD).</p>`
+}
+
+// excelLink: só o dono exporta (pode haver dados pessoais).
+func excelLink(a *adminPage, ec string) string {
+	if !a.rq.sess.isOwner() {
+		return ""
+	}
+	return ` <a class="btn ghost" href="` + a.base + `/xlsx?c=` + ec + `">Exportar Excel</a>`
 }

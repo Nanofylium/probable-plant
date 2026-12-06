@@ -157,6 +157,8 @@ func (s *Server) admin(rq *request) error {
 		return a.texts(post)
 	case "/csv":
 		return a.csv(r.URL.Query().Get("c"))
+	case "/xlsx":
+		return a.xlsx(r.URL.Query().Get("c"))
 	case "/lgpd":
 		return a.lgpd(post)
 	case "/visitas":
@@ -183,6 +185,8 @@ func (s *Server) admin(rq *request) error {
 		return a.paginasPage(post)
 	case "/api":
 		return a.apiPage(post)
+	case "/seguranca":
+		return a.segurancaPage(post)
 	case "/whatsapp":
 		return a.whatsappPage(post)
 	case "/whatsapp/enviar":
@@ -227,7 +231,7 @@ func (a *adminPage) out(title, body string, nav bool) error {
 	if nav {
 		links := a.navCMS()
 		if a.rq.sess.isOwner() {
-			links = `<a href="` + a.base + `">Coleções</a>` + links + `<a href="` + a.base + `/visitas">Visitas</a><a href="` + a.base + `/lgpd">LGPD</a><a href="` + a.base + `/usuarios">Usuários</a><a href="` + a.base + `/email">E-mail</a><a href="` + a.base + `/backup">Cópia</a><a href="` + a.base + `/ia">IA</a><a href="` + a.base + `/paginas">Montar páginas</a><a href="` + a.base + `/whatsapp">WhatsApp</a><a href="` + a.base + `/tipos">Tipos com IA</a><a href="` + a.base + `/api">API</a><a href="` + a.base + `/sites">Criar site</a>`
+			links = `<a href="` + a.base + `">Coleções</a>` + links + `<a href="` + a.base + `/visitas">Visitas</a><a href="` + a.base + `/lgpd">LGPD</a><a href="` + a.base + `/seguranca">Segurança</a><a href="` + a.base + `/usuarios">Usuários</a><a href="` + a.base + `/email">E-mail</a><a href="` + a.base + `/backup">Cópia</a><a href="` + a.base + `/ia">IA</a><a href="` + a.base + `/paginas">Montar páginas</a><a href="` + a.base + `/whatsapp">WhatsApp</a><a href="` + a.base + `/tipos">Tipos com IA</a><a href="` + a.base + `/api">API</a><a href="` + a.base + `/sites">Criar site</a>`
 		}
 		n = `<nav class="row" style="justify-content:space-between;margin-bottom:16px"><div>` + links +
 			`<a href="` + esc(a.s.opt.Base+"/") + `">Ver site</a></div>` +
@@ -302,6 +306,10 @@ func (a *adminPage) login(post bool) error {
 			_, _ = a.s.Store.Rate(key, 1<<30, 900, true) // só erros contam
 			time.Sleep(300 * time.Millisecond)
 			msg = "Usuário ou senha incorretos."
+		} else if user == "" && a.s.tem2FA() && !a.s.confere2FA(a.s.segredo2FA(), r.PostForm.Get("codigo")) {
+			_, _ = a.s.Store.Rate(key, 1<<30, 900, true)
+			time.Sleep(300 * time.Millisecond)
+			msg = "Digite o código de 6 dígitos do aplicativo autenticador (login em duas etapas)."
 		} else {
 			a.rq.sess.login(user, ver)
 			to := a.base
@@ -312,10 +320,14 @@ func (a *adminPage) login(post bool) error {
 			return nil
 		}
 	}
+	dois := ""
+	if a.s.tem2FA() {
+		dois = `<input name="codigo" inputmode="numeric" pattern="[0-9 ]{6,7}" maxlength="7" placeholder="Código do aplicativo (dono)" autocomplete="one-time-code">`
+	}
 	return a.out("Entrar no painel", errP(msg)+
 		`<form method="post" class="row">`+a.tok()+`<input type="hidden" name="next" value="`+esc(next)+`">`+
 		`<input name="usuario" placeholder="Usuário (vazio se for o dono)" autocomplete="username" autocapitalize="none">`+
-		`<input type="password" name="senha" placeholder="Senha" required autofocus autocomplete="current-password"><button>Entrar</button></form>`, false)
+		`<input type="password" name="senha" placeholder="Senha" required autofocus autocomplete="current-password">`+dois+`<button>Entrar</button></form>`, false)
 }
 
 // checkLogin confere dono (usuário vazio) ou editor.
@@ -385,7 +397,7 @@ func (a *adminPage) dash() error {
 		for _, n := range names {
 			e := url.QueryEscape(n)
 			b += `<tr><td><a href="` + a.base + `?c=` + e + `">` + esc(n) + `</a></td><td>` + strconv.Itoa(cols[n]) +
-				`</td><td><a href="` + a.base + `/csv?c=` + e + `">Exportar CSV</a></td></tr>`
+				`</td><td><a href="` + a.base + `/csv?c=` + e + `">CSV</a> · <a href="` + a.base + `/xlsx?c=` + e + `">Excel</a></td></tr>`
 		}
 		return a.out("Painel", b+`</table>`, true)
 	}
@@ -404,7 +416,7 @@ func (a *adminPage) dash() error {
 	keys := fieldKeys(rows, map[string]bool{"id": true, "created_at": true, "updated_at": true})
 	var b strings.Builder
 	b.WriteString(`<form class="row" method="get"><input type="hidden" name="c" value="` + esc(c) + `"><input name="q" value="` + esc(term) + `" placeholder="Buscar"><button>Buscar</button>` +
-		`<a href="` + a.base + `/csv?c=` + url.QueryEscape(c) + `">Exportar CSV</a></form><p class="muted">` + strconv.Itoa(len(rows)) + ` registro(s)</p><div class="scroll"><table><tr><th>#</th><th>Recebido</th>`)
+		`<a href="` + a.base + `/csv?c=` + url.QueryEscape(c) + `">Exportar CSV</a> <a href="` + a.base + `/xlsx?c=` + url.QueryEscape(c) + `">Exportar Excel</a></form><p class="muted">` + strconv.Itoa(len(rows)) + ` registro(s)</p><div class="scroll"><table><tr><th>#</th><th>Recebido</th>`)
 	for _, k := range keys {
 		b.WriteString("<th>" + esc(k) + "</th>")
 	}
