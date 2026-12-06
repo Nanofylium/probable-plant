@@ -1,6 +1,6 @@
 package web
 
-// O que faltava para um site .nep.html cuidar de si como um WordPress:
+// O que faltava para um site .brach.html cuidar de si como um WordPress:
 // histórico de versões, lixeira, publicação agendada, busca, feed RSS,
 // comentários com moderação, biblioteca de mídia e cópia de segurança.
 // Tudo no mesmo banco (coleções internas começam com "_" e o código do site
@@ -12,6 +12,7 @@ import (
 	"encoding/json"
 	"encoding/xml"
 	"fmt"
+	"github.com/Nanofylium/probable-plant/legado"
 	"html"
 	"io"
 	"mime/multipart"
@@ -561,27 +562,27 @@ func (s *Server) commentsHTML(rq *request) (lang.Value, error) {
 	}
 	var b strings.Builder
 	n := len(list)
-	b.WriteString(`<section class="nep-comentarios" id="comentarios"><h2>` + map[bool]string{true: "1 comentário", false: strconv.Itoa(n) + " comentários"}[n == 1] + `</h2>`)
+	b.WriteString(`<section class="brach-comentarios" id="comentarios"><h2>` + map[bool]string{true: "1 comentário", false: strconv.Itoa(n) + " comentários"}[n == 1] + `</h2>`)
 	for _, t := range list {
-		b.WriteString(`<article class="nep-comentario"><p class="nep-comentario-autor"><strong>` + html.EscapeString(getS(t, "nome")) + `</strong> <time>` + html.EscapeString(fmtWhen(getS(t, "created_at"))) + `</time></p>` +
+		b.WriteString(`<article class="brach-comentario"><p class="brach-comentario-autor"><strong>` + html.EscapeString(getS(t, "nome")) + `</strong> <time>` + html.EscapeString(fmtWhen(getS(t, "created_at"))) + `</time></p>` +
 			`<p>` + strings.ReplaceAll(html.EscapeString(getS(t, "texto")), "\n", "<br>") + `</p></article>`)
 	}
-	b.WriteString(`<form class="nep-comentar" method="post" action="` + html.EscapeString(s.url("/_nep/comentar")) + `">`)
+	b.WriteString(`<form class="brach-comentar" method="post" action="` + html.EscapeString(s.url("/_brach/comentar")) + `">`)
 	if m := rq.sess.takeFlash(commentFlash, 0); m != "" {
-		b.WriteString(`<div class="nep-ok" role="status">` + html.EscapeString(m) + `</div>`)
+		b.WriteString(`<div class="brach-ok" role="status">` + html.EscapeString(m) + `</div>`)
 	}
-	b.WriteString(`<input type="hidden" name="_nep_csrf" value="` + rq.sess.CSRF + `">` +
+	b.WriteString(`<input type="hidden" name="_brach_csrf" value="` + rq.sess.CSRF + `">` +
 		`<input type="hidden" name="col" value="` + html.EscapeString(rq.itemCol) + `"><input type="hidden" name="item" value="` + strconv.FormatInt(id, 10) + `">` +
 		`<input type="hidden" name="volta" value="` + html.EscapeString(rq.path) + `">` + honeypot +
 		`<h3>Deixe um comentário</h3>` +
 		`<label>Nome <input name="nome" required maxlength="60"></label>` +
 		`<label>E-mail (não aparece no site) <input name="email" type="email" maxlength="120"></label>` +
 		`<label>Comentário <textarea name="texto" required maxlength="3000" rows="4"></textarea></label>` +
-		`<button>Enviar comentário</button><p class="nep-comentar-nota">Os comentários aparecem depois de aprovados.</p></form></section>`)
+		`<button>Enviar comentário</button><p class="brach-comentar-nota">Os comentários aparecem depois de aprovados.</p></form></section>`)
 	return lang.HTML(b.String()), nil
 }
 
-// comment é POST /_nep/comentar.
+// comment é POST /_brach/comentar.
 func (s *Server) comment(rq *request) {
 	r := rq.r
 	r.Body = http.MaxBytesReader(rq.w, r.Body, 64<<10)
@@ -598,11 +599,11 @@ func (s *Server) comment(rq *request) {
 		rq.sess.setFlash(commentFlash, 0, msg)
 		s.redirect(rq, backURL, http.StatusSeeOther)
 	}
-	if !rq.sess.csrfOK(r.PostForm.Get("_nep_csrf")) {
+	if !rq.sess.csrfOK(r.PostForm.Get("_brach_csrf")) {
 		say("Sua sessão expirou. Escreva de novo, por favor.")
 		return
 	}
-	if r.PostForm.Get("_nep_hp") != "" {
+	if r.PostForm.Get("_brach_hp") != "" {
 		say("Obrigado! Seu comentário aparece depois de aprovado.")
 		return
 	}
@@ -895,7 +896,7 @@ func (s *Server) writeBackup(w http.ResponseWriter) error {
 		_, err = io.Copy(dst, f)
 		return err
 	}
-	if err := add(filepath.Join(s.opt.DataDir, "nep.db"), "nep.db"); err != nil {
+	if err := add(filepath.Join(s.opt.DataDir, "brach.db"), "brach.db"); err != nil {
 		return err
 	}
 	ents, _ := os.ReadDir(filepath.Join(s.opt.DataDir, "arquivos"))
@@ -922,7 +923,7 @@ func (s *Server) restoreBackup(r *http.Request) (string, error) {
 	defer f.Close()
 	zr, err := zip.NewReader(f, fh.Size)
 	if err != nil {
-		return "Esse arquivo não é uma cópia do Nepenthes (.zip).", nil
+		return "Esse arquivo não é uma cópia do Brachidium (.zip).", nil
 	}
 	var db *zip.File
 	var files []*zip.File
@@ -930,14 +931,14 @@ func (s *Server) restoreBackup(r *http.Request) (string, error) {
 	for _, zf := range zr.File {
 		total += zf.UncompressedSize64
 		switch {
-		case zf.Name == "nep.db":
+		case zf.Name == "brach.db" || zf.Name == legado.Banco:
 			db = zf
 		case strings.HasPrefix(zf.Name, "arquivos/") && fileNameRe.MatchString(strings.TrimPrefix(zf.Name, "arquivos/")):
 			files = append(files, zf)
 		}
 	}
 	if db == nil {
-		return "A cópia não tem o banco (nep.db).", nil
+		return "A cópia não tem o banco (brach.db).", nil
 	}
 	if total > 2<<30 {
 		return "Cópia grande demais.", nil
@@ -964,7 +965,7 @@ func (s *Server) restoreBackup(r *http.Request) (string, error) {
 		out.Close()
 		return err
 	}
-	if err := extract(db, filepath.Join(tmp, "nep.db")); err != nil {
+	if err := extract(db, filepath.Join(tmp, "brach.db")); err != nil {
 		return "", err
 	}
 	// confere que o banco da cópia é lido sem erro antes de trocar
@@ -986,9 +987,9 @@ func (s *Server) restoreBackup(r *http.Request) (string, error) {
 		return "", err
 	}
 	data := s.opt.DataDir
-	_ = os.Rename(filepath.Join(data, "nep.db"), filepath.Join(old, "nep.db"))
+	_ = os.Rename(filepath.Join(data, "brach.db"), filepath.Join(old, "brach.db"))
 	_ = os.Rename(filepath.Join(data, "arquivos"), filepath.Join(old, "arquivos"))
-	if err := os.Rename(filepath.Join(tmp, "nep.db"), filepath.Join(data, "nep.db")); err != nil {
+	if err := os.Rename(filepath.Join(tmp, "brach.db"), filepath.Join(data, "brach.db")); err != nil {
 		return "", err
 	}
 	if _, err := os.Stat(filepath.Join(tmp, "arquivos")); err == nil {

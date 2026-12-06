@@ -586,8 +586,10 @@ func baseName(p string) string {
 			break
 		}
 	}
-	if len(p) > 4 && (p[len(p)-4:] == ".nep" || p[len(p)-4:] == ".lua") {
-		p = p[:len(p)-4]
+	for _, ext := range []string{".brach", ".lua"} {
+		if len(p) > len(ext) && p[len(p)-len(ext):] == ext {
+			p = p[:len(p)-len(ext)]
+		}
 	}
 	return p
 }

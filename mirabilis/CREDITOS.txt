@@ -17,5 +17,5 @@ O que é do Mirabilis (também GPL 2 ou posterior):
   - comando de terminal mirabilis:criar (plugins/console/mirabilis)
   - templates Rajah, Villosa, Ampullaria, Lowii, Truncata e Edwardsiana
     (templates/mirabilis_*), filhos do Cassiopeia, o template gratuito do Joomla
-  - regras de leitura da descrição, exportadas da linguagem Nepenthes
-  - logotipo (jarro de Nepenthes mirabilis)
+  - regras de leitura da descrição, exportadas da linguagem Brachidium
+  - logotipo (jarro de Brachidium mirabilis)

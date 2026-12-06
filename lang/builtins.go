@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"encoding/csv"
 	"fmt"
+	"github.com/Nanofylium/probable-plant/icones"
 	"math"
 	"strconv"
 	"strings"
@@ -154,7 +155,7 @@ func brNumber(f float64, dec int) string {
 var accents = strings.NewReplacer("á", "a", "à", "a", "â", "a", "ã", "a", "ä", "a", "é", "e", "ê", "e", "è", "e", "ë", "e",
 	"í", "i", "ì", "i", "î", "i", "ï", "i", "ó", "o", "ò", "o", "ô", "o", "õ", "o", "ö", "o", "ú", "u", "ù", "u", "û", "u", "ü", "u", "ç", "c", "ñ", "n")
 
-// phpDate formata datas com as letras do PHP (d/m/Y H:i:s), iguais às do Nepenthes para web.
+// phpDate formata datas com as letras do PHP (d/m/Y H:i:s), iguais às do Brachidium para web.
 func phpDate(t time.Time, f string) string {
 	var b strings.Builder
 	dias := []string{"dom", "seg", "ter", "qua", "qui", "sex", "sáb"}
@@ -549,6 +550,11 @@ func coreBuiltins() map[string]Value {
 			return math.Abs(x), nil
 		}
 		return nil, argErr("abs", 0, "um número", arg(a, 0))
+	})
+	// icone("☕") — o ícone de traço (Lucide) para o emoji ou nome; sem ícone, o próprio texto
+	def("icone", func(vm *VM, a []Value) (Value, error) {
+		x, _ := arg(a, 0).(string)
+		return HTML(icones.HTML(x)), nil
 	})
 	def("money", func(vm *VM, a []Value) (Value, error) {
 		n, _ := numVal(arg(a, 0))

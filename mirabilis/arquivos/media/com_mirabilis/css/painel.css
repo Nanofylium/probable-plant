@@ -6,7 +6,7 @@
 .mira-p-exemplos button{white-space:normal;text-align:left}
 .mira-p-acoes{display:flex;flex-wrap:wrap;gap:.6rem}
 .mira-p-nota{margin:.8rem 0 0;font-size:.9rem;opacity:.8}
-.mira-p-plano{border-left:4px solid #2f6b4f;background:rgba(47,107,79,.06);padding:1.1rem 1.4rem;border-radius:.4rem;margin-bottom:1.5rem}
+.mira-p-plano{border-left:4px solid #1d4ed8;background:rgba(47,107,79,.06);padding:1.1rem 1.4rem;border-radius:.4rem;margin-bottom:1.5rem}
 .mira-p-plano h3{font-size:1.2rem;margin:0 0 .6rem}
 .mira-p-plano dl{display:grid;grid-template-columns:8rem 1fr;gap:.3rem 1rem;margin:0}
 .mira-p-plano dt{font-weight:600}
@@ -16,7 +16,7 @@
 .mira-p-titulo{font-size:1.2rem;margin-top:1rem}
 .mira-p-galeria{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:1rem}
 .mira-p-galeria figure{margin:0;border:1px solid var(--template-bg-dark-7,#dfe3e7);border-radius:.5rem;overflow:hidden;background:var(--body-bg,#fff)}
-.mira-p-galeria figure.escolhido{outline:3px solid #2f6b4f;outline-offset:2px}
+.mira-p-galeria figure.escolhido{outline:3px solid #1d4ed8;outline-offset:2px}
 .mira-p-galeria img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;object-position:top;background:#eef1f3}
 .mira-p-galeria figcaption{padding:.6rem .8rem;display:flex;flex-direction:column;font-size:.85rem}
 .mira-p-galeria figcaption b{font-size:1rem}

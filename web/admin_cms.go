@@ -17,11 +17,11 @@ import (
 	"github.com/Nanofylium/probable-plant/lang"
 )
 
-const cmsCSS = `<style>.cms label{display:grid;gap:4px;margin:12px 0;font-weight:600}.cms input:not([type=checkbox]):not([type=radio]),.cms textarea,.cms select{font:inherit;font-weight:400;padding:8px 10px;border:1px solid #c9cfc5;border-radius:8px;width:100%;box-sizing:border-box}` +
+const cmsCSS = `<style>.cms label{display:grid;gap:4px;margin:12px 0;font-weight:600}.cms input:not([type=checkbox]):not([type=radio]),.cms textarea,.cms select{font:inherit;font-weight:400;padding:8px 10px;border:1px solid #c7d0de;border-radius:8px;width:100%;box-sizing:border-box}` +
 	`.cms textarea{min-height:90px}.cms textarea[data-editor]{min-height:260px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px}.cms .check{display:flex;gap:8px;align-items:center;font-weight:600}` +
-	`.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:99px;background:#e9f5ec;color:#2b6b45}.tag.off{background:#f3eee2;color:#7a5b12}` +
-	`.card{border:1px solid #e5e8e2;border-radius:10px;padding:12px 14px;margin:12px 0}.card h2{font-size:1rem;margin:0 0 6px}.card img{max-height:120px;border-radius:8px;display:block;margin:6px 0}` +
-	`a.btn{display:inline-block;background:#2b6b45;color:#fff;padding:8px 12px;border-radius:8px;text-decoration:none}</style>`
+	`.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:99px;background:#e8effc;color:#1d4ed8}.tag.off{background:#f3eee2;color:#7a5b12}` +
+	`.card{border:1px solid #e3e8f0;border-radius:10px;padding:12px 14px;margin:12px 0}.card h2{font-size:1rem;margin:0 0 6px}.card img{max-height:120px;border-radius:8px;display:block;margin:6px 0}` +
+	`a.btn{display:inline-block;background:#1d4ed8;color:#fff;padding:8px 12px;border-radius:8px;text-decoration:none}</style>`
 
 const mdHint = `<p class="muted">Nos textos longos você pode usar: <code>**negrito**</code>, <code>*itálico*</code>, <code># Título</code>, <code>- item de lista</code>, <code>[link](https://...)</code> e <code>&gt; citação</code>. Uma linha em branco separa parágrafos.</p>`
 
@@ -34,6 +34,9 @@ func (a *adminPage) navCMS() string {
 	n := ""
 	for _, c := range site.Contents {
 		n += `<a href="` + a.base + `/conteudo?c=` + url.QueryEscape(c.Name) + `">` + esc(c.Title) + `</a>`
+	}
+	for _, g := range site.Globals {
+		n += `<a href="` + a.base + `/global?g=` + url.QueryEscape(g.Name) + `">` + esc(g.Title) + `</a>`
 	}
 	if len(site.Editables) > 0 {
 		n += `<a href="` + a.base + `/textos">Textos e menus</a>`
@@ -86,7 +89,7 @@ func (a *adminPage) contentList() error {
 		b.WriteString(`<p class="ok">Salvo.</p>`)
 	}
 	ec := url.QueryEscape(c.Name)
-	b.WriteString(`<p class="row"><a class="btn" href="` + a.base + `/conteudo/editar?c=` + ec + `">+ Novo ` + esc(c.Item) + `</a></p>`)
+	b.WriteString(`<p class="row"><a class="btn" href="` + a.base + `/conteudo/editar?c=` + ec + `">+ Novo ` + esc(c.Item) + `</a>` + excelLink(a, ec) + `</p>`)
 	recs := a.s.Store.All(c.Name, 0)
 	if len(recs) == 0 {
 		b.WriteString(`<p class="muted">Nada aqui ainda. Crie o primeiro ` + esc(c.Item) + `.</p>`)
@@ -201,6 +204,23 @@ func (a *adminPage) contentEdit(post bool) error {
 		data, verrs := validate(fields, r.PostForm)
 		files, ferrs := checkFiles(fields, r)
 		errs = append(verrs, ferrs...)
+		if len(errs) == 0 {
+			errs = a.s.conferirRelacoes(a.site(), fields, data)
+		}
+		op := "criar"
+		if cur != nil {
+			op = "editar"
+		}
+		if len(errs) == 0 && c.Antes != "" { // gancho antes="fn": pode mudar os dados ou recusar
+			nd, err := a.s.gancho(a.rq, a.site(), c.Antes, data, infoGancho(op, id, cur))
+			if msg, ok := recusado(err); ok {
+				errs = append(errs, msg)
+			} else if err != nil {
+				return err
+			} else {
+				data = nd
+			}
+		}
 		for _, f := range c.Fields {
 			old[f.Name] = r.PostForm[f.Name+map[bool]string{true: "[]", false: ""}[f.Multi]]
 			if f.Type == "checkbox" && r.PostForm.Get(f.Name) != "" {
@@ -257,9 +277,14 @@ func (a *adminPage) contentEdit(post bool) error {
 					}
 					a.s.Store.removeFiles(gone) // arquivo trocado ou removido não fica para trás
 				}
-			} else if _, err := a.s.Store.Insert(c.Name, data); err != nil {
+			} else if nid, err := a.s.Store.Insert(c.Name, data); err != nil {
 				a.s.Store.removeFiles(saved)
 				return err
+			} else {
+				id = nid
+			}
+			if now := a.s.Store.Find(c.Name, id); now != nil {
+				a.s.depois(a.rq, a.site(), c, op, id, now.ToValue())
 			}
 			a.s.redirect(a.rq, a.base+"/conteudo?c="+url.QueryEscape(c.Name)+"&ok=1", http.StatusSeeOther)
 			return nil
@@ -279,7 +304,7 @@ func (a *adminPage) contentEdit(post bool) error {
 		q += "&id=" + strconv.FormatInt(id, 10)
 	}
 	b.WriteString(`<form class="cms" method="post" enctype="multipart/form-data" action="` + a.base + `/conteudo/editar?` + esc(q) + `">` + a.tok())
-	b.WriteString(refill(c.HTML, old))
+	b.WriteString(refill(a.s.comOpcoesRelacao(a.site(), c.HTML), old))
 	hasText := false
 	for _, f := range c.Fields {
 		if f.Type == "textarea" {
@@ -386,7 +411,7 @@ var imgField = &Field{Name: "imagem", Type: "file", Label: "Imagem", Accept: "im
 func (a *adminPage) texts(post bool) error {
 	site := a.site()
 	if site == nil {
-		a.s.simple(a.rq, 500, "Erro no site", "<p>O arquivo do site tem um erro. Rode nep check.</p>")
+		a.s.simple(a.rq, 500, "Erro no site", "<p>O arquivo do site tem um erro. Rode brach check.</p>")
 		return nil
 	}
 	r := a.rq.r
@@ -597,10 +622,18 @@ func dynMenu(e *Editable) bool {
 
 // builderAssets carrega o construtor visual (GrapesJS) na tela do painel.
 func (a *adminPage) builderAssets() string {
-	p := esc(a.s.opt.Base) + "/_nep/construtor/"
-	return `<style>.nep-box{max-width:1320px}.nep-gjs{border:1px solid #c9cfc5;border-radius:8px;overflow:hidden;margin:6px 0 12px}</style>` +
+	p := esc(a.s.opt.Base) + "/_brach/construtor/"
+	return `<style>.brach-box{max-width:1320px}.brach-gjs{border:1px solid #c7d0de;border-radius:8px;overflow:hidden;margin:6px 0 12px}</style>` +
 		`<link rel="stylesheet" href="` + p + `grapes.min.css">` +
 		`<script src="` + p + `grapes.min.js"></script><script src="` + p + `blocks-basic.js"></script><script src="` + p + `pt.js"></script>` +
-		`<script src="` + p + `nep.js" data-base="` + esc(a.s.opt.Base) + `" data-csrf="` + esc(a.rq.sess.CSRF) + `" data-midia="` + esc(mediaJSON(a.s.mediaURLs())) + `"></script>` +
+		`<script src="` + p + `brach.js" data-base="` + esc(a.s.opt.Base) + `" data-csrf="` + esc(a.rq.sess.CSRF) + `" data-midia="` + esc(mediaJSON(a.s.mediaURLs())) + `"></script>` +
 		`<p class="muted">Construtor visual: arraste os blocos da direita para a página, clique para editar o texto e use a aba de estilos para cores e espaços. Ele é de código aberto (GrapesJS, licença BSD).</p>`
+}
+
+// excelLink: só o dono exporta (pode haver dados pessoais).
+func excelLink(a *adminPage, ec string) string {
+	if !a.rq.sess.isOwner() {
+		return ""
+	}
+	return ` <a class="btn ghost" href="` + a.base + `/xlsx?c=` + ec + `">Exportar Excel</a>`
 }

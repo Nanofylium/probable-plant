@@ -17,12 +17,12 @@ import (
 	"time"
 )
 
-//go:embed std/*.nep
+//go:embed std/*.brach
 var stdSources embed.FS
 
-// stdSource devolve o código de um módulo padrão escrito em Nepenthes.
+// stdSource devolve o código de um módulo padrão escrito em Brachidium.
 func stdSource(name string) (string, bool) {
-	b, err := stdSources.ReadFile("std/" + name + ".nep")
+	b, err := stdSources.ReadFile("std/" + name + ".brach")
 	if err != nil {
 		return "", false
 	}
@@ -496,7 +496,7 @@ func httpModule(vm *VM) *Module {
 			if err != nil {
 				return nil, fmt.Errorf("http.%s: endereço inválido: %v", name, err)
 			}
-			req.Header.Set("User-Agent", "nepenthes/"+Version)
+			req.Header.Set("User-Agent", "brachidium/"+Version)
 			if _, isJSON := arg(a, 1).(*Table); isJSON && body != nil {
 				req.Header.Set("Content-Type", "application/json")
 			}

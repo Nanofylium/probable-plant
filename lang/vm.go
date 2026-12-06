@@ -2,6 +2,7 @@ package lang
 
 import (
 	"fmt"
+	"github.com/Nanofylium/probable-plant/legado"
 	"io"
 	"math"
 	"os"
@@ -62,7 +63,7 @@ type thrown struct{ val Value }
 
 func (t *thrown) Error() string { return Str(t.val) }
 
-// Throw cria um erro Nepenthes com qualquer valor (usado por error()).
+// Throw cria um erro Brachidium com qualquer valor (usado por error()).
 func Throw(v Value) error { return &thrown{v} }
 
 type frame struct {
@@ -86,7 +87,7 @@ type iterator struct {
 	kind  int // 0 lista, 1 tabela, 2 texto
 }
 
-// VM executa bytecode Nepenthes.
+// VM executa bytecode Brachidium.
 type VM struct {
 	stack     []Value
 	maxFrames int
@@ -132,7 +133,7 @@ func NewVM() *VM {
 	return vm
 }
 
-// RunFile executa um arquivo .nep como programa principal.
+// RunFile executa um arquivo .brach como programa principal.
 func (vm *VM) RunFile(path string) error {
 	src, err := os.ReadFile(path)
 	if err != nil {
@@ -158,7 +159,7 @@ func (vm *VM) RunSource(src, file string, mod *Module) (Value, error) {
 	return vm.Call(&Closure{Proto: proto}, nil)
 }
 
-// Call chama uma função Nepenthes, Lua ou nativa e devolve o resultado
+// Call chama uma função Brachidium, Lua ou nativa e devolve o resultado
 // (se a função devolver vários valores, só o primeiro).
 func (vm *VM) Call(fn Value, args []Value) (Value, error) {
 	r, err := vm.CallMulti(fn, args)
@@ -1101,13 +1102,13 @@ func (vm *VM) importModule(name string, isPath bool, fromFile string) (*Module, 
 			return m, nil
 		}
 		if src, ok := stdSource(name); ok {
-			m := NewModule(name, "<std>/"+name+".nep")
+			m := NewModule(name, "<std>/"+name+".brach")
 			vm.modules["std:"+name] = m
-			prog, err := Parse(src, name+".nep")
+			prog, err := Parse(src, name+".brach")
 			if err != nil {
 				return nil, err
 			}
-			proto, err := Compile(prog, m, name+".nep")
+			proto, err := Compile(prog, m, name+".brach")
 			if err != nil {
 				return nil, err
 			}
@@ -1123,13 +1124,13 @@ func (vm *VM) importModule(name string, isPath bool, fromFile string) (*Module, 
 		dir = filepath.Dir(fromFile)
 	}
 	p := name
-	if !strings.HasSuffix(p, ".nep") {
-		p += ".nep"
+	if !strings.HasSuffix(p, ".brach") {
+		p += ".brach"
 	}
 	if !filepath.IsAbs(p) {
 		p = filepath.Join(dir, p)
 	}
-	abs, _ := filepath.Abs(p)
+	abs, _ := filepath.Abs(legado.Programa(p))
 	if m, ok := vm.modules[abs]; ok {
 		if vm.loading[abs] {
 			return nil, fmt.Errorf("importação circular envolvendo %s", filepath.Base(abs))

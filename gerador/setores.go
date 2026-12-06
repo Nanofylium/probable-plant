@@ -55,7 +55,7 @@ type Setor struct {
 }
 
 var generico = Setor{
-	ID: "generico", Rotulo: "empresa / negócio", Nome: "Sua Empresa", Emoji: "✦", Cor: "#2f6b4f", Fonte: "titulo-serifa",
+	ID: "generico", Rotulo: "empresa / negócio", Nome: "Sua Empresa", Emoji: "✦", Cor: "#1d4ed8", Fonte: "titulo-serifa",
 	Modulos: []string{"servicos", "blog", "depoimentos", "faq"},
 	Chapeu:  "Bem-vindo", Titulo: "Um texto curto que diz o que fazemos de melhor",
 	Texto:      "Uma ou duas frases para quem chegou agora entender por que vale a pena falar com a gente.",
@@ -531,6 +531,44 @@ var setores = []Setor{
 			{"Festa junina do bairro", "17:00", "Rua de lazer", "Quadrilha, comidas típicas e sorteios.", 40, 400},
 		},
 		Galeria: []string{"Mutirão", "Festa junina", "Assembleia", "Praça reformada", "Biblioteca", "Voluntários"},
+	},
+	{
+		ID: "portal", Rotulo: "portal de notícias / revista", Chaves: []string{"portal", "noticias$", "jornal", "revista", "informativo", "jornalis", "reportag", "colunistas", "imprensa", "boletim"},
+		Nome: "Portal Jarro", Emoji: "📰", Cor: "#1d4ed8", Fonte: "titulo-serifa",
+		Modulos: []string{"blog", "eventos", "galeria", "newsletter", "forum", "faq"},
+		Chapeu:  "Notícias da cidade", Titulo: "O que está acontecendo, contado com cuidado",
+		Texto:      "Notícias locais, colunas, agenda cultural e a conversa dos leitores num lugar só.",
+		Chamada:    "Tem uma pauta ou uma denúncia? Mande para a redação.",
+		ServRotulo: "Editorias", ServIntro: "Escolha o assunto e acompanhe o que importa para você.",
+		Servicos: []Item{
+			{"🏙️", "Cidade", "Bairros, serviços públicos, trânsito e o dia a dia.", ""},
+			{"💼", "Economia", "Emprego, negócios locais e o seu bolso.", ""},
+			{"🎭", "Cultura", "Agenda, shows, exposições e entrevistas.", ""},
+			{"⚽", "Esporte", "Times da região, resultados e bastidores.", ""},
+		},
+		EquipeRotulo: "Redação",
+		Equipe: []Pessoa{
+			{"Helena Duarte", "Editora-chefe", "Coordena a cobertura e a linha editorial."},
+			{"Rafael Nunes", "Repórter", "Cidade e serviços públicos."},
+			{"Bia Moreira", "Colunista", "Cultura e comportamento."},
+		},
+		BlogRotulo: "Notícias", Cats: []string{"Cidade", "Economia", "Cultura", "Esporte", "Opinião"},
+		Posts: []Post{
+			{"Obras da avenida principal terminam em março", "Cidade", "Prefeitura promete liberar as duas pistas antes das chuvas.", "obras, trânsito"},
+			{"Feira de economia criativa reúne 80 expositores", "Economia", "Artesanato, comida e música no fim de semana.", "feira, negócios"},
+			{"Festival de inverno divulga a programação", "Cultura", "Três semanas de shows gratuitos na praça.", "festival, shows"},
+		},
+		Numeros: [][2]string{{"120", "mil leitores por mês"}, {"15", "anos de jornalismo local"}, {"30", "notícias por semana"}},
+		Faq: [][2]string{
+			{"Como envio uma pauta?", "Pelo formulário de contato ou pelo WhatsApp da redação. Seu nome fica em sigilo se você pedir."},
+			{"O portal é gratuito?", "Sim. Quem quiser apoiar pode assinar a newsletter e divulgar as matérias."},
+			{"Como anunciar?", "Fale com a gente pelo contato: temos espaços no site e na newsletter."},
+		},
+		Eventos: []Evento{
+			{"Debate com os candidatos", "19:00", "Auditório municipal", "Transmissão ao vivo e perguntas dos leitores.", 12, 200},
+			{"Oficina de jornalismo para jovens", "14:00", "Sede do portal", "Como apurar, escrever e checar uma notícia.", 20, 30},
+		},
+		Galeria: []string{"Festival na praça", "Feira criativa", "Jogo de domingo", "Obras da avenida", "Redação", "Exposição"},
 	},
 	{
 		ID: "comunidade", Rotulo: "comunidade / documentação / wiki", Chaves: []string{"wiki", "documentac", "base de conhecimento", "forum", "enciclopedia", "open source", "codigo aberto", "comunidade", "fa clube", "fas$", "projeto livre", "manual"},

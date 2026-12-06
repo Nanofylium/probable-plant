@@ -22,14 +22,14 @@ jobs:
       - run: go test ./...
       - name: Sites de exemplo
         run: |
-          go build -o nep ./cmd/nep
-          ./nep check exemplos/padaria/site.nep.html
-          ./nep check exemplos/mural/site.nep.html
-          ./nep check exemplos/ascidia/site.nep.html
-          ./nep check exemplos/clinica/site.nep.html
-          ./nep criar "escola de música chamada Sol Maior com blog, eventos, wiki, fórum, loja e vagas" --pasta /tmp/criado
-          ./nep check /tmp/criado/site.nep.html
-          ./nep exemplos/lua/jogo_da_velha.lua
+          go build -o brach ./cmd/brach
+          ./brach check exemplos/padaria/site.brach.html
+          ./brach check exemplos/mural/site.brach.html
+          ./brach check exemplos/ascidia/site.brach.html
+          ./brach check exemplos/clinica/site.brach.html
+          ./brach criar "escola de música chamada Sol Maior com blog, eventos, wiki, fórum, loja e vagas" --pasta /tmp/criado
+          ./brach check /tmp/criado/site.brach.html
+          ./brach exemplos/lua/jogo_da_velha.lua
 
   executaveis:
     needs: testes
@@ -37,11 +37,11 @@ jobs:
     strategy:
       matrix:
         include:
-          - { goos: linux, goarch: amd64, nome: nep-linux-amd64 }
-          - { goos: linux, goarch: arm64, nome: nep-linux-arm64 }
-          - { goos: windows, goarch: amd64, nome: nep-windows-amd64.exe }
-          - { goos: darwin, goarch: arm64, nome: nep-macos-arm64 }
-          - { goos: darwin, goarch: amd64, nome: nep-macos-amd64 }
+          - { goos: linux, goarch: amd64, nome: brach-linux-amd64 }
+          - { goos: linux, goarch: arm64, nome: brach-linux-arm64 }
+          - { goos: windows, goarch: amd64, nome: 3-Brachidium.exe }
+          - { goos: darwin, goarch: arm64, nome: brach-macos-arm64 }
+          - { goos: darwin, goarch: amd64, nome: brach-macos-amd64 }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
@@ -52,7 +52,7 @@ jobs:
           GOOS: ${{ matrix.goos }}
           GOARCH: ${{ matrix.goarch }}
           CGO_ENABLED: "0"
-        run: go build -trimpath -ldflags "-s -w" -o ${{ matrix.nome }} ./cmd/nep
+        run: go build -trimpath -ldflags "-s -w" -o ${{ matrix.nome }} ./cmd/brach
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.nome }}
@@ -68,8 +68,8 @@ jobs:
           node-version: 20
       - name: Empacotar a extensão
         working-directory: editor/vscode
-        run: npx --yes @vscode/vsce@3 package --skip-license -o nepenthes.vsix
+        run: npx --yes @vscode/vsce@3 package --skip-license -o brachidium.vsix
       - uses: actions/upload-artifact@v4
         with:
-          name: nepenthes-vscode
-          path: editor/vscode/nepenthes.vsix
+          name: brachidium-vscode
+          path: editor/vscode/brachidium.vsix

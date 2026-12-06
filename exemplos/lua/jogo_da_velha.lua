@@ -1,4 +1,4 @@
--- Jogo da velha em Lua 5.4, rodando no nep:  nep exemplos/lua/jogo_da_velha.lua
+-- Jogo da velha em Lua 5.4, rodando no brach:  brach exemplos/lua/jogo_da_velha.lua
 -- O computador joga contra ele mesmo com minimax (perfeito: sempre empata).
 
 local Tabuleiro = {}

@@ -170,7 +170,7 @@ func luaIntKey(k Value) (int64, bool) {
 }
 
 // luaSetIndex grava obj[key] = val seguindo __newindex. lua=false mantém
-// as regras do Nepenthes para a gravação final (nil fica guardado).
+// as regras do Brachidium para a gravação final (nil fica guardado).
 func (vm *VM) luaSetIndex(obj, key, val Value, lua bool) error {
 	for loop := 0; loop < 100; loop++ {
 		switch o := obj.(type) {
@@ -701,7 +701,7 @@ func (vm *VM) luaOp(op byte, fr *frame, code []byte, reload *bool) error {
 		if fr.cl.Proto.Lua {
 			m, err = vm.luaIndex(obj, name)
 		} else {
-			m, err = vm.nepSelf(obj, name, fr.cl.Proto.Module)
+			m, err = vm.brachSelf(obj, name, fr.cl.Proto.Module)
 		}
 		if err != nil {
 			return err
@@ -954,9 +954,9 @@ func forPrep(s []Value) (bool, error) {
 	return true, nil
 }
 
-// nepSelf resolve obj:metodo() no Nepenthes: campo de tabela/módulo ou função
+// brachSelf resolve obj:metodo() no Brachidium: campo de tabela/módulo ou função
 // com esse nome (do módulo ou da biblioteca) que recebe obj como primeiro argumento.
-func (vm *VM) nepSelf(obj Value, name string, mod *Module) (Value, error) {
+func (vm *VM) brachSelf(obj Value, name string, mod *Module) (Value, error) {
 	switch o := obj.(type) {
 	case *Table:
 		return vm.luaIndex(o, name)
@@ -972,7 +972,7 @@ func (vm *VM) nepSelf(obj Value, name string, mod *Module) (Value, error) {
 	return nil, fmt.Errorf("%s não tem o método '%s'", TypeName(obj), name)
 }
 
-// importAny carrega um módulo para o import do Nepenthes: arquivos .lua
+// importAny carrega um módulo para o import do Brachidium: arquivos .lua
 // devolvem o valor que o arquivo retorna (normalmente uma tabela).
 func (vm *VM) importAny(name string, isPath bool, fromFile string) (Value, error) {
 	if !strings.HasSuffix(name, ".lua") {

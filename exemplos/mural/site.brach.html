@@ -1,0 +1,187 @@
+<!doctype html>
+<!--
+  Mural da Vila: um site completo em um único arquivo.
+  Rode com:  brach dev exemplos/mural/site.brach.html
+  Abra em duas abas: o recado publicado numa aparece na outra sozinho (<live>),
+  sem uma linha de JavaScript escrita por você.
+-->
+<!-- Só aparece se alguém abrir este arquivo direto (sem o brach): esconde o código e explica. O brach tira os trechos brach-fonte. -->
+<style brach-fonte>
+  html, body { background: #10231d !important; margin: 0 !important; }
+  body > :not([brach-fonte]) { display: none !important; }
+  aside[brach-fonte] { display: block !important; box-sizing: border-box; max-width: 600px; margin: 9vh auto; padding: 36px 34px; border-radius: 22px;
+    background: #fff; color: #172033; font: 17px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; box-shadow: 0 30px 70px rgba(0,0,0,.35); }
+  aside[brach-fonte] small { font-weight: 800; letter-spacing: .14em; font-size: .72rem; color: #1d4ed8; }
+  aside[brach-fonte] h1 { font-size: 1.9rem; line-height: 1.15; margin: 8px 0 12px; }
+  aside[brach-fonte] ol { padding-left: 1.2em; } aside[brach-fonte] li { margin: .5em 0; }
+  aside[brach-fonte] code { background: #eef2ee; padding: 2px 6px; border-radius: 6px; font-size: .9em; }
+  aside[brach-fonte] a { color: #1d4ed8; font-weight: 700; }
+</style>
+<aside brach-fonte>
+  <small>BRACHIDIUM · CÓDIGO DO SITE</small>
+  <h1>Mural da Vila</h1>
+  <p>Este arquivo é o código do site, como um arquivo .php: quem monta as páginas, guarda os dados e manda os e-mails é o programa <b>brach</b>. Aberto direto, ele não mostra o site.</p>
+  <ol>
+    <li><b>Ver como ficou:</b> abra a <a href="site-previa.html">prévia (site-previa.html)</a>. Para criar ou atualizar a prévia: <code>brach previa site.brach.html</code></li>
+    <li><b>No computador:</b> <code>brach dev site.brach.html</code> e abra <code>http://localhost:8000</code></li>
+    <li><b>No ar:</b> envie para a hospedagem com o <code>brach.cgi</code> e o <code>.htaccess</code>.</li>
+  </ol>
+</aside>
+
+<brach-config movimento="suave" tema="brachidium" cor="#1e40af">
+
+<brach>
+  let site = {nome: "Mural da Vila", lema: "Recados do bairro, ao vivo."}
+  let saudacao = `Bem-vindo ao {site.nome}!`
+
+  # sessão do visitante (cookie assinado): lembra quantas vezes ele abriu o site
+  # (request.live é true quando é só uma região <live> se atualizando)
+  if not request.live and request.method == "GET" do
+    session.visitas = default(session.visitas, 0) + 1
+  end
+
+  fn quando(d) do
+    return date(d, "d/m H:i")
+  end
+
+  # chamada pelo formulário <form run="curtir">: os dados chegam já validados
+  fn curtir(dados) do
+    let r = db.find("recados", dados.id)
+    if not r do recusar("Esse recado não existe mais.") end
+    let ja = default(session.curtidos, [])
+    if contains(ja, r.id) do recusar("Você já curtiu esse recado.") end
+    db.incr("recados", r.id, "curtidas")
+    session.curtidos = push(ja, r.id)
+  end
+</brach>
+
+<!-- API JSON no mesmo arquivo: GET /api/recados e GET /api/recados/3 -->
+<api route="/api/recados">
+  return db.all("recados", 50) |> map(fn(r) do
+    {id: r.id, autor: r.autor, texto: r.texto, curtidas: default(r.curtidas, 0), quando: r.created_at}
+  end)
+</api>
+
+<api route="/api/recados/:id">
+  let r = db.find("recados", params.id)
+  if not r do abort(404, "recado não existe") end
+  return r
+</api>
+
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ page.title }} · {{ site.nome }}</title>
+  <style>
+    /* O tema Brachidium faz o grosso; aqui só o que é do mural. */
+    :root { --brach-fundo: #f4f7f5; --brach-alt: #e9f0ec; --brach-linha: #d7e2dc; --brach-escuro: #12241d; }
+    .marca span { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: var(--brach-cor); color: #fff; font-size: 1rem; }
+    .capa { padding-top: 56px; padding-bottom: 40px; }
+    .mural { display: grid; grid-template-columns: 360px minmax(0, 1fr); gap: 40px; align-items: start; padding-bottom: 72px; }
+    .mural > form { position: sticky; top: 90px; max-width: none; }
+    .mural > form h2 { margin: 0; font-size: 1.2rem; }
+    .feed h2 { margin: 0 0 16px; font-size: 1.2rem; }
+    .recado { margin: 0 0 14px; }
+    .recado header { display: flex; align-items: center; gap: 10px; }
+    .avatar { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; color: #fff; background: var(--brach-cor); flex: none; }
+    .recado p { margin: 10px 0 12px; color: var(--brach-texto); overflow-wrap: anywhere; font-size: 1.02rem; }
+    .recado img { width: 100%; margin-bottom: 10px; }
+    .recado form { display: inline; }
+    .recado form button { background: #fff; color: var(--brach-cor); border: 1px solid var(--brach-linha); box-shadow: none; padding: 6px 14px; font-size: .9rem; }
+    .vivo { display: inline-flex; align-items: center; gap: 8px; font-size: .85rem; color: var(--brach-suave); }
+    .vivo i { width: 8px; height: 8px; border-radius: 50%; background: #2fbf71; box-shadow: 0 0 0 4px rgba(47,191,113,.18); }
+    @media (max-width: 860px) { .mural { grid-template-columns: 1fr; } .mural > form { position: static; } }
+  </style>
+</head>
+<body>
+  <header>
+    <a class="marca" href="{{ url('/') }}"><span>✉</span> {{ site.nome }}</a>
+    <nav>
+      <a href="{{ url('/') }}">Mural</a>
+      <a href="{{ url('/numeros') }}">Números</a>
+      <a href="{{ url('/api/recados') }}">API</a>
+    </nav>
+  </header>
+
+  <main>
+    <page route="/" title="Mural" description="Recados do bairro, ao vivo: publique e veja os recados dos vizinhos chegando na hora.">
+      <section class="capa">
+        <span class="chapeu">Ao vivo</span>
+        <h1>{{ site.lema }}</h1>
+        <p>{{ saudacao }} Esta é a sua visita número {{ session.visitas }}.</p>
+      </section>
+
+      <div class="faixa mural">
+        <form class="cartao" save="recados" success="Recado publicado!" limit="5">
+          <h2>Deixe um recado</h2>
+          <label>Seu nome <input name="autor" required maxlength="40"></label>
+          <label>Recado <textarea name="texto" rows="3" required maxlength="280"></textarea></label>
+          <label>Foto (opcional) <input type="file" name="foto" accept="image/*" data-max-mb="3" data-publico></label>
+          <button>Publicar</button>
+        </form>
+
+        <div class="feed">
+          <live>
+            <h2>{{ db.count("recados") }} recado(s) <span class="vivo"><i></i>atualiza sozinho</span></h2>
+            <each r in="db.all('recados', 30)">
+              <article class="recado cartao">
+                <header><span class="avatar">{{ upper(substr(r.autor, 0, 1)) }}</span><div><strong>{{ r.autor }}</strong><div class="meta">{{ quando(r.created_at) }}</div></div></header>
+                <p>{{ r.texto |> nl2br }}</p>
+                <if test="r.foto"><img src="{{ r.foto.url }}" alt="Foto de {{ r.autor }}"></if>
+                <form run="curtir" success="" limit="60">
+                  <input type="hidden" name="id" value="{{ r.id }}">
+                  <button>♥ {{ default(r.curtidas, 0) }}</button>
+                </form>
+              </article>
+            <else>
+              <div class="cartao"><p>Ainda não há recados. Seja o primeiro!</p></div>
+            </each>
+          </live>
+        </div>
+      </div>
+    </page>
+
+    <page route="/numeros" title="Números">
+      <brach>
+        let recados = db.all("recados")
+        let por_autor = recados |> count_by("autor")
+      </brach>
+      <section class="secao">
+        <span class="chapeu">Estatísticas</span>
+        <h1>Números do mural</h1>
+        <live every="5">
+          <div class="numeros" style="margin:24px 0 40px">
+            <div><strong>{{ len(recados) }}</strong><span>recados</span></div>
+            <div><strong>{{ recados |> pluck("curtidas") |> map(fn(c) do default(c, 0) end) |> sum }}</strong><span>curtidas</span></div>
+            <div><strong>{{ len(keys(por_autor)) }}</strong><span>vizinhos</span></div>
+          </div>
+          <p class="meta">Atualizado às {{ date(nil, "H:i:s") }}</p>
+        </live>
+        <table>
+          <tr><th>Autor</th><th>Recados</th></tr>
+          <each autor, n in="por_autor">
+            <tr><td>{{ loop.index }}. {{ autor }}</td><td>{{ n }}</td></tr>
+          <else>
+            <tr><td colspan="2">Ninguém publicou ainda.</td></tr>
+          </each>
+        </table>
+      </section>
+    </page>
+
+    <page route="404" title="Não encontrado">
+      <section class="secao centro">
+        <h1>Essa página não existe.</h1>
+        <a class="botao" href="{{ url('/') }}">Voltar ao mural</a>
+      </section>
+    </page>
+  </main>
+
+  <footer>
+    <div class="base" style="margin-top:0;border-top:0;padding-top:0">
+      <span>{{ site.nome }} · recados de vizinhos para vizinhos</span>
+      <span>Feito com Brachidium · <a href="{{ url('/api/recados') }}">API</a></span>
+    </div>
+  </footer>
+</body>
+</html>

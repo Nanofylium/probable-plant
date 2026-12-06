@@ -8,7 +8,7 @@ import (
 	"strings"
 )
 
-// Value é qualquer valor Nepenthes:
+// Value é qualquer valor Brachidium:
 // nil, bool, int64, float64, string, *List, *Table, *Closure, *Native, *Module.
 type Value = any
 
@@ -17,7 +17,7 @@ type List struct{ Items []Value }
 // HTML é um texto já seguro para ir direto na página (não é escapado na saída).
 type HTML string
 
-// Closure é uma função Nepenthes com as variáveis que ela capturou.
+// Closure é uma função Brachidium com as variáveis que ela capturou.
 type Closure struct {
 	Proto    *Proto
 	Upvalues []*Upvalue
@@ -35,7 +35,7 @@ type Native struct {
 	Fn   func(vm *VM, args []Value) (Value, error)
 }
 
-// Module é um arquivo .nep carregado ou um módulo da biblioteca padrão.
+// Module é um arquivo .brach carregado ou um módulo da biblioteca padrão.
 type Module struct {
 	Name    string
 	Path    string

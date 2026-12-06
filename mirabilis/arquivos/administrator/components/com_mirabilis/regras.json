@@ -193,7 +193,7 @@
   },
   {
    "Chave": "verde",
-   "Hex": "#2f6b4f",
+   "Hex": "#15803d",
    "Nome": "verde"
   },
   {
@@ -419,7 +419,7 @@
    "Chaves": null,
    "Nome": "Sua Empresa",
    "Emoji": "✦",
-   "Cor": "#2f6b4f",
+   "Cor": "#1d4ed8",
    "Fonte": "titulo-serifa",
    "Modulos": [
     "servicos",

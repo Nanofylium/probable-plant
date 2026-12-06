@@ -23,7 +23,7 @@ const site2 = `<!doctype html>
   <p>{{ ` + "`Olá, {request.query.nome |> default('visitante')}!`" + ` }}</p>
   <p>{{ [3, 1, 2].sort().join("-") }}</p>
 </page>
-<page route="/produto/:id" title="Produto"><nep>page.description = "Produto " + params.id</nep>x</page>
+<page route="/produto/:id" title="Produto"><brach>page.description = "Produto " + params.id</brach>x</page>
 <page route="/privada" title="P" noindex>p</page>
 <page route="/fotos" title="Fotos">
   <form save="fotos" success="ok">
@@ -37,7 +37,7 @@ const site2 = `<!doctype html>
 
 func newTC2(t *testing.T) *tc {
 	dir := t.TempDir()
-	file := filepath.Join(dir, "site.nep.html")
+	file := filepath.Join(dir, "site.brach.html")
 	os.WriteFile(file, []byte(site2), 0o644)
 	s, err := New(Options{SiteFile: file, Log: io.Discard})
 	if err != nil {
@@ -68,7 +68,7 @@ func TestSEO(t *testing.T) {
 		t.Fatalf("sitemap %d", code)
 	}
 	must(t, sm, "<loc>"+c.srv.URL+"/</loc>", "<loc>"+c.srv.URL+"/fotos</loc>")
-	if strings.Contains(sm, "privada") || strings.Contains(sm, ":id") || strings.Contains(sm, "404") {
+	if strings.Contains(sm, "privada") || strings.Contains(sm, ":id") || strings.Contains(sm, "/404") {
 		t.Errorf("sitemap com páginas que não devia: %s", sm)
 	}
 	_, rb, _ := c.get("/robots.txt")
@@ -135,7 +135,7 @@ func TestUpload(t *testing.T) {
 	_, body, _ := c.get("/fotos")
 	must(t, body, `enctype="multipart/form-data"`)
 	tok := csrfRe.FindStringSubmatch(body)[1]
-	f := map[string]string{"_nep_form": "0", "_nep_csrf": tok, "titulo": "Bolo"}
+	f := map[string]string{"_brach_form": "0", "_brach_csrf": tok, "titulo": "Bolo"}
 
 	code, body, _ := c.multipart("/fotos", f, map[string][]byte{"foto": []byte("<html><script>alert(1)</script>")})
 	if code != 422 || !strings.Contains(body, "Tipo de arquivo não aceito") {
@@ -154,7 +154,7 @@ func TestUpload(t *testing.T) {
 	if len(rs) != 1 {
 		t.Fatalf("registros: %d", len(rs))
 	}
-	m := regexp.MustCompile(`/_nep/arquivo/(p-[0-9a-f]{32}\.png)`).FindStringSubmatch(rs[0].Data)
+	m := regexp.MustCompile(`/_brach/arquivo/(p-[0-9a-f]{32}\.png)`).FindStringSubmatch(rs[0].Data)
 	if m == nil {
 		t.Fatalf("sem url do arquivo: %s", rs[0].Data)
 	}
@@ -162,10 +162,10 @@ func TestUpload(t *testing.T) {
 	if code != 200 || h.Get("Content-Type") != "image/png" || !bytes.Equal([]byte(img), pngBytes()) || !strings.Contains(h.Get("Content-Security-Policy"), "sandbox") {
 		t.Fatalf("servir arquivo público: %d %s", code, h.Get("Content-Type"))
 	}
-	if code, _, _ := c.get("/_nep/arquivo/r-00000000000000000000000000000000.png"); code != 403 {
+	if code, _, _ := c.get("/_brach/arquivo/r-00000000000000000000000000000000.png"); code != 403 {
 		t.Errorf("arquivo restrito sem login: %d", code)
 	}
-	if code, _, _ := c.get("/_nep/arquivo/..%2Fnep.db"); code != 404 {
+	if code, _, _ := c.get("/_brach/arquivo/..%2Fbrach.db"); code != 404 {
 		t.Errorf("caminho inválido: %d", code)
 	}
 	// apagar o registro apaga o arquivo

@@ -1,4 +1,4 @@
-// Package gerador monta um site .nep.html completo a partir de uma descrição
+// Package gerador monta um site .brach.html completo a partir de uma descrição
 // em português: "uma escola de música chamada Sol Maior em Salvador, com blog,
 // eventos e wiki, azul e elegante".
 //
@@ -27,6 +27,39 @@ type Plano struct {
 	Notas     []string // frases curtas do que foi entendido (o comando mostra)
 	Pedidos   []string // módulos que a pessoa pediu com todas as letras
 	Tirados   []string // módulos que a pessoa pediu para tirar
+
+	RamoAchado bool // as regras reconheceram o ramo pelas palavras da descrição
+	CorPedida  bool // a pessoa disse a cor
+	NomeAchado bool // o nome veio da descrição (não é o padrão do ramo)
+
+	Visual       string // família de aparência (ver Visuais)
+	VisualPedido bool   // a pessoa pediu o visual com palavras
+
+	Fotos     []Foto // fotos de verdade (enviadas ou do Instagram): capa e galeria
+	Instagram string // @ do Instagram, sem o @
+	WhatsApp  string // link do WhatsApp (da bio do Instagram), se houver
+	Logo      string // /_brach/arquivo/p-....png enviado na tela (vazio = ícone do ramo)
+	Redes     []Rede // Facebook, TikTok, YouTube, LinkedIn, X (além do Instagram)
+
+	// dados de contato que a pessoa digitou na tela (vazio = texto de exemplo)
+	Telefone, Email, Endereco, Horario string
+}
+
+// Foto é uma imagem já gravada nos arquivos do site (data/arquivos).
+type Foto struct {
+	URL     string // /_brach/arquivo/p-....jpg (sem a base)
+	Nome    string
+	Tipo    string
+	Tamanho int64
+	Legenda string
+	Link    string // o post no Instagram, se veio pela API
+	Album   string // categoria na galeria (vazio = "Instagram")
+}
+
+// Rede é um perfil do negócio numa rede social.
+type Rede struct {
+	Nome string `json:"nome"`
+	URL  string `json:"url"`
 }
 
 // ModulosTodos, na ordem em que aparecem no site.
@@ -39,7 +72,7 @@ var NomeModulo = map[string]string{
 	"eventos": "eventos com inscrição e vagas", "planos": "planos e preços", "equipe": "equipe", "galeria": "galeria / portfólio",
 	"depoimentos": "depoimentos", "blog": "blog (categorias, tags, arquivo, comentários)", "wiki": "wiki (links [[Página]], índice A–Z, sugestões de edição)",
 	"forum": "fórum moderado", "downloads": "área de downloads", "vagas": "trabalhe conosco (vagas + currículo)", "faq": "perguntas frequentes",
-	"newsletter": "newsletter", "idiomas": "tradução automática (com a IA ligada)", "atendente": "atendente virtual (lowii, com a IA ligada)",
+	"newsletter": "newsletter", "idiomas": "tradução automática (com a IA ligada)", "atendente": "atendente virtual (lowii; com IA quando houver, senão responde pelas páginas do site)",
 }
 
 // Palavras que pedem cada módulo (radicais sem acento; "x$" = palavra inteira).
@@ -68,7 +101,7 @@ var codIdioma = map[string]string{"ingles": "en", "espanhol": "es", "frances": "
 var cores = []struct{ chave, hex, nome string }{
 	{"verde-agua", "#0f766e", "verde-água"}, {"verde agua", "#0f766e", "verde-água"}, {"azul-marinho", "#1e3a5f", "azul-marinho"},
 	{"azul marinho", "#1e3a5f", "azul-marinho"}, {"marinho", "#1e3a5f", "azul-marinho"}, {"turquesa", "#0e7490", "turquesa"},
-	{"verde", "#2f6b4f", "verde"}, {"azul", "#1d4ed8", "azul"}, {"vermelh", "#b91c1c", "vermelho"}, {"vinho", "#7f1d1d", "vinho"},
+	{"verde", "#15803d", "verde"}, {"azul", "#1d4ed8", "azul"}, {"vermelh", "#b91c1c", "vermelho"}, {"vinho", "#7f1d1d", "vinho"},
 	{"bordo", "#7f1d1d", "vinho"}, {"roxo", "#6d28d9", "roxo"}, {"lilas", "#8b5cf6", "lilás"}, {"violeta", "#7c3aed", "violeta"},
 	{"laranja", "#c2410c", "laranja"}, {"rosa", "#be185d", "rosa"}, {"pink", "#db2777", "rosa-choque"}, {"amarel", "#b45309", "amarelo (tom escuro, para dar leitura)"},
 	{"dourad", "#a16207", "dourado"}, {"preto", "#111827", "preto"}, {"grafite", "#374151", "grafite"}, {"cinza", "#4b5563", "cinza"},
@@ -145,7 +178,11 @@ var (
 )
 
 // Entender lê a descrição e devolve o plano do site.
-func Entender(desc string) *Plano {
+func Entender(desc string) *Plano { return EntenderComSemente(desc, 0) }
+
+// EntenderComSemente é o Entender com sorteio do visual: semente 0 dá sempre o
+// mesmo visual para a mesma descrição; outra semente pode dar outro.
+func EntenderComSemente(desc string, semente int64) *Plano {
 	desc = strings.TrimSpace(desc)
 	txt := semAcento(desc)
 	p := &Plano{Descricao: desc}
@@ -163,6 +200,7 @@ func Entender(desc string) *Plano {
 	}
 	p.Setor = completar(melhor)
 	if pontos > 0 {
+		p.RamoAchado = true
 		p.Notas = append(p.Notas, "ramo: "+p.Setor.Rotulo)
 	} else {
 		p.Notas = append(p.Notas, "ramo: não reconheci um ramo específico, usei o modelo de empresa")
@@ -192,13 +230,14 @@ func Entender(desc string) *Plano {
 		p.Nome = p.Setor.Nome
 		p.Notas = append(p.Notas, "nome: não achei, usei \""+p.Nome+"\" (troque no painel ou escreva \"chamada X\")")
 	} else {
+		p.NomeAchado = true
 		p.Notas = append(p.Notas, "nome: "+p.Nome)
 	}
 
 	// ---- cidade ("em Salvador", "de Belo Horizonte"), sem pegar o próprio nome
 	for _, m := range reCidade.FindAllStringSubmatch(desc, -1) {
 		c := strings.TrimSpace(m[1])
-		if c == "" || strings.Contains(p.Nome, c) || semAcento(c) == "nepenthes" {
+		if c == "" || strings.Contains(p.Nome, c) || semAcento(c) == "brachidium" {
 			continue
 		}
 		p.Cidade = c
@@ -210,12 +249,14 @@ func Entender(desc string) *Plano {
 	p.Cor = p.Setor.Cor
 	if m := reHex.FindString(desc); m != "" {
 		p.Cor = strings.ToLower(m)
+		p.CorPedida = true
 		p.Notas = append(p.Notas, "cor: "+p.Cor)
 	} else {
 		achou := false
 		for _, c := range cores {
 			if len(achar(txt, c.chave)) > 0 {
 				p.Cor = c.hex
+				p.CorPedida = true
 				p.Notas = append(p.Notas, "cor: "+c.nome)
 				achou = true
 				break
@@ -235,6 +276,7 @@ func Entender(desc string) *Plano {
 			break
 		}
 	}
+	escolherVisual(p, txt, semente)
 
 	// ---- módulos: com / só / sem
 	pedidos, tirados := map[string]bool{}, map[string]bool{}
@@ -244,6 +286,18 @@ func Entender(desc string) *Plano {
 			tirados[m] = true
 		} else if sim > 0 {
 			pedidos[m] = true
+		}
+	}
+	// "cardápio com preços" é preço de produto, não tabela de planos
+	if pedidos["planos"] && pedidos["catalogo"] {
+		var outras []string
+		for _, c := range chavesModulo["planos"] {
+			if c != "precos" {
+				outras = append(outras, c)
+			}
+		}
+		if sim, _ := mencao(txt, outras); sim == 0 {
+			delete(pedidos, "planos")
 		}
 	}
 	// palavras do próprio ramo ("loja", "comunidade") não contam como pedido de módulo

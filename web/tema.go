@@ -11,7 +11,7 @@ import (
 	"time"
 )
 
-// Tema Nepenthes: a aparência padrão, para todo site sair com cara profissional
+// Tema Brachidium: a aparência padrão, para todo site sair com cara profissional
 // mesmo sem uma linha de CSS. Ver assets/tema.css.
 
 //go:embed assets/tema.css
@@ -28,14 +28,14 @@ func serveTema(w http.ResponseWriter, r *http.Request) {
 	http.ServeContent(w, r, "", time.Time{}, strings.NewReader(string(temaCSS)))
 }
 
-// Peças que o nep gera (avisos de formulário, comentários): um mínimo para não
+// Peças que o brach gera (avisos de formulário, comentários): um mínimo para não
 // aparecerem cruas num site que tem CSS próprio e não as estilizou.
-const pecasCSS = `<style>:where(.nep-ok){background:#e7f5ec;color:#145c34;border:1px solid #c4e6d0;padding:12px 16px;border-radius:12px;font-weight:600}` +
-	`:where(.nep-erros){background:#fdeeec;color:#8c2219;border:1px solid #f5cdc8;padding:10px 16px;border-radius:12px}:where(.nep-erros ul){margin:0;padding-left:1.1em}` +
-	`:where(.nep-comentarios){margin-top:40px}:where(.nep-comentario){border:1px solid rgba(0,0,0,.1);border-radius:12px;padding:12px 16px;margin:0 0 12px}` +
-	`:where(.nep-comentario-autor){font-weight:700}:where(.nep-comentar){display:grid;gap:12px;max-width:640px}:where(.nep-comentar label){display:grid;gap:6px;font-weight:600}` +
-	`:where(.nep-comentar input,.nep-comentar textarea){font:inherit;padding:10px 12px;border:1px solid rgba(0,0,0,.2);border-radius:10px}` +
-	`:where(.nep-comentar button){justify-self:start;font:inherit;font-weight:600;padding:10px 18px;border-radius:999px;border:0;cursor:pointer}:where(.nep-comentar-nota){opacity:.75;font-size:.9em}</style>`
+const pecasCSS = `<style>:where(.brach-ok){background:#e7f5ec;color:#145c34;border:1px solid #c4e6d0;padding:12px 16px;border-radius:12px;font-weight:600}` +
+	`:where(.brach-erros){background:#fdeeec;color:#8c2219;border:1px solid #f5cdc8;padding:10px 16px;border-radius:12px}:where(.brach-erros ul){margin:0;padding-left:1.1em}` +
+	`:where(.brach-comentarios){margin-top:40px}:where(.brach-comentario){border:1px solid rgba(0,0,0,.1);border-radius:12px;padding:12px 16px;margin:0 0 12px}` +
+	`:where(.brach-comentario-autor){font-weight:700}:where(.brach-comentar){display:grid;gap:12px;max-width:640px}:where(.brach-comentar label){display:grid;gap:6px;font-weight:600}` +
+	`:where(.brach-comentar input,.brach-comentar textarea){font:inherit;padding:10px 12px;border:1px solid rgba(0,0,0,.2);border-radius:10px}` +
+	`:where(.brach-comentar button){justify-self:start;font:inherit;font-weight:600;padding:10px 18px;border-radius:999px;border:0;cursor:pointer}:where(.brach-comentar-nota){opacity:.75;font-size:.9em}</style>`
 
 var corRe = regexp.MustCompile(`^#[0-9a-fA-F]{3}([0-9a-fA-F]{3})?$`)
 
@@ -68,22 +68,22 @@ func (s *Server) temaTags(cfg map[string]string, out string) (inicio []string, f
 		usar = true
 	}
 	if usar {
-		inicio = append(inicio, `<link rel="stylesheet" href="`+html.EscapeString(s.opt.Base)+`/_nep/tema.css?v=`+temaVersao+`">`)
+		inicio = append(inicio, `<link rel="stylesheet" href="`+html.EscapeString(s.opt.Base)+`/_brach/tema.css?v=`+temaVersao+`">`)
 		var vars []string
 		if c := strings.TrimSpace(cfg["cor"]); corRe.MatchString(c) {
-			vars = append(vars, "--nep-cor:"+c)
+			vars = append(vars, "--brach-cor:"+c)
 		}
 		if f, ok := fontes[strings.ToLower(strings.TrimSpace(cfg["fonte"]))]; ok && f != "" {
 			if strings.ToLower(strings.TrimSpace(cfg["fonte"])) == "titulo-serifa" {
-				vars = append(vars, "--nep-fonte-titulo:"+f)
+				vars = append(vars, "--brach-fonte-titulo:"+f)
 			} else {
-				vars = append(vars, "--nep-fonte:"+f)
+				vars = append(vars, "--brach-fonte:"+f)
 			}
 		}
 		if len(vars) > 0 {
 			inicio = append(inicio, `<style>:root{`+strings.Join(vars, ";")+`}</style>`)
 		}
-	} else if strings.Contains(out, `class="nep-ok"`) || strings.Contains(out, `class="nep-erros"`) || strings.Contains(out, `class="nep-comentarios"`) {
+	} else if strings.Contains(out, `class="brach-ok"`) || strings.Contains(out, `class="brach-erros"`) || strings.Contains(out, `class="brach-comentarios"`) {
 		inicio = append(inicio, pecasCSS)
 	}
 	return inicio, fim

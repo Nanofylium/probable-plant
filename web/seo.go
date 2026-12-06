@@ -13,7 +13,7 @@ import (
 	"github.com/Nanofylium/probable-plant/lang"
 )
 
-// siteURL é o endereço público do site: <nep-config url="https://..."> ou o do pedido.
+// siteURL é o endereço público do site: <brach-config url="https://..."> ou o do pedido.
 func (s *Server) siteURL(rq *request) string {
 	if u := strings.TrimRight(rq.site.Config["url"], "/"); u != "" {
 		return u
@@ -67,7 +67,7 @@ func (s *Server) sitemap(rq *request) {
 
 func (s *Server) robots(rq *request) {
 	rq.w.Header().Set("Content-Type", "text/plain; charset=utf-8")
-	io.WriteString(rq.w, "User-agent: *\nDisallow: "+s.opt.Base+"/_admin\nDisallow: "+s.opt.Base+"/_nep/\n\nSitemap: "+s.siteURL(rq)+"/sitemap.xml\n")
+	io.WriteString(rq.w, "User-agent: *\nDisallow: "+s.opt.Base+"/_admin\nDisallow: "+s.opt.Base+"/_brach/\n\nSitemap: "+s.siteURL(rq)+"/sitemap.xml\n")
 }
 
 // seoTags monta as etiquetas que a página ainda não tem.

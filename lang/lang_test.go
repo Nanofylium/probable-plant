@@ -8,17 +8,17 @@ import (
 	"testing"
 )
 
-// Cada testdata/X.nep é executado e a saída comparada com testdata/X.out.
+// Cada testdata/X.brach é executado e a saída comparada com testdata/X.out.
 func TestGolden(t *testing.T) {
-	files, _ := filepath.Glob("../testdata/*.nep")
+	files, _ := filepath.Glob("../testdata/*.brach")
 	if len(files) == 0 {
 		t.Fatal("nenhum programa em testdata")
 	}
-	t.Setenv("NEP_TMP", t.TempDir())
+	t.Setenv("BRACH_TMP", t.TempDir())
 	for _, f := range files {
-		name := strings.TrimSuffix(filepath.Base(f), ".nep")
+		name := strings.TrimSuffix(filepath.Base(f), ".brach")
 		t.Run(name, func(t *testing.T) {
-			want, err := os.ReadFile(strings.TrimSuffix(f, ".nep") + ".out")
+			want, err := os.ReadFile(strings.TrimSuffix(f, ".brach") + ".out")
 			if err != nil {
 				t.Skip("sem .out")
 			}
@@ -40,7 +40,7 @@ func run(t *testing.T, src string) string {
 	var out bytes.Buffer
 	vm := NewVM()
 	vm.Out = &out
-	if _, err := vm.RunSource(src, "t.nep", NewModule("t", "t.nep")); err != nil {
+	if _, err := vm.RunSource(src, "t.brach", NewModule("t", "t.brach")); err != nil {
 		return "ERRO: " + err.Error()
 	}
 	return strings.TrimSpace(out.String())

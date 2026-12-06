@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"encoding/json"
 	"fmt"
+	"github.com/Nanofylium/probable-plant/legado"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -15,8 +16,8 @@ import (
 	"github.com/Nanofylium/probable-plant/lang"
 )
 
-// Store é o banco de dados próprio do Nepenthes: coleções de documentos JSON
-// guardadas num único arquivo de log (data/nep.db). Cada escrita é uma linha
+// Store é o banco de dados próprio do Brachidium: coleções de documentos JSON
+// guardadas num único arquivo de log (data/brach.db). Cada escrita é uma linha
 // acrescentada; o arquivo é compactado de vez em quando. Funciona com vários
 // processos ao mesmo tempo (modo CGI) graças a um arquivo de trava.
 type Store struct {
@@ -62,7 +63,8 @@ func OpenStore(dir string) (*Store, error) {
 		return nil, fmt.Errorf("não consegui criar a pasta de dados %s: %v", dir, err)
 	}
 	protect(dir)
-	s := &Store{dir: dir, file: filepath.Join(dir, "nep.db")}
+	legado.MoverBanco(dir)
+	s := &Store{dir: dir, file: filepath.Join(dir, "brach.db")}
 	if err := s.reload(true); err != nil {
 		return nil, err
 	}
@@ -84,7 +86,7 @@ func protect(dir string) {
 // lock usa um arquivo de trava para coordenar processos (CGI).
 func (s *Store) lock() (func(), error) {
 	s.mu.Lock()
-	lf := filepath.Join(s.dir, "nep.lock")
+	lf := filepath.Join(s.dir, "brach.lock")
 	deadline := time.Now().Add(8 * time.Second)
 	for {
 		f, err := os.OpenFile(lf, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0o600)
@@ -252,7 +254,7 @@ func (s *Store) sorted(col string, desc bool) []*Record {
 	return out
 }
 
-// ToValue converte um registro em tabela Nepenthes: {id, ...campos, created_at, updated_at}.
+// ToValue converte um registro em tabela Brachidium: {id, ...campos, created_at, updated_at}.
 func (r *Record) ToValue() *lang.Table {
 	t := lang.NewTable()
 	t.SetStr("id", r.ID)

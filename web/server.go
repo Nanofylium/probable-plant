@@ -1,5 +1,5 @@
-// Package web transforma um arquivo .nep.html num site completo, servido pelo
-// próprio executável nep: páginas, rotas, banco de dados, formulários,
+// Package web transforma um arquivo .brach.html num site completo, servido pelo
+// próprio executável brach: páginas, rotas, banco de dados, formulários,
 // painel administrativo, APIs JSON e regiões que se atualizam sozinhas.
 package web
 
@@ -7,6 +7,8 @@ import (
 	_ "embed"
 	"errors"
 	"fmt"
+	"github.com/Nanofylium/probable-plant/legado"
+	"github.com/Nanofylium/probable-plant/moldes"
 	"html"
 	"io"
 	"mime"
@@ -34,12 +36,15 @@ var editarJS []byte
 
 // Options configura o servidor.
 type Options struct {
-	SiteFile string // o .nep.html
+	SiteFile string // o .brach.html
 	DataDir  string // padrão: pasta "data" ao lado do site
 	Dev      bool   // mostra erros detalhados e relê o arquivo a cada mudança
 	CGI      bool   // rodando como CGI (hospedagem compartilhada)
 	Base     string // prefixo de URL quando o site fica numa subpasta
 	Log      io.Writer
+	// AposCriar roda depois que o assistente (<brachidium>) grava o site;
+	// devolve os arquivos extras que criou (o brach usa para a prévia).
+	AposCriar func(site string) []string
 }
 
 type Server struct {
@@ -50,6 +55,7 @@ type Server struct {
 	site    *Site
 	siteErr error
 	mtime   time.Time
+	fonte   string // o texto do site como foi lido (moldes e páginas visuais aplicados)
 	Store   *Store
 	secret  string
 }
@@ -84,7 +90,7 @@ func New(opt Options) (*Server, error) {
 	return s, nil
 }
 
-// load lê o .nep.html (de novo, se mudou).
+// load lê o .brach.html (de novo, se mudou).
 func (s *Server) load() (*Site, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -102,17 +108,59 @@ func (s *Server) load() (*Site, error) {
 		return nil, err
 	}
 	s.mtime = st.ModTime()
-	s.site, s.siteErr = ParseSite(filepath.Base(s.file), strings.ReplaceAll(string(src), "\r\n", "\n"))
+	txt, err := expandirMolde(src)
+	if err != nil {
+		s.site, s.siteErr = nil, err
+		return nil, err
+	}
+	comTipos := s.aplicarTipos(txt) // tipos criados em /_admin/tipos
+	comVisual := s.aplicarPaginasVisuais(comTipos)
+	s.site, s.siteErr = ParseSite(filepath.Base(s.file), comVisual)
+	s.fonte = comVisual
+	if s.siteErr != nil && comVisual != comTipos { // uma página visual quebrou o site: segue sem elas
+		fmt.Fprintf(s.opt.Log, "páginas visuais ignoradas: %v\n", s.siteErr)
+		s.site, s.siteErr = ParseSite(filepath.Base(s.file), comTipos)
+		s.fonte = comTipos
+	}
+	if s.siteErr != nil && comTipos != txt { // idem para os tipos do painel
+		fmt.Fprintf(s.opt.Log, "tipos do painel ignorados: %v\n", s.siteErr)
+		s.site, s.siteErr = ParseSite(filepath.Base(s.file), txt)
+		s.fonte = txt
+	}
 	return s.site, s.siteErr
 }
 
-// Check lê o site e compila todo o código, sem rodar nada. Usado por `nep check`.
+// recarregar faz o site ser lido de novo no próximo pedido.
+func (s *Server) recarregar() {
+	s.mu.Lock()
+	s.site, s.siteErr = nil, nil
+	s.mu.Unlock()
+}
+
+// expandirMolde: um index.html com <brachidium tipo="blog|portal|wiki|estatico" ...>
+// vira o site inteiro do molde (na memória; o arquivo não muda). Sem a tag com
+// atributos, o texto segue como está.
+func expandirMolde(src []byte) (string, error) {
+	if out, ok, err := moldes.Expandir(src); ok {
+		if err != nil {
+			return "", fmt.Errorf("<brachidium>: %w", err)
+		}
+		return out, nil
+	}
+	return strings.ReplaceAll(string(src), "\r\n", "\n"), nil
+}
+
+// Check lê o site e compila todo o código, sem rodar nada. Usado por `brach check`.
 func Check(file string) (*Site, error) {
 	src, err := os.ReadFile(file)
 	if err != nil {
 		return nil, err
 	}
-	site, err := ParseSite(filepath.Base(file), strings.ReplaceAll(string(src), "\r\n", "\n"))
+	txt, err := expandirMolde(src)
+	if err != nil {
+		return nil, err
+	}
+	site, err := ParseSite(filepath.Base(file), txt)
 	if err != nil {
 		return nil, err
 	}
@@ -149,10 +197,12 @@ func Check(file string) (*Site, error) {
 // ---------- pedido ----------
 
 type halt struct {
-	kind   string // not_found, redirect, abort, reject
-	to     string
+	kind   string // not_found, redirect, abort, reject, arquivo
+	to     string // redirect: destino; arquivo: Content-Disposition
 	status int
 	msg    string
+	body   []byte // arquivo (pdf())
+	mime   string
 }
 
 func (h halt) String() string { return h.kind }
@@ -198,6 +248,9 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		}
 	}()
 
+	if np, ok := legado.TrocarRota(r.URL.Path); ok {
+		r.URL.Path = np
+	}
 	p := r.URL.Path
 	if s.opt.Base != "" && strings.HasPrefix(p, s.opt.Base) {
 		p = p[len(s.opt.Base):]
@@ -206,33 +259,56 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	s.headers(w, rq)
 
 	switch rq.path {
-	case "/_nep/movimento.js":
+	case "/_brach/movimento.js":
 		asset(w, r, movimentoJS)
 		return
-	case "/_nep/vivo.js":
+	case "/_brach/vivo.js":
 		asset(w, r, vivoJS)
 		return
-	case "/_nep/editar.js":
+	case "/_brach/editar.js":
 		asset(w, r, editarJS)
 		return
-	case "/_nep/tema.css":
+	case "/_brach/tema.css":
 		serveTema(w, r)
 		return
-	case "/_nep/versao":
+	case "/_brach/echarts.js":
+		serveAssetJS(w, r, echartsJS, false)
+		return
+	case "/_brach/grafico.js":
+		serveAssetJS(w, r, graficoJS, false)
+		return
+	case "/_brach/hilo.js":
+		serveAssetJS(w, r, hiloJS, false)
+		return
+	case "/_brach/jogos.js":
+		serveAssetJS(w, r, jogosJS, false)
+		return
+	case "/_brach/mundo.js":
+		serveAssetJS(w, r, mundoJS, false)
+		return
+	case "/_brach/versao":
 		w.Header().Set("Content-Type", "text/plain; charset=utf-8")
 		w.Header().Set("Cache-Control", "no-store")
 		io.WriteString(w, s.Store.Version())
 		return
-	case "/_nep/eventos":
+	case "/_brach/eventos":
 		s.events(w, r)
 		return
 	}
-	if strings.HasPrefix(rq.path, "/_nep/construtor/") {
-		serveConstrutor(w, r, strings.TrimPrefix(rq.path, "/_nep/construtor/"))
+	if strings.HasPrefix(rq.path, "/_brach/visual/") || strings.HasPrefix(rq.path, "/_brach/fontes/") {
+		s.serveVisual(w, r, rq.path)
 		return
 	}
-	if strings.HasPrefix(rq.path, "/_nep/arquivo/") {
-		s.serveFile(w, r, strings.TrimPrefix(rq.path, "/_nep/arquivo/"))
+	if strings.HasPrefix(rq.path, "/_brach/molde/") {
+		moldes.Servir(w, r, strings.TrimPrefix(rq.path, "/_brach/molde/"))
+		return
+	}
+	if strings.HasPrefix(rq.path, "/_brach/construtor/") {
+		serveConstrutor(w, r, strings.TrimPrefix(rq.path, "/_brach/construtor/"))
+		return
+	}
+	if strings.HasPrefix(rq.path, "/_brach/arquivo/") {
+		s.serveFile(w, r, strings.TrimPrefix(rq.path, "/_brach/arquivo/"))
 		return
 	}
 	if s.static(w, r, rq.path) {
@@ -247,6 +323,10 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		}
 		return
 	}
+	if ok, ideia := s.pedeAssistente(); ok {
+		s.assistente(rq, ideia)
+		return
+	}
 
 	site, err := s.load()
 	if err != nil {
@@ -254,6 +334,10 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	rq.site = site
+	if rq.path == "/_brach/whatsapp" { // mensagens do dono pelo WhatsApp oficial
+		s.zapWebhook(rq)
+		return
+	}
 	if rq.r.Method == "GET" || rq.r.Method == "HEAD" {
 		switch rq.path {
 		case "/sitemap.xml":
@@ -273,12 +357,16 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 	}
-	if rq.path == "/_nep/comentar" {
+	if rq.path == "/_brach/comentar" {
 		s.comment(rq)
 		return
 	}
-	if rq.path == "/_nep/lowii" {
+	if rq.path == "/_brach/lowii" {
 		s.lowii(rq)
+		return
+	}
+	if rq.path == "/_brach/jogo" {
+		s.jogoAPI(rq)
 		return
 	}
 	if err := s.route(rq); err != nil {
@@ -321,7 +409,7 @@ func (s *Server) static(w http.ResponseWriter, r *http.Request, p string) bool {
 		return false // no CGI, o Apache entrega os arquivos
 	}
 	low := strings.ToLower(p)
-	if !staticExt[filepath.Ext(low)] || strings.HasSuffix(low, ".nep.html") {
+	if !staticExt[filepath.Ext(low)] || strings.HasSuffix(low, ".brach.html") {
 		return false
 	}
 	for _, seg := range strings.Split(p, "/") {
@@ -408,6 +496,9 @@ func (s *Server) route(rq *request) error {
 			return s.api(rq, a, m[1:])
 		}
 	}
+	if ok, err := s.restAPI(rq); ok || err != nil { // /api/<colecao> de cada <conteudo>
+		return err
+	}
 	var params []string
 	for _, p := range site.Pages {
 		if p.re == nil {
@@ -481,7 +572,7 @@ func (s *Server) renderPage(rq *request, status int, params []string) error {
 	}
 	out := rq.out.String()
 
-	if id := rq.r.URL.Query().Get("_nep_live"); id != "" {
+	if id := rq.r.URL.Query().Get("_brach_live"); id != "" {
 		n, _ := strconv.Atoi(id)
 		at, ok := rq.liveAt[n]
 		if !ok || at[1] < at[0] {
@@ -515,6 +606,8 @@ func (s *Server) handleHalt(rq *request, err error, status int) error {
 		return err
 	}
 	switch h.kind {
+	case "arquivo":
+		return s.mandarArquivo(rq, h)
 	case "redirect":
 		rq.saveSession()
 		s.redirect(rq, h.to, http.StatusFound)
@@ -540,10 +633,12 @@ func (s *Server) inject(rq *request, out string) string {
 	cfg := rq.site.Config
 	inicio, _ := s.temaTags(cfg, out)
 	out = noComecoDoHead(out, inicio)
+	out = noFimDoHead(out, s.visualTag(cfg))
+	out = s.comAviso(out) // aviso mandado pelo WhatsApp
 	tags := s.seoTags(rq, out)
 	mv := strings.ToLower(strings.TrimSpace(cfg["movimento"]))
 	if mv != "" && mv != "false" && mv != "0" && mv != "nao" && mv != "não" {
-		t := `<script src="` + html.EscapeString(s.opt.Base) + `/_nep/movimento.js" defer`
+		t := `<script src="` + html.EscapeString(s.opt.Base) + `/_brach/movimento.js" defer`
 		if mv == "suave" || mv == "forte" {
 			t += ` data-intensidade="` + mv + `"`
 		}
@@ -560,12 +655,12 @@ func (s *Server) inject(rq *request, out string) string {
 		if !s.opt.CGI {
 			sse = "1"
 		}
-		tags = append(tags, `<script src="`+html.EscapeString(s.opt.Base)+`/_nep/vivo.js" defer data-base="`+html.EscapeString(s.opt.Base)+`" data-sse="`+sse+`"></script>`)
+		tags = append(tags, `<script src="`+html.EscapeString(s.opt.Base)+`/_brach/vivo.js" defer data-base="`+html.EscapeString(s.opt.Base)+`" data-sse="`+sse+`"></script>`)
 	}
 	var tail string
-	if rq.sess != nil && rq.sess.isAdmin() && strings.Contains(out, "data-nep-ed=") {
+	if rq.sess != nil && rq.sess.isAdmin() && strings.Contains(out, "data-brach-ed=") {
 		// quem está no painel edita os textos ali mesmo (rq.sess.CSRF só vai para o próprio admin)
-		tail = `<script src="` + html.EscapeString(s.opt.Base) + `/_nep/editar.js" defer data-base="` + html.EscapeString(s.opt.Base) + `" data-csrf="` + html.EscapeString(rq.sess.CSRF) + `"></script>`
+		tail = `<script src="` + html.EscapeString(s.opt.Base) + `/_brach/editar.js" defer data-base="` + html.EscapeString(s.opt.Base) + `" data-csrf="` + html.EscapeString(rq.sess.CSRF) + `"></script>`
 		rq.w.Header().Set("Cache-Control", "private, no-store")
 	}
 	if tail != "" {
@@ -666,6 +761,8 @@ func (s *Server) apiErr(rq *request, err error) error {
 		case "redirect":
 			s.redirect(rq, h.to, http.StatusFound)
 			return nil
+		case "arquivo":
+			return s.mandarArquivo(rq, h)
 		}
 	}
 	s.logErr(rq, err)
@@ -708,7 +805,7 @@ func (s *Server) logErr(rq *request, err error) {
 
 var traceLine = regexp.MustCompile(`\(([^():]+):(\d+)\)$`)
 
-// errLine acha a linha do .nep.html onde o erro aconteceu.
+// errLine acha a linha do .brach.html onde o erro aconteceu.
 func errLine(err error, file string) int {
 	var te *TemplateError
 	if errors.As(err, &te) {
@@ -766,23 +863,23 @@ func (s *Server) fail(rq *request, err error) {
 	if re != nil && len(re.Trace) > 1 {
 		body += "<pre>" + html.EscapeString(strings.Join(re.Trace, "\n")) + "</pre>"
 	}
-	body += `<p class="muted">Você vê os detalhes porque o servidor está em modo de desenvolvimento (nep serve --dev). Em produção, o visitante vê só uma mensagem genérica.</p>`
+	body += `<p class="muted">Você vê os detalhes porque o servidor está em modo de desenvolvimento (brach serve --dev). Em produção, o visitante vê só uma mensagem genérica.</p>`
 	s.simple(rq, 500, "Erro no site", body)
 }
 
-const sysCSS = `body{font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin:0;background:#f6f7f4;color:#1d2a22}` +
-	`.nep-box{max-width:960px;margin:40px auto;padding:24px;background:#fff;border:1px solid #dfe3dc;border-radius:12px}` +
-	`h1{font-size:1.5rem;margin:0 0 16px}a{color:#2b6b45}code,pre{background:#f0f2ee;border-radius:6px}code{padding:1px 5px}` +
+const sysCSS = `body{font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin:0;background:#f4f6fb;color:#172033}` +
+	`.brach-box{max-width:960px;margin:40px auto;padding:24px;background:#fff;border:1px solid #dde3ee;border-radius:12px}` +
+	`h1{font-size:1.5rem;margin:0 0 16px}a{color:#1d4ed8}code,pre{background:#eef2f8;border-radius:6px}code{padding:1px 5px}` +
 	`pre{padding:12px;overflow:auto;font-size:13px}.err{color:#a3261f}table{border-collapse:collapse;width:100%;font-size:14px}` +
-	`th,td{border-bottom:1px solid #e5e8e2;padding:8px;text-align:left;vertical-align:top}th{background:#f4f6f2}` +
-	`input,button{font:inherit;padding:8px 10px;border:1px solid #c9cfc5;border-radius:8px}button{background:#2b6b45;color:#fff;border-color:#2b6b45;cursor:pointer}` +
+	`th,td{border-bottom:1px solid #e3e8f0;padding:8px;text-align:left;vertical-align:top}th{background:#f3f6fb}` +
+	`input,button{font:inherit;padding:8px 10px;border:1px solid #c7d0de;border-radius:8px}button{background:#1d4ed8;color:#fff;border-color:#1d4ed8;cursor:pointer}` +
 	`button.ghost{background:#fff;color:#a3261f;border-color:#e2b8b4}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}` +
-	`nav a{margin-right:14px}.muted{color:#68756c;font-size:14px}.ok{background:#e9f5ec;padding:10px;border-radius:8px}` +
+	`nav a{margin-right:14px}.muted{color:#5b6478;font-size:14px}.ok{background:#e8effc;padding:10px;border-radius:8px}` +
 	`.scroll{overflow:auto}.hl{background:#fde2df;display:block}`
 
 func sysPage(title, body string) string {
 	return `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">` +
-		`<meta name="robots" content="noindex"><title>` + html.EscapeString(title) + `</title><style>` + sysCSS + `</style></head><body><main class="nep-box"><h1>` +
+		`<meta name="robots" content="noindex"><title>` + html.EscapeString(title) + `</title><style>` + sysCSS + `</style></head><body><main class="brach-box"><h1>` +
 		html.EscapeString(title) + `</h1>` + body + `</main></body></html>`
 }
 

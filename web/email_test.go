@@ -120,11 +120,11 @@ func (f *fakeSMTP) all() []smtpMsg {
 }
 
 const siteEmail = `<!doctype html><html><head><title>t</title></head><body>
-<nep>
+<brach>
 fn manda() do
   return enviar_email({para: "cliente@ex.com", assunto: "Olá, açaí", texto: "linha 1\nlinha 2", html: "<p>Oi <b>você</b></p>"})
 end
-</nep>
+</brach>
 <page route="/" title="Contato">
   <form save="pedidos" avisar="dono@empresa.com.br" confirmar="Recebemos seu pedido. Respondemos em até 1 dia." confirmar-assunto="Pedido recebido">
     <label>Nome <input name="nome" required></label>
@@ -140,7 +140,7 @@ end
 
 func newTCSite(t *testing.T, src string) (*tc, *Server) {
 	dir := t.TempDir()
-	file := filepath.Join(dir, "site.nep.html")
+	file := filepath.Join(dir, "site.brach.html")
 	os.WriteFile(file, []byte(src), 0o644)
 	s, err := New(Options{SiteFile: file, Log: io.Discard})
 	if err != nil {
@@ -170,7 +170,7 @@ func TestEmailFormularioPorSMTP(t *testing.T) {
 		t.Fatalf("atributos de e-mail vazaram no HTML: %s", body)
 	}
 	tok := csrfRe.FindStringSubmatch(body)[1]
-	code, _, _ := c.post("/", url.Values{"_nep_form": {"0"}, "_nep_csrf": {tok}, "nome": {"Zé Ação"}, "email": {"ze@cliente.com"}, "msg": {"Quero 2 vagas\npara janeiro"}})
+	code, _, _ := c.post("/", url.Values{"_brach_form": {"0"}, "_brach_csrf": {tok}, "nome": {"Zé Ação"}, "email": {"ze@cliente.com"}, "msg": {"Quero 2 vagas\npara janeiro"}})
 	if code != 303 {
 		t.Fatalf("envio: %d", code)
 	}
@@ -283,12 +283,12 @@ func TestEmailSemServidorFicaGuardado(t *testing.T) {
 
 	// avisar sem valor usa o endereço do painel; sem endereço, registra o motivo
 	tok := c.csrf("/dono")
-	c.post("/dono", url.Values{"_nep_form": {"1"}, "_nep_csrf": {tok}, "email": {"a@b.com"}})
+	c.post("/dono", url.Values{"_brach_form": {"1"}, "_brach_csrf": {tok}, "email": {"a@b.com"}})
 	if l := srv.emailLogs(); !strings.Contains(l[0].Erro, "nenhum endereço de avisos") {
 		t.Errorf("avisar sem endereço: %+v", l[0])
 	}
 	srv.saveEmailConf(emailConf{Avisos: "dono@x.com.br"})
-	c.post("/dono", url.Values{"_nep_form": {"1"}, "_nep_csrf": {tok}, "email": {"a@b.com"}})
+	c.post("/dono", url.Values{"_brach_form": {"1"}, "_brach_csrf": {tok}, "email": {"a@b.com"}})
 	if l := srv.emailLogs(); l[0].Para != "dono@x.com.br" || l[0].Erro != "" {
 		t.Errorf("avisar=dono: %+v", l[0])
 	}
@@ -302,7 +302,7 @@ func TestEmailPainel(t *testing.T) {
 	_, body, _ := c.get("/_admin/email")
 	tok = csrfRe.FindStringSubmatch(body)[1]
 	must(t, body, "em lugar nenhum ainda")
-	v := url.Values{"_nep_csrf": {tok}, "acao": {"salvar"}, "de": {"contato@loja.com.br"}, "nome": {"Loja"}, "avisos": {"dono@loja.com.br"},
+	v := url.Values{"_brach_csrf": {tok}, "acao": {"salvar"}, "de": {"contato@loja.com.br"}, "nome": {"Loja"}, "avisos": {"dono@loja.com.br"},
 		"host": {"127.0.0.1"}, "porta": {strconv.Itoa(smtpd.port())}, "usuario": {"u"}, "senha": {"segredo"}}
 	if code, _, _ := c.post("/_admin/email", v); code != 303 {
 		t.Fatalf("salvar: %d", code)
@@ -316,13 +316,13 @@ func TestEmailPainel(t *testing.T) {
 	if _, body, _ := c.post("/_admin/email", v); !strings.Contains(body, "Endereço de avisos inválido") {
 		t.Error("deveria recusar endereço inválido")
 	}
-	if code, _, h := c.post("/_admin/email", url.Values{"_nep_csrf": {tok}, "acao": {"teste"}, "para": {"eu@ex.com"}}); code != 303 || !strings.Contains(h.Get("Location"), "SMTP") {
+	if code, _, h := c.post("/_admin/email", url.Values{"_brach_csrf": {tok}, "acao": {"teste"}, "para": {"eu@ex.com"}}); code != 303 || !strings.Contains(h.Get("Location"), "SMTP") {
 		t.Fatalf("teste: %d %s", code, h.Get("Location"))
 	}
 	if m := smtpd.all(); len(m) != 1 || m[0].to[0] != "eu@ex.com" {
 		t.Fatalf("teste não chegou: %+v", m)
 	}
-	if _, body, _ := c.post("/_admin/email", url.Values{"_nep_csrf": {tok}, "acao": {"teste"}, "para": {"x@recusa.com"}}); !strings.Contains(body, "recusou o destinatário") {
+	if _, body, _ := c.post("/_admin/email", url.Values{"_brach_csrf": {tok}, "acao": {"teste"}, "para": {"x@recusa.com"}}); !strings.Contains(body, "recusou o destinatário") {
 		t.Error("erro do servidor deveria aparecer")
 	}
 }
@@ -335,9 +335,9 @@ func TestEmailAvisarInvalido(t *testing.T) {
 }
 
 func parseSiteForTest(src string) (*Site, error) {
-	dir, _ := os.MkdirTemp("", "nep")
+	dir, _ := os.MkdirTemp("", "brach")
 	defer os.RemoveAll(dir)
-	f := filepath.Join(dir, "site.nep.html")
+	f := filepath.Join(dir, "site.brach.html")
 	os.WriteFile(f, []byte(src), 0o644)
 	return Check(f)
 }

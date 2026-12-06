@@ -1,17 +1,18 @@
 package web
 
-// Leitura do arquivo .nep.html e tradução para código Nepenthes.
+// Leitura do arquivo .brach.html e tradução para código Brachidium.
 //
-// O HTML vira dois trechos de código Nepenthes que rodam na mesma VM:
-//   1. "prévio": os blocos <nep> fora de <each>/<if>, na ordem do arquivo
+// O HTML vira dois trechos de código Brachidium que rodam na mesma VM:
+//   1. "prévio": os blocos <brach> fora de <each>/<if>, na ordem do arquivo
 //      (primeiro os globais, depois os da página pedida);
 //   2. "página": o HTML em si, como chamadas __w (texto fixo) e __e (valor escapado),
 //      com <each> virando for e <if> virando if.
 // Cada pedaço de código gerado fica na MESMA linha do arquivo original, então
-// mensagens de erro apontam a linha certa do .nep.html.
+// mensagens de erro apontam a linha certa do .brach.html.
 
 import (
 	"fmt"
+	"github.com/Nanofylium/probable-plant/legado"
 	stdhtml "html"
 	"regexp"
 	"sort"
@@ -114,6 +115,8 @@ type Field struct {
 	Public bool
 	// textarea com data-construtor: montado no construtor visual do painel
 	Builder bool
+	// select com data-relacao="colecao": guarda o número de um item de outro <conteudo>
+	Rel string
 }
 
 // API é um <api route="/api/x" method="GET"> com código que devolve JSON.
@@ -138,6 +141,18 @@ type Content struct {
 	Fields []*Field
 	HTML   string // os campos, do jeito que o programador escreveu
 	Order  string // campo de ordenação no painel (padrão: mais novo primeiro)
+	SemAPI bool   // api="nao": fora da API automática (/api/colecao)
+	Antes  string // função chamada antes de salvar (pode mudar os dados ou recusar)
+	Depois string // função chamada depois de salvar
+}
+
+// Global é um <global nome="rodape">: um conjunto de campos do site inteiro
+// (telefone, redes, aviso do topo…) editado numa tela só do painel.
+type Global struct {
+	Name, Title string
+	Line        int
+	Fields      []*Field
+	HTML        string
 }
 
 // Editable é um trecho com editavel="chave" (ou um menu com menu-editavel="nome"): o texto padrão fica no HTML e
@@ -162,7 +177,7 @@ type dataBlock struct {
 	Line int
 }
 
-// Site é um arquivo .nep.html já lido.
+// Site é um arquivo .brach.html já lido.
 type Site struct {
 	File   string
 	Src    string
@@ -174,6 +189,7 @@ type Site struct {
 	Lives  []*Live
 	// CMS
 	Contents  []*Content
+	Globals   []*Global
 	Editables []*Editable
 	texts     []string
 	root      *node
@@ -181,7 +197,7 @@ type Site struct {
 	cache     map[int][2]string
 }
 
-// TemplateError é um erro de estrutura no .nep.html.
+// TemplateError é um erro de estrutura no .brach.html.
 type TemplateError struct {
 	File string
 	Line int
@@ -210,6 +226,16 @@ func (s *Site) Content(name string) *Content {
 	return nil
 }
 
+// Global devolve o bloco global pelo nome.
+func (s *Site) Global(name string) *Global {
+	for _, g := range s.Globals {
+		if g.Name == name {
+			return g
+		}
+	}
+	return nil
+}
+
 // Editable devolve o trecho editável pela chave (a primeira declaração vale).
 func (s *Site) Editable(key string) *Editable {
 	for _, e := range s.Editables {
@@ -220,14 +246,14 @@ func (s *Site) Editable(key string) *Editable {
 	return nil
 }
 
-// ParseSite lê o .nep.html.
-// Trechos com o atributo nep-fonte (um <style nep-fonte> e um <aside nep-fonte>)
-// só aparecem para quem abre o .nep.html direto no navegador ou num visualizador:
-// escondem o código e mostram um aviso. O nep os tira antes de tudo, trocando
+// ParseSite lê o .brach.html.
+// Trechos com o atributo brach-fonte (um <style brach-fonte> e um <aside brach-fonte>)
+// só aparecem para quem abre o .brach.html direto no navegador ou num visualizador:
+// escondem o código e mostram um aviso. O brach os tira antes de tudo, trocando
 // por quebras de linha para os números de linha continuarem certos.
 var fonteRe = []*regexp.Regexp{
-	regexp.MustCompile(`(?is)<style\b[^>]*\bnep-fonte\b[^>]*>.*?</style>`),
-	regexp.MustCompile(`(?is)<aside\b[^>]*\bnep-fonte\b[^>]*>.*?</aside>`),
+	regexp.MustCompile(`(?is)<style\b[^>]*\bbrach-fonte\b[^>]*>.*?</style>`),
+	regexp.MustCompile(`(?is)<aside\b[^>]*\bbrach-fonte\b[^>]*>.*?</aside>`),
 }
 
 func tirarFonte(src string) string {
@@ -238,7 +264,7 @@ func tirarFonte(src string) string {
 }
 
 func ParseSite(file, src string) (*Site, error) {
-	src = tirarFonte(src)
+	src = tirarFonte(legado.Site(src))
 	s := &Site{File: file, Src: src, Config: map[string]string{}, cache: map[int][2]string{}}
 	s.root = &node{kind: kRoot, line: 1}
 	stack := []*node{s.root}
@@ -254,7 +280,7 @@ func ParseSite(file, src string) (*Site, error) {
 			top := stack[len(stack)-1]
 			chunk := src[textStart:end]
 			if strings.TrimSpace(chunk) == "" && strings.Count(chunk, "\n") > 1 {
-				chunk = "\n" // linhas que só tinham <nep>, <data>… não viram linhas em branco
+				chunk = "\n" // linhas que só tinham <brach>, <data>… não viram linhas em branco
 			}
 			ns, err := s.textNodes(chunk, lineAt(textStart))
 			if err != nil {
@@ -362,7 +388,7 @@ func ParseSite(file, src string) (*Site, error) {
 		}
 
 		switch lname {
-		case "nep", "api":
+		case "brach", "api":
 			closeTag := "</" + strings.ToLower(name) + ">"
 			e := strings.Index(strings.ToLower(src[end:]), closeTag)
 			if e < 0 {
@@ -372,7 +398,7 @@ func ParseSite(file, src string) (*Site, error) {
 				return nil, err
 			}
 			code := src[end : end+e]
-			if lname == "nep" {
+			if lname == "brach" {
 				n := &node{kind: kCode, line: ln, text: code}
 				top.add(n)
 			} else {
@@ -415,7 +441,8 @@ func ParseSite(file, src string) (*Site, error) {
 				return nil, err
 			}
 			inner := src[end : end+e]
-			c := &Content{Name: nm, Title: first(a, "titulo", "title"), Item: first(a, "item"), Line: ln, Fields: extractFields(inner), HTML: inner, Order: first(a, "ordem", "order")}
+			c := &Content{Name: nm, Title: first(a, "titulo", "title"), Item: first(a, "item"), Line: ln, Fields: extractFields(inner), HTML: inner, Order: first(a, "ordem", "order"),
+				SemAPI: strings.EqualFold(first(a, "api"), "nao") || strings.EqualFold(first(a, "api"), "não"), Antes: first(a, "antes", "before"), Depois: first(a, "depois", "after")}
 			if c.Title == "" {
 				c.Title = strings.ToUpper(nm[:1]) + nm[1:]
 			}
@@ -425,7 +452,7 @@ func ParseSite(file, src string) (*Site, error) {
 			for _, f := range c.Fields {
 				switch f.Name {
 				case "id", "slug", "publicado", "created_at", "updated_at":
-					return nil, fail(ln, "o campo %q é criado sozinho pelo Nepenthes; use outro nome", f.Name)
+					return nil, fail(ln, "o campo %q é criado sozinho pelo Brachidium; use outro nome", f.Name)
 				}
 			}
 			if len(c.Fields) == 0 {
@@ -436,6 +463,40 @@ func ParseSite(file, src string) (*Site, error) {
 			}
 			s.Contents = append(s.Contents, c)
 			pos = end + e + len(closeTag)
+			textStart = pos
+			continue
+		case "global":
+			e := strings.Index(strings.ToLower(src[end:]), "</global>")
+			if e < 0 {
+				return nil, fail(ln, "<global> sem </global>")
+			}
+			if top.kind != kRoot {
+				return nil, fail(ln, "<global> precisa ficar fora das outras tags")
+			}
+			a := parseAttrs(attrs)
+			nm := first(a, "nome", "name")
+			if !ValidCol(nm) {
+				return nil, fail(ln, `<global> precisa de nome="chave" (letras, números, - e _)`)
+			}
+			if s.Global(nm) != nil {
+				return nil, fail(ln, "o global %q já foi declarado", nm)
+			}
+			if err := flush(at); err != nil {
+				return nil, err
+			}
+			inner := src[end : end+e]
+			if strings.Contains(inner, "{{") {
+				return nil, fail(ln, "os campos de <global> são HTML fixo: {{ }} não vale aqui")
+			}
+			g := &Global{Name: nm, Title: first(a, "titulo", "title"), Line: ln, Fields: extractFields(inner), HTML: inner}
+			if g.Title == "" {
+				g.Title = strings.ToUpper(nm[:1]) + nm[1:]
+			}
+			if len(g.Fields) == 0 {
+				return nil, fail(ln, "<global nome=%q> não tem campos", nm)
+			}
+			s.Globals = append(s.Globals, g)
+			pos = end + e + len("</global>")
 			textStart = pos
 			continue
 		case "data":
@@ -455,7 +516,7 @@ func ParseSite(file, src string) (*Site, error) {
 			pos = end + e + len("</data>")
 			textStart = pos
 			continue
-		case "nep-config":
+		case "brach-config":
 			if err := flush(at); err != nil {
 				return nil, err
 			}
@@ -630,7 +691,7 @@ func ParseSite(file, src string) (*Site, error) {
 				return nil, fail(ln, "editavel=%q já foi usado na linha %d com outro tipo de tag", key, old.Line)
 			}
 			q := strconv.Quote(key)
-			open := strings.Replace(rest[:tagEnd], m[0], ` data-nep-ed=`+q+` data-nep-tipo="`+kind+`"`, 1)
+			open := strings.Replace(rest[:tagEnd], m[0], ` data-brach-ed=`+q+` data-brach-tipo="`+kind+`"`, 1)
 			ed := &Editable{Key: key, Kind: kind, Tag: lname, Line: ln, start: end}
 			idx := len(s.Editables)
 			s.Editables = append(s.Editables, ed)
@@ -818,7 +879,7 @@ func (s *Site) textNodes(t string, line int) ([]*node, error) {
 	return out, nil
 }
 
-// markPrerun marca os <nep> que rodam antes do HTML (fora de each/if/live).
+// markPrerun marca os <brach> que rodam antes do HTML (fora de each/if/live).
 func (s *Site) markPrerun(n *node) {
 	for _, c := range n.children {
 		switch c.kind {
@@ -1028,7 +1089,7 @@ func extractFields(html string) []*Field {
 				typ = "text"
 			}
 		}
-		if name == "" || strings.HasPrefix(name, "_nep") {
+		if name == "" || strings.HasPrefix(name, "_brach") {
 			continue
 		}
 		switch typ {
@@ -1074,6 +1135,9 @@ func extractFields(html string) []*Field {
 		}
 		if v, err := strconv.Atoi(at["maxlength"]); err == nil {
 			f.MaxLen = v
+		}
+		if r := first(at, "data-relacao", "data-relation"); r != "" && tag == "select" {
+			f.Rel = r
 		}
 		if typ == "textarea" {
 			_, b1 := at["data-construtor"]
@@ -1126,7 +1190,9 @@ func extractFields(html string) []*Field {
 		}
 	}
 	for _, f := range list {
-		if len(f.Options) == 1 && f.Options[0] == "dyn" {
+		if f.Rel != "" {
+			f.Options = nil // relação: o servidor confere se o item existe
+		} else if len(f.Options) == 1 && f.Options[0] == "dyn" {
 			f.Options = nil // opções geradas pelo código: aceita qualquer valor
 		} else if f.Options != nil {
 			sort.Strings(f.Options)

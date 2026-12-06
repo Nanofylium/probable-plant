@@ -3,7 +3,7 @@ package web
 // Upload de arquivos em formulários: <input type="file" name="foto" accept="image/*">.
 // Só imagens (JPEG, PNG, GIF, WebP) e PDF são aceitos, conferidos pelo conteúdo
 // do arquivo e não pelo nome. Os arquivos ficam em data/arquivos/ e são
-// entregues por /_nep/arquivo/...: restritos ao painel por padrão, públicos
+// entregues por /_brach/arquivo/...: restritos ao painel por padrão, públicos
 // com data-publico. Apagar o registro (no painel ou na página LGPD) apaga o arquivo.
 
 import (
@@ -32,7 +32,7 @@ var fileKinds = map[string]string{
 
 var (
 	fileNameRe = regexp.MustCompile(`^[pr]-[0-9a-f]{32}\.(jpg|png|gif|webp|pdf)$`)
-	fileRefRe  = regexp.MustCompile(`/_nep/arquivo/([pr]-[0-9a-f]{32}\.(?:jpg|png|gif|webp|pdf))`)
+	fileRefRe  = regexp.MustCompile(`/_brach/arquivo/([pr]-[0-9a-f]{32}\.(?:jpg|png|gif|webp|pdf))`)
 )
 
 type pendingFile struct {
@@ -155,7 +155,7 @@ func (s *Server) saveFiles(files []pendingFile, data *lang.Table) ([]string, err
 		t.SetStr("nome", cleanName(p.fh.Filename))
 		t.SetStr("tipo", p.kind)
 		t.SetStr("tamanho", p.fh.Size)
-		t.SetStr("url", s.opt.Base+"/_nep/arquivo/"+name)
+		t.SetStr("url", s.opt.Base+"/_brach/arquivo/"+name)
 		data.SetStr(p.field.Name, t)
 	}
 	return saved, nil
@@ -179,7 +179,7 @@ func filesIn(data string) []string {
 	return out
 }
 
-// serveFile entrega /_nep/arquivo/NOME. Arquivos restritos só para quem está no painel.
+// serveFile entrega /_brach/arquivo/NOME. Arquivos restritos só para quem está no painel.
 func (s *Server) serveFile(w http.ResponseWriter, r *http.Request, name string) {
 	if !fileNameRe.MatchString(name) {
 		http.NotFound(w, r)

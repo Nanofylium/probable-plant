@@ -1,0 +1,32 @@
+# Brachidium em hospedagem compartilhada (Apache + CGI, como cPanel).
+# Envie para a pasta do site: este .htaccess, o executável renomeado para brach.cgi
+# (versão linux-amd64, com permissão 755) e o seu site.brach.html, ou um index.html
+# com a tag <brachidium tipo="..."> (o Brachidium monta o site a partir dela).
+Options -Indexes +ExecCGI
+AddHandler cgi-script .cgi
+DirectoryIndex brach.cgi
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  # arquivos internos nunca são entregues
+  RewriteRule (^|/)\.(?!well-known/) - [F,L]
+  RewriteRule ^data(/|$) - [F,L]
+  RewriteRule \.(brach\.html|brach|db|lock|log)$ - [F,L]
+  RewriteRule \.antes-[0-9-]+$ - [F,L]
+  # o index.html com a tag <brachidium> é a fonte do site: /index.html leva à página inicial
+  RewriteCond %{REQUEST_URI} ^(.*/)index\.html$
+  RewriteRule ^index\.html$ %1 [R=301,L]
+  # o que não é arquivo de verdade (páginas, /_admin, /_brach/...) vai para o Brachidium
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteRule ^ brach.cgi [L,QSA]
+</IfModule>
+
+<FilesMatch "(\.brach\.html|\.brach|\.db|\.lock|\.log|SETUP_TOKEN\.txt|\.antes-[0-9-]+)$">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+  </IfModule>
+</FilesMatch>

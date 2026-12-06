@@ -2,7 +2,7 @@ package lang
 
 import "fmt"
 
-// Compilador de Lua para o mesmo bytecode do Nepenthes.
+// Compilador de Lua para o mesmo bytecode do Brachidium.
 
 type luaLabel struct{ pos, nlocals int }
 

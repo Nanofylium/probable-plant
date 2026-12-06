@@ -7,7 +7,7 @@ package web
 //
 //	# Título          -> <h2>   (## -> <h3>, ### -> <h4>)
 //	**negrito**  *itálico*  `código`
-//	[texto](https://...)   ![descrição](/_nep/arquivo/...)
+//	[texto](https://...)   ![descrição](/_brach/arquivo/...)
 //	- item / 1. item  > citação  --- linha  ``` bloco de código ```
 
 import (

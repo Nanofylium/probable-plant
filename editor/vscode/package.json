@@ -1,7 +1,7 @@
 {
-  "name": "nepenthes",
-  "displayName": "Nepenthes",
-  "description": "Cores e atalhos para a linguagem Nepenthes (.nep) e para sites .nep.html",
+  "name": "brachidium",
+  "displayName": "Brachidium",
+  "description": "Cores e atalhos para a linguagem Brachidium (.brach) e para sites .brach.html",
   "version": "0.3.0",
   "publisher": "nanofylium",
   "license": "SEE LICENSE IN README.md",
@@ -11,30 +11,30 @@
   "contributes": {
     "languages": [
       {
-        "id": "nepenthes",
-        "aliases": ["Nepenthes", "nep"],
-        "extensions": [".nep"],
+        "id": "brachidium",
+        "aliases": ["Brachidium", "brach"],
+        "extensions": [".brach"],
         "configuration": "./language-configuration.json"
       },
       {
-        "id": "nepenthes-html",
-        "aliases": ["Nepenthes HTML", "nep.html"],
-        "extensions": [".nep.html"],
+        "id": "brachidium-html",
+        "aliases": ["Brachidium HTML", "brach.html"],
+        "extensions": [".brach.html"],
         "configuration": "./language-configuration-html.json"
       }
     ],
     "grammars": [
-      { "language": "nepenthes", "scopeName": "source.nep", "path": "./syntaxes/nepenthes.tmLanguage.json" },
+      { "language": "brachidium", "scopeName": "source.brach", "path": "./syntaxes/brachidium.tmLanguage.json" },
       {
-        "language": "nepenthes-html",
-        "scopeName": "text.html.nep",
-        "path": "./syntaxes/nepenthes-html.tmLanguage.json",
-        "embeddedLanguages": { "source.nep": "nepenthes", "source.css": "css", "source.js": "javascript" }
+        "language": "brachidium-html",
+        "scopeName": "text.html.brach",
+        "path": "./syntaxes/brachidium-html.tmLanguage.json",
+        "embeddedLanguages": { "source.brach": "brachidium", "source.css": "css", "source.js": "javascript" }
       }
     ],
     "snippets": [
-      { "language": "nepenthes", "path": "./snippets/nep.json" },
-      { "language": "nepenthes-html", "path": "./snippets/nep-html.json" }
+      { "language": "brachidium", "path": "./snippets/brach.json" },
+      { "language": "brachidium-html", "path": "./snippets/brach-html.json" }
     ]
   }
 }

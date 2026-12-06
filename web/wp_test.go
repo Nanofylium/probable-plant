@@ -14,7 +14,7 @@ import (
 )
 
 const siteWP = `<!doctype html><html><head><title>Blog</title></head><body>
-<nep-config nome="Blog do Bairro" lang="pt-BR">
+<brach-config nome="Blog do Bairro" lang="pt-BR">
 <conteudo nome="artigos" titulo="Artigos" item="artigo">
   <label>Título <input name="titulo" required></label>
   <label>Texto <textarea name="corpo"></textarea></label>
@@ -26,7 +26,7 @@ const siteWP = `<!doctype html><html><head><title>Blog</title></head><body>
 
 func newArticle(t *testing.T, c *tc, tok string, fields map[string]string) {
 	t.Helper()
-	f := map[string]string{"_nep_csrf": tok, "_publicado": "on"}
+	f := map[string]string{"_brach_csrf": tok, "_publicado": "on"}
 	for k, v := range fields {
 		f[k] = v
 	}
@@ -54,7 +54,7 @@ func TestVersoesELixeira(t *testing.T) {
 	n, _ := strconv.ParseInt(id, 10, 64)
 	vs := srv.versions("artigos", n)
 	first := vs[len(vs)-1] // a mais antiga: "Pão de queijo"
-	code, _, _ := c.post("/_admin/conteudo/versao", url.Values{"_nep_csrf": {tok}, "c": {"artigos"}, "id": {id}, "v": {strconv.FormatInt(first.ID, 10)}})
+	code, _, _ := c.post("/_admin/conteudo/versao", url.Values{"_brach_csrf": {tok}, "c": {"artigos"}, "id": {id}, "v": {strconv.FormatInt(first.ID, 10)}})
 	if code != 303 {
 		t.Fatalf("restaurar versão: %d", code)
 	}
@@ -67,7 +67,7 @@ func TestVersoesELixeira(t *testing.T) {
 	}
 
 	// apagar manda para a lixeira; restaurar volta com o mesmo número e endereço
-	c.post("/_admin/delete", url.Values{"_nep_csrf": {tok}, "c": {"artigos"}, "id": {id}})
+	c.post("/_admin/delete", url.Values{"_brach_csrf": {tok}, "c": {"artigos"}, "id": {id}})
 	if srv.Store.Find("artigos", n) != nil {
 		t.Fatal("o item deveria ter saído do site")
 	}
@@ -77,7 +77,7 @@ func TestVersoesELixeira(t *testing.T) {
 	_, body, _ = c.get("/_admin/lixeira")
 	must(t, body, "Pão de queijo", "Restaurar", "dono")
 	tr := srv.Store.All(colTrash, 0)[0]
-	c.post("/_admin/lixeira", url.Values{"_nep_csrf": {tok}, "acao": {"restaurar"}, "id": {strconv.FormatInt(tr.ID, 10)}})
+	c.post("/_admin/lixeira", url.Values{"_brach_csrf": {tok}, "acao": {"restaurar"}, "id": {strconv.FormatInt(tr.ID, 10)}})
 	if srv.Store.Find("artigos", n) == nil {
 		t.Fatal("restaurar não devolveu o item com o mesmo número")
 	}
@@ -143,11 +143,11 @@ func TestComentarios(t *testing.T) {
 
 	v := anon(c)
 	_, body, _ = v.get("/artigos/praca-nova")
-	must(t, body, "0 comentários", `action="/_nep/comentar"`, "Deixe um comentário")
+	must(t, body, "0 comentários", `action="/_brach/comentar"`, "Deixe um comentário")
 	vt := csrfRe.FindStringSubmatch(body)[1]
 	id := strconv.FormatInt(srv.Store.All("artigos", 0)[0].ID, 10)
-	form := url.Values{"_nep_csrf": {vt}, "col": {"artigos"}, "item": {id}, "volta": {"/artigos/praca-nova"}, "nome": {"Zé"}, "email": {"ze@ex.com"}, "texto": {"Que bom! <script>x</script>"}}
-	code, _, h := v.post("/_nep/comentar", form)
+	form := url.Values{"_brach_csrf": {vt}, "col": {"artigos"}, "item": {id}, "volta": {"/artigos/praca-nova"}, "nome": {"Zé"}, "email": {"ze@ex.com"}, "texto": {"Que bom! <script>x</script>"}}
+	code, _, h := v.post("/_brach/comentar", form)
 	if code != 303 || !strings.HasSuffix(h.Get("Location"), "/artigos/praca-nova#comentarios") {
 		t.Fatalf("comentar: %d %s", code, h.Get("Location"))
 	}
@@ -159,12 +159,12 @@ func TestComentarios(t *testing.T) {
 
 	// robô: finge sucesso e não grava
 	bad := cloneV(form)
-	bad.Set("_nep_hp", "spam")
-	v.post("/_nep/comentar", bad)
+	bad.Set("_brach_hp", "spam")
+	v.post("/_brach/comentar", bad)
 	// item inexistente
 	bad = cloneV(form)
 	bad.Set("item", "999")
-	v.post("/_nep/comentar", bad)
+	v.post("/_brach/comentar", bad)
 	if n := srv.Store.Count(colComments); n != 1 {
 		t.Fatalf("comentários gravados: %d", n)
 	}
@@ -174,7 +174,7 @@ func TestComentarios(t *testing.T) {
 	_, body, _ = c.get("/_admin/comentarios")
 	must(t, body, "Esperando", "ze@ex.com", "Praça nova")
 	cid := strconv.FormatInt(srv.Store.All(colComments, 0)[0].ID, 10)
-	c.post("/_admin/comentarios", url.Values{"_nep_csrf": {tok}, "acao": {"aprovar"}, "id": {cid}})
+	c.post("/_admin/comentarios", url.Values{"_brach_csrf": {tok}, "acao": {"aprovar"}, "id": {cid}})
 	_, body, _ = v.get("/artigos/praca-nova")
 	must(t, body, "1 comentário", "<strong>Zé</strong>", "Que bom! &lt;script&gt;")
 	if strings.Contains(body, "ze@ex.com") {
@@ -192,7 +192,7 @@ func TestMidiaECopia(t *testing.T) {
 	_, body, _ := c.get("/_admin/midia")
 	must(t, body, "A biblioteca está vazia")
 	tok := csrfRe.FindStringSubmatch(body)[1]
-	code, _, _ := c.multipart("/_admin/midia", map[string]string{"_nep_csrf": tok, "acao": "enviar"}, map[string][]byte{"arquivo": pngBytes()})
+	code, _, _ := c.multipart("/_admin/midia", map[string]string{"_brach_csrf": tok, "acao": "enviar"}, map[string][]byte{"arquivo": pngBytes()})
 	if code != 303 {
 		t.Fatalf("enviar mídia: %d", code)
 	}
@@ -228,14 +228,14 @@ func TestMidiaECopia(t *testing.T) {
 	for _, zf := range zr.File {
 		names[zf.Name] = true
 	}
-	if !names["nep.db"] || !names["arquivos/"+strings.TrimPrefix(path, "/_nep/arquivo/")] {
+	if !names["brach.db"] || !names["arquivos/"+strings.TrimPrefix(path, "/_brach/arquivo/")] {
 		t.Fatalf("conteúdo da cópia: %v", names)
 	}
 	newArticle(t, c, tok, map[string]string{"titulo": "Depois da cópia"})
 	if anon(c).c == nil {
 		t.Fatal()
 	}
-	code, _, _ = c.multipart("/_admin/backup", map[string]string{"_nep_csrf": tok, "acao": "restaurar"}, map[string][]byte{"copia": []byte(zipBody)})
+	code, _, _ = c.multipart("/_admin/backup", map[string]string{"_brach_csrf": tok, "acao": "restaurar"}, map[string][]byte{"copia": []byte(zipBody)})
 	if code != 303 {
 		t.Fatalf("restaurar cópia: %d", code)
 	}
@@ -248,7 +248,7 @@ func TestMidiaECopia(t *testing.T) {
 		t.Errorf("arquivo depois de restaurar: %d", code)
 	}
 	// arquivo que não é cópia
-	code, body, _ = c.multipart("/_admin/backup", map[string]string{"_nep_csrf": tok, "acao": "restaurar"}, map[string][]byte{"copia": []byte("não é zip")})
+	code, body, _ = c.multipart("/_admin/backup", map[string]string{"_brach_csrf": tok, "acao": "restaurar"}, map[string][]byte{"copia": []byte("não é zip")})
 	if code != 200 || !strings.Contains(body, "não é uma cópia") {
 		t.Errorf("cópia inválida: %d", code)
 	}
